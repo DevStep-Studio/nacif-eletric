@@ -119,18 +119,22 @@ export default function Sidebar({
       locked: accessMap.panel === false,
     },
     {
-      label: "Projeto Solar",
-      to: `/solar-project${projectSuffix}`,
-      icon: Sun,
-      match: "/solar-project",
-      locked: accessMap.solar === false,
-    },
-    {
       label: "Simulações",
       to: "/simulations",
       icon: Sparkles,
       match: "/simulations",
       aiBadge: true,
+    },
+  ];
+
+  // Energia solar fica separada do restante do sistema elétrico.
+  const solarItems = [
+    {
+      label: "Projeto Solar",
+      to: `/solar-project${projectSuffix}`,
+      icon: Sun,
+      match: "/solar-project",
+      locked: accessMap.solar === false,
     },
   ];
 
@@ -256,6 +260,39 @@ export default function Sidebar({
                     {!isCompact && item.locked && !item.aiBadge && (
                       <Lock className="h-3 w-3 shrink-0 text-slate-400" />
                     )}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-0.5" data-sidebar-section="solar">
+            {!isCompact && (
+              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
+                SOLAR
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {solarItems.map((item) => {
+                const Icon = item.icon;
+                const active = isItemActive(item.match);
+                return (
+                  <Link
+                    key={item.match}
+                    to={item.to}
+                    title={isCompact ? item.label : undefined}
+                    onClick={isMobile ? onCloseMobile : undefined}
+                    className={navItemClass(active)}
+                  >
+                    <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
+                      <Icon
+                        className={`h-4 w-4 shrink-0 transition-colors ${
+                          active ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
+                        }`}
+                      />
+                      {!isCompact && <span className="truncate">{item.label}</span>}
+                    </div>
+                    {!isCompact && item.locked && <Lock className="h-3 w-3 shrink-0 text-slate-400" />}
                   </Link>
                 );
               })}

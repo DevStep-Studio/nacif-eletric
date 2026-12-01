@@ -188,6 +188,8 @@ export default function BudgetPage() {
 
   // Logo da empresa
   const [logoUrl, setLogoUrl] = useState(DEFAULT_LOGO_URL);
+  // Cor de destaque do PDF escolhida pelo cliente (padrão: turquesa Nacif)
+  const [pdfBrandColor, setPdfBrandColor] = useState("#2ECEAE");
 
   // Adição de material manual com IA
   const [manualName, setManualName] = useState("");
@@ -799,6 +801,7 @@ export default function BudgetPage() {
           notes,
         },
         logoUrl: logoUrl && logoUrl.startsWith("data:") ? logoUrl : DEFAULT_LOGO_URL,
+        brandColor: pdfBrandColor,
         exportAuth,
       });
     } catch (err) {
@@ -893,6 +896,20 @@ export default function BudgetPage() {
             <Upload className="w-3.5 h-3.5 text-primary shrink-0" />
             <BrandLogoUploaderDisplay logoUrl={logoUrl} />
             <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+          </label>
+
+          <label
+            className="flex h-9 items-center gap-2 cursor-pointer px-3 rounded-xl border border-[#E5EBF1] bg-white text-xs font-bold text-[#5f6877] shadow-2xs"
+            title="Cor de destaque do PDF do orçamento"
+          >
+            <span>Cor do PDF</span>
+            <input
+              type="color"
+              value={pdfBrandColor}
+              onChange={(e) => setPdfBrandColor(e.target.value.toUpperCase())}
+              aria-label="Escolher cor de destaque do PDF do orçamento"
+              className="h-5 w-7 cursor-pointer rounded border border-[#E5EBF1] bg-white p-0"
+            />
           </label>
 
           {project && (
