@@ -21,8 +21,8 @@ async function testBundleCodeSplitting() {
   assert(fs.existsSync(distAssetsDir), "Diretório dist/assets deve existir após build de produção.");
 
   const files = fs.readdirSync(distAssetsDir);
-  const appJs = files.find((f) => f === "app.js");
-  assert(appJs, "Arquivo app.js deve existir em dist/assets.");
+  const appJs = files.find((f) => /^app(-[A-Za-z0-9_-]+)?\.js$/.test(f));
+  assert(appJs, "Arquivo app.js (ou app-<hash>.js) deve existir em dist/assets.");
 
   const appJsPath = path.join(distAssetsDir, appJs);
   const appJsStat = fs.statSync(appJsPath);

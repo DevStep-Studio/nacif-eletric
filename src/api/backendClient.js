@@ -1247,9 +1247,21 @@ const projectEntity = {
   async update(id, data) {
     if (isLocalAuthMode) {
       const existing = ownLocalProject(id);
-      const { owner_id: _owner, user_id: _user, id: _id, ...safeData } = data || {};
+      if (data?.expected_updated_date) {
+        checkOptimisticConcurrency(existing, data.expected_updated_date);
+      } else if (typeof data?.expected_version === "number") {
+        checkOptimisticConcurrency(existing, data.expected_version);
+      }
+      const {
+        owner_id: _owner,
+        user_id: _user,
+        id: _id,
+        expected_updated_date: _expectedUpdatedDate,
+        expected_version: _expectedVersion,
+        ...safeData
+      } = data || {};
       if (safeData.name) safeData.name = sanitizeTextInput(safeData.name);
-      const updated = { ...existing, ...safeData, id, version: (existing.version || 1)+1, updated_date: nowIso() };
+      const updated = { ...existing, ...safeData, id, version: (existing.version || 1) + 1, updated_date: nowIso() };
       auditProjectComponents(updated);
       writeLocalProjects(readLocalProjects().map(item => item.id === id ? updated : item));
       return cloneLocal(updated);
@@ -1279,8 +1291,28 @@ const projectEntity = {
   },
   async delete(id) {
     if (isLocalAuthMode) {
-      ownLocalProject(id);
+      const deletedProject = ownLocalProject(id);
       writeLocalProjects(readLocalProjects().filter(item => item.id !== id));
+      const budgets = readLocalBudgets();
+      let budgetsChanged = false;
+      const timestamp = nowIso();
+      const nextBudgets = budgets.map((budget) => {
+        if (budget.project_id !== id) return budget;
+        budgetsChanged = true;
+        const baseName = budget.project_name || deletedProject.name || "";
+        const archivedName = baseName
+          ? (baseName.includes("Arquivado") ? baseName : `${baseName} (Projeto Arquivado)`)
+          : "Projeto Arquivado";
+        return {
+          ...budget,
+          project_id: null,
+          project_name: archivedName,
+          updated_date: timestamp,
+        };
+      });
+      if (budgetsChanged) {
+        writeLocalBudgets(nextBudgets);
+      }
       return { ok: true };
     }
     await this.get(id);
