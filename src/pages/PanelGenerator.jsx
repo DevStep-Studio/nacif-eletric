@@ -4421,6 +4421,112 @@ export default function PanelGenerator() {
     selectInfrastructure(busbarId);
   };
 
+  const getComponentBusbarInfo = (component, rail, railIndex) => {
+    if (!component || !rail || !["breaker", "dr", "dps"].includes(component.type)) {
+      return { supported: false, hasBusbar: true };
+    }
+    let curX = 160;
+    let compX = 160;
+    let compWidth = (Number(component.poles) || 1) * MOD;
+    for (const item of rail.components || []) {
+      const w = item.type === "spacer"
+        ? (Number(item.poles) || 1) * (MOD + 2) - 2
+        : (Number(item.poles) || 1) * MOD;
+      if (item.id === component.id) {
+        compX = curX;
+        compWidth = w;
+        break;
+      }
+      curX += w + 2;
+    }
+    const railY = 190 + railIndex * 240;
+    const compY = railY - 45;
+
+    // 1. Verifica barramentos automáticos do grupo
+    const groups = getCombBusbarGroups(rail);
+    let deletedGroupCombId = null;
+    for (let gIdx = 0; gIdx < groups.length; gIdx++) {
+      const group = groups[gIdx];
+      if (group.some((gItem) => gItem.c.id === component.id)) {
+        const combId = makeCombBusbarId(rail.id, gIdx);
+        const combSettings = infrastructure.find((item) => item.id === combId) || {};
+        if (!combSettings.deleted && !combSettings.hidden) {
+          return { supported: true, hasBusbar: true, compX, compWidth, compY };
+        }
+        deletedGroupCombId = combId;
+      }
+    }
+
+    // 2. Verifica barramentos pentes livres já posicionados sobre o componente
+    const hasFreeComb = infrastructure.some((item) => {
+      if (!isFreeCombBusbarId(item?.id) || item.deleted || item.hidden) return false;
+      if (item.targetComponentId && item.targetComponentId === component.id) return true;
+      const bx = Number(item.x);
+      const by = Number(item.y);
+      const bw = clampNumber(Number(item.width), 18, PANEL_W - 40, 180);
+      if (!Number.isFinite(bx) || !Number.isFinite(by)) return false;
+      const overlapsX = bx <= compX + compWidth - 6 && bx + bw >= compX + 6;
+      const nearTopOrBottom = Math.abs(by - (compY - 4)) <= 24 || Math.abs(by - (compY + BRK_H - 32)) <= 24;
+      return overlapsX && nearTopOrBottom;
+    });
+
+    return {
+      supported: true,
+      hasBusbar: hasFreeComb,
+      compX,
+      compWidth,
+      compY,
+      deletedGroupCombId,
+    };
+  };
+
+  const handleAddBusbarToComponent = (componentId) => {
+    if (!requireEditAccess("Adicionar barramento ao dispositivo")) return;
+    const sel = getSelectedComponent();
+    if (!sel || sel.component?.id !== componentId) return;
+    const { component, rail, railIndex } = sel;
+    const info = getComponentBusbarInfo(component, rail, railIndex);
+    if (!info.supported || info.hasBusbar) return;
+
+    pushLayoutHistory(makeLayoutSnapshot());
+
+    if (info.deletedGroupCombId) {
+      updateInfrastructure(info.deletedGroupCombId, { deleted: false, hidden: false }, { persist: true });
+      toast({
+        title: "Barramento adicionado",
+        description: `Barramento pente restaurado em ${getComponentDisplayLabel(component)}.`,
+      });
+      return;
+    }
+
+    const busbarId = makeFreeCombBusbarId();
+    const width = Math.max(18, Math.round(info.compWidth - 8));
+    const nextItem = normalizeInfrastructureItem(busbarId, {
+      id: busbarId,
+      type: "comb-busbar",
+      label: "BARRAMENTO PENTE",
+      x: Math.round(info.compX + 4),
+      y: Math.round(info.compY - 4),
+      width,
+      height: 8,
+      toothHeight: 10,
+      toothGap: MOD,
+      color: COLORS.yellowComb,
+      conductorColor: "#ca8a04",
+      strokeColor: "#ca8a04",
+      labelColor: "#854d0e",
+      free: true,
+      targetComponentId: component.id,
+    });
+    const nextInfrastructure = [...infrastructure, nextItem];
+    setInfrastructure(nextInfrastructure);
+    saveLayoutToDb(rails, wires, nextInfrastructure);
+    toast({
+      title: "Barramento adicionado",
+      description: `Barramento pente posicionado em ${getComponentDisplayLabel(component)}.`,
+    });
+  };
+
   const addFreeNeutralBusbar = () => {
     const busbarId = makeFreeNeutralBusId();
     const nextItem = normalizeInfrastructureItem(busbarId, {
@@ -12200,6 +12306,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                       .reduce((acc, c) => acc + (Number(c.poles) || 1), 0);
                     const railFree = Math.max(0, 18 - railOccupied);
                     const circuitRef = component.circuitNumber || component.circuitLabel || component.label;
+                    const busbarInfo = getComponentBusbarInfo(component, currentRail, railIndex);
 
                     return (
                       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3.5 animate-in fade-in duration-200">
@@ -12248,6 +12355,27 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                             </Button>
                           </div>
                         </div>
+
+                        {/* Ação contextual: Adicionar Barramento quando o dispositivo estiver sem barramento pente */}
+                        {busbarInfo.supported && !busbarInfo.hasBusbar && (
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2">
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-extrabold text-amber-950">Dispositivo sem barramento</p>
+                              <p className="text-[10px] font-medium text-amber-800/80">
+                                Adicione um barramento pente diretamente nos bornes superiores.
+                              </p>
+                            </div>
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => handleAddBusbarToComponent(component.id)}
+                              className="h-8 shrink-0 rounded-lg bg-[#006F51] px-2.5 text-[11px] font-extrabold text-white hover:bg-[#005A42] shadow-2xs"
+                            >
+                              <Plus className="mr-1 h-3.5 w-3.5" />
+                              Adicionar barramento
+                            </Button>
+                          </div>
+                        )}
 
                         {/* Sub-Tabs do Inspector de Dispositivo */}
                         <div className="grid grid-cols-4 gap-1 p-0.5 rounded-lg bg-slate-100 text-[10.5px] font-bold text-slate-600">
