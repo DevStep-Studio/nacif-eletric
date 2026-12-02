@@ -1074,6 +1074,7 @@ function DraggableObstacleItem({
 }) {
   const markerRef = useRef(null);
   const circleRef = useRef(null);
+  const innerCircleRef = useRef(null);
   const map = useMap();
   const radiusM = Number(obs.radiusM) || 1.0;
   const safeRadius = radiusM + 0.3;
@@ -1084,6 +1085,9 @@ function DraggableObstacleItem({
     }
     if (circleRef.current) {
       circleRef.current.setLatLng([obs.lat, obs.lng]);
+    }
+    if (innerCircleRef.current) {
+      innerCircleRef.current.setLatLng([obs.lat, obs.lng]);
     }
   }, [obs.lat, obs.lng]);
 
@@ -1097,7 +1101,7 @@ function DraggableObstacleItem({
         L.DomEvent.stopPropagation(e);
         onSelectObstacle?.(obs.id);
       },
-      dragstart: (e) => {
+      dragstart: () => {
         if (isPlacingObstacle) return;
         onSelectObstacle?.(obs.id);
         map.dragging.disable();
@@ -1106,6 +1110,9 @@ function DraggableObstacleItem({
         const latLng = e.target.getLatLng();
         if (circleRef.current) {
           circleRef.current.setLatLng(latLng);
+        }
+        if (innerCircleRef.current) {
+          innerCircleRef.current.setLatLng(latLng);
         }
       },
       dragend: (e) => {
@@ -1117,34 +1124,60 @@ function DraggableObstacleItem({
     [obs.id, isPlacingObstacle, onMapClick, onSelectObstacle, onUpdateObstacle, map]
   );
 
+  const circleInteractionHandlers = useMemo(
+    () => ({
+      click: (e) => {
+        if (isPlacingObstacle) {
+          onMapClick?.(e.latlng);
+          return;
+        }
+        L.DomEvent.stopPropagation(e);
+        onSelectObstacle?.(obs.id);
+      },
+      mousedown: (e) => {
+        if (isPlacingObstacle) return;
+        L.DomEvent.stopPropagation(e);
+        onSelectObstacle?.(obs.id);
+      },
+    }),
+    [obs.id, isPlacingObstacle, onMapClick, onSelectObstacle]
+  );
+
+  const safeName = String(obs.name || "Obstáculo")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
   return (
     <>
+      {/* Zona externa de exclusão / margem de segurança (+0.3m) */}
       <Circle
         ref={circleRef}
         center={[obs.lat, obs.lng]}
         radius={safeRadius}
         interactive={!isDrawing}
-        eventHandlers={{
-          click: (e) => {
-            if (isPlacingObstacle) {
-              onMapClick?.(e.latlng);
-              return;
-            }
-            L.DomEvent.stopPropagation(e);
-            onSelectObstacle?.(obs.id);
-          },
-          mousedown: (e) => {
-            if (isPlacingObstacle) return;
-            L.DomEvent.stopPropagation(e);
-            onSelectObstacle?.(obs.id);
-          },
-        }}
+        eventHandlers={circleInteractionHandlers}
         pathOptions={{
-          color: isSelected ? "#00d8b8" : "#f43f5e",
-          fillColor: isSelected ? "#00d8b8" : "#f43f5e",
-          fillOpacity: isSelected ? 0.35 : 0.20,
-          weight: isSelected ? 2.5 : 1.5,
-          dashArray: isSelected ? undefined : "4 4",
+          color: isSelected ? "#00d8b8" : "#f59e0b",
+          fillColor: isSelected ? "#00d8b8" : "#f59e0b",
+          fillOpacity: isSelected ? 0.14 : 0.09,
+          weight: isSelected ? 2 : 1.5,
+          dashArray: "6 5",
+        }}
+      />
+      {/* Perímetro físico do obstáculo (núcleo CAD escuro de alto contraste) */}
+      <Circle
+        ref={innerCircleRef}
+        center={[obs.lat, obs.lng]}
+        radius={radiusM}
+        interactive={!isDrawing}
+        eventHandlers={circleInteractionHandlers}
+        pathOptions={{
+          color: isSelected ? "#00d8b8" : "#f97316",
+          fillColor: isSelected ? "#0f172a" : "#1e293b",
+          fillOpacity: isSelected ? 0.42 : 0.34,
+          weight: isSelected ? 2.5 : 2,
         }}
       />
       <Marker
@@ -1156,32 +1189,32 @@ function DraggableObstacleItem({
           className: "solar-obstacle-marker-wrapper",
           html: `
             <div class="relative flex flex-col items-center select-none group pointer-events-auto -translate-x-1/2 -translate-y-1/2" style="cursor: grab;">
-              <!-- Pivot Central de Arraste de Alta Precisão (CAD Style) -->
-              <div class="h-7 w-7 rounded-full flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 active:scale-95 ${
+              <!-- Emblema CAD Genérico de Obstáculo (Bloco Isométrico + Anel Técnico) -->
+              <div class="relative flex items-center justify-center h-9 w-9 rounded-xl shadow-xl transition-transform group-hover:scale-110 active:scale-95 ${
                 isSelected
                   ? "bg-slate-900 border-2 border-[#00d8b8] text-[#00d8b8] ring-4 ring-[#00d8b8]/30"
-                  : "bg-white border-2 border-rose-500 text-rose-600 ring-2 ring-rose-200"
-              }">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="5 9 2 12 5 15"></polyline>
-                  <polyline points="9 5 12 2 15 5"></polyline>
-                  <polyline points="15 19 12 22 9 19"></polyline>
-                  <polyline points="19 9 22 12 19 15"></polyline>
-                  <line x1="2" y1="12" x2="22" y2="12"></line>
-                  <line x1="12" y1="2" x2="12" y2="22"></line>
+                  : "bg-slate-900/95 border-2 border-amber-400 text-amber-400 ring-2 ring-amber-400/25"
+              }" style="background-image: repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(255,255,255,0.05) 4px, rgba(255,255,255,0.05) 8px);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+                  <path d="m3.3 7 8.7 5 8.7-5"></path>
+                  <path d="M12 22V12"></path>
                 </svg>
               </div>
 
-              <!-- Pill com Nome e Raio Formatado -->
-              <div class="mt-1 flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-black shadow-md whitespace-nowrap transition-all ${
+              <!-- Pill Técnico com Nome e Raio -->
+              <div class="mt-1.5 flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-bold shadow-lg whitespace-nowrap backdrop-blur-sm transition-all ${
                 isSelected
-                  ? "bg-slate-900 border-[#00d8b8] text-[#00d8b8]"
-                  : "bg-white/95 border-rose-400 text-rose-800 hover:border-rose-600"
+                  ? "bg-slate-900/95 border-[#00d8b8] text-[#00d8b8]"
+                  : "bg-slate-900/90 border-amber-400/70 text-slate-100 group-hover:border-amber-300"
               }">
-                <span class="truncate max-w-[110px]">${obs.name || "Obstáculo"}</span>
+                <span class="h-1.5 w-1.5 rounded-full shrink-0 ${
+                  isSelected ? "bg-[#00d8b8]" : "bg-amber-400"
+                }"></span>
+                <span class="truncate max-w-[120px]">${safeName}</span>
                 <span class="opacity-40">·</span>
-                <span class="font-mono text-[9px] px-1 py-0.2 rounded ${
-                  isSelected ? "bg-slate-800 text-emerald-400" : "bg-rose-100 text-rose-900"
+                <span class="font-mono text-[9px] px-1 rounded ${
+                  isSelected ? "bg-[#00d8b8]/15 text-[#00d8b8]" : "bg-amber-400/15 text-amber-300"
                 }">${radiusM.toFixed(1)}m</span>
               </div>
             </div>
