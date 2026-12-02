@@ -160,6 +160,8 @@ export default function Layout() {
   };
 
   const breadcrumbInfo = useMemo(() => {
+    if (location.pathname === "/treinamentos") return { section: "Capacitação", page: "Treinamentos" };
+    if (location.pathname === "/cursos") return { section: "Capacitação", page: "Cursos em PDF" };
     if (currentProject) return { section: "Projetos", page: currentProject.name };
     if (location.pathname === "/") return { section: "Workspace", page: "Dashboard" };
     if (location.pathname === "/projects") return { section: "Workspace", page: "Projetos" };
@@ -176,8 +178,6 @@ export default function Layout() {
     if (location.pathname === "/phase-balance") return { section: "Engenharia", page: "Balanceamento de Fases" };
     if (location.pathname === "/unifilar" || location.pathname === "/diagram") return { section: "Ferramentas", page: "Diagrama Unifilar" };
     if (location.pathname === "/memorial") return { section: "Engenharia", page: "Memorial Descritivo" };
-    if (location.pathname === "/treinamentos") return { section: "Capacitação", page: "Treinamentos" };
-    if (location.pathname === "/cursos") return { section: "Capacitação", page: "Cursos em PDF" };
     if (location.pathname === "/notifications") return { section: "Conta", page: "Notificações" };
     if (location.pathname.startsWith("/subscription") || location.pathname.startsWith("/billing")) return { section: "Conta", page: "Planos e Assinaturas" };
     if (location.pathname === "/settings") return { section: "Conta", page: "Configurações" };
