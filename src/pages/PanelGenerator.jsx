@@ -4504,13 +4504,14 @@ export default function PanelGenerator() {
     const nextItem = normalizeInfrastructureItem(busbarId, {
       id: busbarId,
       type: "comb-busbar",
-      label: "BARRAMENTO PENTE",
+      label: "",
       x: Math.round(info.compX + 4),
       y: Math.round(info.compY - 4),
       width,
       height: 8,
       toothHeight: 10,
       toothGap: MOD,
+      toothOffset: Math.max(4, Math.round(MOD / 2 - COMB_TOOTH_WIDTH / 2 - 4)),
       color: COLORS.yellowComb,
       conductorColor: "#ca8a04",
       strokeColor: "#ca8a04",
@@ -7555,7 +7556,10 @@ export default function PanelGenerator() {
           const combCenterY = by + (barHeight + toothHeight) / 2;
           const combTransform = combRotation ? `rotate(${combRotation} ${combCenterX} ${combCenterY})` : undefined;
           const toothXs = [];
-          for (let px = bx + Math.max(6, toothGap / 2 - COMB_TOOTH_WIDTH / 2); px <= bx + bw; px += toothGap) {
+          const firstToothOffset = Number.isFinite(Number(combSettings.toothOffset))
+            ? Number(combSettings.toothOffset)
+            : Math.max(6, toothGap / 2 - COMB_TOOTH_WIDTH / 2);
+          for (let px = bx + firstToothOffset; px <= bx + bw; px += toothGap) {
             if (isCombToothVisible(px, bx, bw)) toothXs.push(px);
           }
 
