@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { GraduationCap, BookOpen, CheckCircle2, XCircle, ChevronLeft, ChevronRight, RotateCcw, Award, NotebookPen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -106,10 +107,21 @@ function Quiz({ modulo, onConcluir }) {
 }
 
 export default function Treinamentos() {
-  const [ativoId, setAtivoId] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [ativoId, setAtivoId] = useState(() => {
+    const paramId = searchParams.get("modulo");
+    return MODULOS.some((m) => m.id === paramId) ? paramId : null;
+  });
   const [progresso, setProgresso] = useState(() => ler("progresso", {}));
   const [notas, setNotas] = useState(() => ler("notas", {}));
   const ativo = MODULOS.find((m) => m.id === ativoId);
+
+  useEffect(() => {
+    const paramId = searchParams.get("modulo");
+    if (paramId && MODULOS.some((m) => m.id === paramId)) {
+      setAtivoId(paramId);
+    }
+  }, [searchParams]);
 
   const concluir = (acertos) => {
     const nota = notaModulo(acertos, ativo.questoes.length);
@@ -156,7 +168,15 @@ export default function Treinamentos() {
 
       {ativo && (
         <div className="space-y-6">
-          <Button variant="outline" onClick={() => setAtivoId(null)}><ChevronLeft className="mr-1 h-4 w-4" />Voltar aos módulos</Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setAtivoId(null);
+              if (searchParams.has("modulo")) setSearchParams({});
+            }}
+          >
+            <ChevronLeft className="mr-1 h-4 w-4" />Voltar aos módulos
+          </Button>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-8">
               <div className={`${card} space-y-5`}>
