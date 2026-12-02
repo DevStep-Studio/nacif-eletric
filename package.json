@@ -138,5 +138,10 @@
   "allowScripts": {
     "esbuild@0.25.12": true,
     "core-js@3.48.0": true
+  },
+  "overrides": {
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1"
   }
 }
