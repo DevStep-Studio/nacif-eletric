@@ -132,8 +132,8 @@ function fetchTileImage(tx, ty, zoom) {
       img2.src = `https://mt0.google.com/vt/lyrs=s&x=${tx}&y=${ty}&z=${zoom}`;
     };
 
-    // Primário: Google Maps Satélite com ruas e edificações reais (o mesmo do mapa de projeto)
-    img.src = `https://mt1.google.com/vt/lyrs=y&x=${tx}&y=${ty}&z=${zoom}`;
+    // Primário: Google Maps Satélite puro (lyrs=s) sem nomes de ruas ou pontos de interesse
+    img.src = `https://mt1.google.com/vt/lyrs=s&x=${tx}&y=${ty}&z=${zoom}`;
   });
 }
 

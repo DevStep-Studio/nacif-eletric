@@ -64,9 +64,9 @@ export default function AddressPickerMap({
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
 
-      // Camada de satélite padrão (Google Hybrid / Esri)
+      // Camada de satélite puro (sem rótulos ou pontos de interesse)
       const satLayer = L.tileLayer(
-        "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",
+        "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
         { maxZoom: 21, maxNativeZoom: 20 }
       );
       satLayer.addTo(map);
@@ -131,7 +131,7 @@ export default function AddressPickerMap({
     mapInstanceRef.current.removeLayer(tileLayerRef.current);
 
     const newLayer = mapType === "satellite"
-      ? L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", { maxZoom: 21, maxNativeZoom: 20 })
+      ? L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", { maxZoom: 21, maxNativeZoom: 20 })
       : L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", { maxZoom: 21, maxNativeZoom: 20 });
 
     newLayer.addTo(mapInstanceRef.current);

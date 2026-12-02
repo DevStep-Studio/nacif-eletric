@@ -39,7 +39,7 @@ import {
 
 export { SOLAR_PANEL_THEME, PHOTOVOLTAIC_BASE_COLORS };
 
-const SATELLITE_TILE_URL = "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}";
+const SATELLITE_TILE_URL = "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}";
 const SATELLITE_ATTRIBUTION = "Google Maps Satélite";
 
 // Cores das strings no modo elétrico
