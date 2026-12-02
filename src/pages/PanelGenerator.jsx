@@ -1782,14 +1782,29 @@ export default function PanelGenerator() {
   };
 
   const handleAutoConnectConfirm = () => {
-    const nextWires = autoConnectPreview.wires.length > 0
+    const rawNextWires = autoConnectPreview.wires.length > 0
       ? autoConnectPreview.wires
       : generateAllPanelWires(project, { forceDistribution: true });
-    updateWires(nextWires, { immediate: true });
+    const currentPanelHeight = 180 + rails.length * 240 + 100;
+    const { optimizedWires } = optimizePanelWiring({
+      wires: rawNextWires,
+      rails,
+      infrastructure,
+      panelHeight: currentPanelHeight,
+      options: {
+        minWireSpacing: 10,
+        obstaclePadding: 8,
+        portExitOffset: 24,
+      },
+    });
+    wirePathsRef.current = {};
+    wireRouteMetaRef.current = {};
+    clearOrthogonalRouteCache();
+    updateWires(optimizedWires, { immediate: true });
     setShowAutoConnectModal(false);
     toast({
       title: "Ligações criadas com sucesso",
-      description: `${nextWires.length} condutores foram conectados e gravados no projeto.`,
+      description: `${optimizedWires.length} condutores foram conectados e alinhados automaticamente.`,
     });
   };
 
@@ -6951,7 +6966,7 @@ export default function PanelGenerator() {
         infrastructure,
         panelHeight,
         options: {
-          minWireSpacing: 8,
+          minWireSpacing: 10,
           obstaclePadding: 8,
           portExitOffset: 24,
         },
@@ -9664,7 +9679,7 @@ export default function PanelGenerator() {
 
   const renderPowerServiceWire = (descriptor) => (
     renderDescriptorPath(descriptor, routeServicePowerDescriptor(descriptor), `${descriptor.wire.id}-service`, {
-      radius: 2,
+      radius: DEFAULT_CORNER_RADIUS,
       startTerminal: true,
       endTerminal: true,
     })

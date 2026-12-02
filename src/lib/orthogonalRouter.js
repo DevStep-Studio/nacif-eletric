@@ -323,6 +323,34 @@ export const pathIntersectsObstacles = (points = [], obstacles = [], padding = O
 
 // ─── EXTRAÇÃO DE OBSTÁCULOS DO QUADRO ──────────────────────────────────────────
 
+export const DIN_RAIL_X = 138;
+export const DIN_RAIL_WIDTH = PANEL_DESIGN_WIDTH - 276;
+
+/**
+ * Extrai IDs de obstáculos (componentes ou barramentos) que devem ser excluídos
+ * da checagem de colisão imediata para um pino específico.
+ */
+export const collectExcludedObstacleIdsForPin = (pinId = "", targetSet = new Set()) => {
+  if (!pinId) return targetSet;
+  const pin = String(pinId).trim();
+  const compMatch = pin.match(/^(?:comp|feed_in|load_out):([^:]+)/);
+  if (compMatch && compMatch[1]) {
+    targetSet.add(compMatch[1]);
+  }
+  if (pin.startsWith("terminal_left_top:")) {
+    targetSet.add("three-phase-output");
+    targetSet.add("input-bus");
+  } else if (pin.startsWith("busbar_neutral:")) {
+    targetSet.add("neutral-bus");
+  } else if (pin.startsWith("busbar_ground:")) {
+    targetSet.add("ground-bus");
+  } else if (pin.startsWith("free-bus-")) {
+    const freeBusId = pin.split(":")[0];
+    if (freeBusId) targetSet.add(freeBusId);
+  }
+  return targetSet;
+};
+
 /**
  * Extrai bounding boxes de todos os componentes e infraestruturas do quadro.
  */
@@ -353,31 +381,55 @@ export const extractPanelObstacles = (rails = [], infrastructure = [], options =
       currentX += width + 2;
     });
 
-    // Bloqueio de passagem horizontal pelo interior dos trilhos metálicos DIN (força passagem pelas canaletas)
+    // Barreira sólida da prateleira/trilho DIN metálico: impede passagem vertical OU horizontal
+    // por baixo/através do trilho, forçando fios inter-trilhos a contornar pelas canaletas laterais.
+    // Altura centrada em [railY - 10, railY + 10] mantém bornes superiores (railY-27/-31) e
+    // inferiores (railY+47/+51) livres mesmo com padding até 14px.
+    obstacles.push({
+      id: `din_rail_shelf_${rail.id || railIndex}`,
+      type: "din_rail_shelf",
+      railIndex,
+      x: DIN_RAIL_X,
+      y: railY - 10,
+      width: DIN_RAIL_WIDTH,
+      height: 20,
+      blockHorizontalOnly: false,
+    });
+
+    // Bloqueio de passagem horizontal sobre a faixa dos dispositivos do trilho DIN
+    // (força deslocamentos horizontais para as canaletas superior, inter-trilhos ou inferior).
     obstacles.push({
       id: `din_rail_corridor_${rail.id || railIndex}`,
       type: "din_rail_zone",
       railIndex,
-      x: 100,
+      x: DIN_RAIL_X,
       y: railY - 35,
-      width: 680,
-      height: 70,
+      width: DIN_RAIL_WIDTH,
+      height: 80,
       blockHorizontalOnly: true,
     });
   });
 
-  // Infraestruturas relevantes (barramentos, pentes, etc.)
+  // Infraestruturas relevantes (barramentos, trilhos livres, etc.)
+  // Barramentos pente (comb-busbar) compartilham o mesmo borne dos disjuntores e não bloqueiam fios.
   (infrastructure || []).forEach((item) => {
-    if (item && !item.deleted && item.type !== "annotation") {
-      obstacles.push({
-        id: item.id || `infra_${Math.random()}`,
-        type: item.type || "infrastructure",
-        x: item.x || 0,
-        y: item.y || 0,
-        width: item.width || 100,
-        height: item.height || 40,
-      });
+    if (!item || item.deleted || item.hidden) return;
+    const itemId = String(item.id || "");
+    if (
+      item.type === "annotation" ||
+      item.type === "comb-busbar" ||
+      itemId.startsWith("free-comb-bus")
+    ) {
+      return;
     }
+    obstacles.push({
+      id: item.id || `infra_${Math.random()}`,
+      type: item.type || "infrastructure",
+      x: item.x || 0,
+      y: item.y || 0,
+      width: item.width || 100,
+      height: item.height || 40,
+    });
   });
 
   return obstacles;
@@ -390,6 +442,11 @@ export const extractPanelObstacles = (rails = [], infrastructure = [], options =
  */
 export const inferTerminalDirection = (pinId = "", point = { x: 0, y: 0 }, rails = [], panelHeight = 820) => {
   const pin = String(pinId || "").toLowerCase();
+
+  // Bloco de entrada trifásica no topo esquerdo (sempre sai para baixo; checar antes de "_top")
+  if (pin.startsWith("terminal_left_top:")) {
+    return "DOWN";
+  }
 
   // Terminais superiores de disjuntor/componente
   if (pin.includes(":top:") || pin.includes("_top") || pin.endsWith(":top")) {
@@ -755,17 +812,15 @@ export const calculateOrthogonalRoute = (source, target, obstacles = [], options
     return res;
   };
 
-  // Identificadores de componentes de origem e destino a excluir da colisão de saída imediata
+  // Identificadores de componentes e barramentos de origem/destino a excluir da colisão de saída imediata
   const excludedIds = new Set();
   if (options.sourceComponentId) excludedIds.add(String(options.sourceComponentId));
   if (options.targetComponentId) excludedIds.add(String(options.targetComponentId));
   if (options.sourcePin) {
-    const match = String(options.sourcePin).match(/(?:comp|feed_in|load_out):([^:]+)/);
-    if (match) excludedIds.add(match[1]);
+    collectExcludedObstacleIdsForPin(options.sourcePin, excludedIds);
   }
   if (options.targetPin) {
-    const match = String(options.targetPin).match(/(?:comp|feed_in|load_out):([^:]+)/);
-    if (match) excludedIds.add(match[1]);
+    collectExcludedObstacleIdsForPin(options.targetPin, excludedIds);
   }
 
   // Determinação dos vetores de saída
@@ -1093,8 +1148,8 @@ function findAStarOrthogonalRoute(pSrc, pDst, startStub, endStub, obstacles, pad
 
     if (!currentKey) break;
     if (currentKey === targetKey) {
-      // Reconstrói caminho
-      const path = [pDst, endStub];
+      // Reconstrói caminho na ordem correta: pSrc -> startStub -> ... -> endStub -> pDst
+      const path = [endStub, pDst];
       let curr = targetKey;
       while (cameFrom.has(curr)) {
         curr = cameFrom.get(curr);

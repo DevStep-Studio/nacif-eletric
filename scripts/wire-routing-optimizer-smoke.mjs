@@ -413,6 +413,188 @@ console.log("Iniciando bateria de testes do Otimizador Inteligente de Fiação..
   console.log("✓ TESTE 10: RouteOccupancyMap detecta colisão, penaliza rotas sobrepostas e aloca faixas livres: OK");
 }
 
+// ─── TESTE 11: Feixe Concêntrico na Canaleta Esquerda (Entrada -> Trilho 2) Sem Cruzamento nem Prateleira ───
+{
+  const mockRails = [
+    {
+      id: "rail_1",
+      components: [
+        { id: "idr_1", type: "dr", poles: 4 },
+        { id: "idr_2", type: "dr", poles: 3 },
+        { id: "sp_1", type: "spacer", poles: 7 },
+        { id: "dps_1", type: "dps", poles: 1 },
+        { id: "dps_2", type: "dps", poles: 1 },
+        { id: "dps_3", type: "dps", poles: 1 },
+        { id: "dps_4", type: "dps", poles: 1 },
+      ],
+    },
+    {
+      id: "rail_2",
+      components: [
+        { id: "dj_c1", type: "breaker", poles: 4 },
+        { id: "dj_2", type: "breaker", poles: 1 },
+        { id: "dj_3", type: "breaker", poles: 1 },
+        { id: "dj_4", type: "breaker", poles: 1 },
+        { id: "dj_5", type: "breaker", poles: 1 },
+      ],
+    },
+  ];
+
+  const mockInfra = [
+    { id: "three-phase-output", x: 54, y: 44, width: 214, height: 38 },
+    { id: "neutral-bus", x: 395, y: 62, width: 286, height: 18 },
+    { id: "ground-bus", x: 240, y: 692, width: 390, height: 15 },
+    { id: "free-comb-bus:1", type: "comb-busbar", x: 164, y: 141, width: 178, height: 8 },
+    { id: "free-comb-bus:2", type: "comb-busbar", x: 164, y: 381, width: 100, height: 8 },
+  ];
+
+  const mockWires = [
+    { id: "w_l1", source: "terminal_left_top:1", target: "comp:dj_c1:top:0", color: "black" },
+    { id: "w_l2", source: "terminal_left_top:2", target: "comp:dj_c1:top:1", color: "red" },
+    { id: "w_l3", source: "terminal_left_top:3", target: "comp:dj_c1:top:2", color: "brown" },
+    { id: "w_n", source: "busbar_neutral:10", target: "comp:dj_c1:top:3", color: "blue" },
+    { id: "w_d1", source: "comp:idr_1:bottom:0", target: "comp:dj_2:top:0", color: "black" },
+    { id: "w_d2", source: "comp:idr_1:bottom:1", target: "comp:dj_3:top:0", color: "black" },
+    { id: "w_d3", source: "comp:idr_1:bottom:2", target: "comp:dj_4:top:0", color: "black" },
+    { id: "w_d4", source: "comp:idr_1:bottom:3", target: "comp:dj_5:top:0", color: "black" },
+  ];
+
+  const { optimizedWires } = optimizePanelWiring({
+    wires: mockWires,
+    rails: mockRails,
+    infrastructure: mockInfra,
+    panelHeight: 760,
+    options: { minWireSpacing: 10 },
+  });
+
+  const shelfObstacles = extractPanelObstacles(mockRails, mockInfra).filter((o) => o.type === "din_rail_shelf");
+
+  // 1. Nenhum cabo pode atravessar prateleiras/trilhos DIN
+  optimizedWires.forEach((w) => {
+    assert.ok(isOrthogonalPath(w.route.points), `TESTE 11: ${w.id} deve ser 100% ortogonal`);
+    assert.equal(
+      pathIntersectsObstacles(w.route.points, shelfObstacles, 4),
+      false,
+      `TESTE 11: ${w.id} não pode atravessar prateleira/trilho DIN`
+    );
+  });
+
+  // 2. Feixe L1, L2, L3 concêntrico na canaleta esquerda sem cruzamentos
+  const ptsL1 = optimizedWires.find((w) => w.id === "w_l1").route.points;
+  const ptsL2 = optimizedWires.find((w) => w.id === "w_l2").route.points;
+  const ptsL3 = optimizedWires.find((w) => w.id === "w_l3").route.points;
+  const ptsN = optimizedWires.find((w) => w.id === "w_n").route.points;
+
+  // Topo: L1 vira mais alto que L2, que vira mais alto que L3 (todos acima do título do trilho <= 114)
+  assert.ok(ptsL1[1].y < ptsL2[1].y && ptsL2[1].y < ptsL3[1].y, "TESTE 11: Saída superior L1 < L2 < L3 concêntrica");
+  assert.ok(ptsL3[1].y <= 114, `TESTE 11: Saída superior deve ficar acima do título do trilho (${ptsL3[1].y})`);
+
+  // Lateral esquerda: L1 mais externo à esquerda, L2 meio, L3 interno (todos à esquerda do trilho DIN x=138)
+  assert.ok(ptsL1[2].x < ptsL2[2].x && ptsL2[2].x < ptsL3[2].x && ptsL3[2].x < 138, "TESTE 11: Trilhas verticais L1 < L2 < L3 < 138");
+
+  // Chegada no corredor central: ordem inversa concêntrica L3 < L2 < L1 (zero cruzamentos!)
+  assert.ok(ptsL3[3].y < ptsL2[3].y && ptsL2[3].y < ptsL1[3].y, "TESTE 11: Chegada concêntrica L3 < L2 < L1 sem cruzamento");
+  assert.ok(ptsL1[3].y <= 352, `TESTE 11: Chegada deve ficar acima do título do trilho central (${ptsL1[3].y})`);
+
+  // Neutro contorna pela canaleta vertical direita (x > 712)
+  assert.ok(ptsN[2].x > 712, `TESTE 11: Neutro deve contornar pela canaleta direita (foi x=${ptsN[2].x})`);
+
+  // 3. Zero sobreposição horizontal ou vertical entre todos os 8 cabos
+  const hSegs = [];
+  const vSegs = [];
+  optimizedWires.forEach((w) => {
+    const pts = w.route.points;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (Math.abs(a.y - b.y) <= 1) hSegs.push({ id: w.id, y: a.y, minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x) });
+      else if (Math.abs(a.x - b.x) <= 1) vSegs.push({ id: w.id, x: a.x, minY: Math.min(a.y, b.y), maxY: Math.max(a.y, b.y) });
+    }
+  });
+  for (let i = 0; i < hSegs.length; i++) {
+    for (let j = i + 1; j < hSegs.length; j++) {
+      const a = hSegs[i], b = hSegs[j];
+      if (a.id === b.id) continue;
+      if (Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > 2) {
+        assert.ok(Math.abs(a.y - b.y) >= 6, `TESTE 11: Sobreposição horizontal entre ${a.id} e ${b.id}`);
+      }
+    }
+  }
+  for (let i = 0; i < vSegs.length; i++) {
+    for (let j = i + 1; j < vSegs.length; j++) {
+      const a = vSegs[i], b = vSegs[j];
+      if (a.id === b.id) continue;
+      if (Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) > 2) {
+        assert.ok(Math.abs(a.x - b.x) >= 6, `TESTE 11: Sobreposição vertical entre ${a.id} e ${b.id}`);
+      }
+    }
+  }
+
+  console.log("✓ TESTE 11: Feixe concêntrico na canaleta esquerda, neutro na direita, zero prateleiras e zero sobreposição: OK");
+}
+
+// ─── TESTE 12: Quadro Complexo 3 Trilhos (Jumpers, DPS, Pulo de Trilho e Idempotência) ───
+{
+  const mockRails = [
+    {
+      id: "rail_1",
+      components: [
+        { id: "dj_geral", type: "breaker", poles: 3 },
+        { id: "idr_1", type: "dr", poles: 4 },
+        { id: "sp_1", type: "spacer", poles: 3 },
+        { id: "dps_1", type: "dps", poles: 1 },
+        { id: "dps_2", type: "dps", poles: 1 },
+      ],
+    },
+    {
+      id: "rail_2",
+      components: [
+        { id: "dj_c1", type: "breaker", poles: 3 },
+        { id: "dj_c2", type: "breaker", poles: 1 },
+      ],
+    },
+    {
+      id: "rail_3",
+      components: [
+        { id: "dj_r3_1", type: "breaker", poles: 2 },
+      ],
+    },
+  ];
+  const mockInfra = [
+    { id: "three-phase-output", x: 54, y: 44, width: 214, height: 38 },
+    { id: "neutral-bus", x: 395, y: 62, width: 286, height: 18 },
+    { id: "ground-bus", x: 240, y: 932, width: 390, height: 15 },
+  ];
+  const mockWires = [
+    { id: "w_pe", source: "terminal_left_top:0", target: "busbar_ground:0", color: "green" },
+    { id: "w_in1", source: "terminal_left_top:1", target: "comp:dj_geral:top:0", color: "black" },
+    { id: "w_in2", source: "terminal_left_top:2", target: "comp:dj_geral:top:1", color: "red" },
+    { id: "w_in3", source: "terminal_left_top:3", target: "comp:dj_geral:top:2", color: "brown" },
+    { id: "w_jmp1", source: "comp:dj_geral:bottom:0", target: "comp:idr_1:top:0", color: "black" },
+    { id: "w_jmp2", source: "comp:dj_geral:bottom:1", target: "comp:idr_1:top:1", color: "red" },
+    { id: "w_dps1", source: "comp:dps_1:bottom:0", target: "busbar_ground:4", color: "green" },
+    { id: "w_dps2", source: "comp:dps_2:bottom:0", target: "busbar_ground:5", color: "green" },
+    { id: "w_r2_1", source: "comp:idr_1:bottom:0", target: "comp:dj_c1:top:0", color: "black" },
+    { id: "w_r2_2", source: "comp:idr_1:bottom:1", target: "comp:dj_c1:top:1", color: "red" },
+    { id: "w_r3_1", source: "comp:idr_1:bottom:2", target: "comp:dj_r3_1:top:0", color: "brown" },
+    { id: "w_n_r2", source: "busbar_neutral:4", target: "comp:dj_c2:top:0", color: "blue" },
+  ];
+  const panelHeight = 180 + mockRails.length * 240 + 100;
+  const pass1 = optimizePanelWiring({ wires: mockWires, rails: mockRails, infrastructure: mockInfra, panelHeight, options: { minWireSpacing: 10 } });
+  const pass2 = optimizePanelWiring({ wires: pass1.optimizedWires, rails: mockRails, infrastructure: mockInfra, panelHeight, options: { minWireSpacing: 10 } });
+
+  const shelfObstacles = extractPanelObstacles(mockRails, mockInfra).filter((o) => o.type === "din_rail_shelf");
+  pass1.optimizedWires.forEach((w) => {
+    assert.ok(isOrthogonalPath(w.route.points), `TESTE 12: ${w.id} ortogonal`);
+    assert.equal(pathIntersectsObstacles(w.route.points, shelfObstacles, 4), false, `TESTE 12: ${w.id} não atravessa prateleiras DIN`);
+  });
+  assert.deepEqual(
+    pass1.optimizedWires.map((w) => w.route.points),
+    pass2.optimizedWires.map((w) => w.route.points),
+    "TESTE 12: Idempotência estrita em quadro complexo de 3 trilhos"
+  );
+  console.log("✓ TESTE 12: Quadro complexo 3 trilhos sem atravessar prateleiras e estritamente idempotente: OK");
+}
+
 console.log("\n=======================================================");
-console.log("TODOS OS 10 TESTES DO OTIMIZADOR DE FIAÇÃO PASSARAM COM SUCESSO!");
+console.log("TODOS OS 12 TESTES DO OTIMIZADOR DE FIAÇÃO PASSARAM COM SUCESSO!");
 console.log("=======================================================\n");
