@@ -4402,13 +4402,14 @@ export default function PanelGenerator() {
     const nextItem = normalizeInfrastructureItem(busbarId, {
       id: busbarId,
       type: "comb-busbar",
-      label: "BARRAMENTO PENTE",
+      label: "",
       x: Math.round(PANEL_W / 2 - 90),
       y: Math.round(190 + Math.max(0, rails.length - 1) * 120),
       width: 180,
       height: 8,
       toothHeight: 10,
       toothGap: MOD,
+      toothOffset: Math.max(4, Math.round(MOD / 2 - COMB_TOOTH_WIDTH / 2 - 4)),
       color: COLORS.yellowComb,
       conductorColor: "#ca8a04",
       strokeColor: "#ca8a04",
@@ -5047,6 +5048,34 @@ export default function PanelGenerator() {
       nextWidth = clampNumber(startWidth + dx, 18, maxWidth, startWidth);
     }
 
+    if (isCombBusbarId(dragState.infraId)) {
+      const item = infrastructure.find((i) => i.id === dragState.infraId) || startItem;
+      const toothGap = clampNumber(Number(item.toothGap), 8, 60, MOD);
+      const itemY = Number(item.y);
+      const snappedSegment = getMatchedCombSegment(nextX, itemY);
+      const poleStep = Math.max(18, Math.round(toothGap));
+      const minW = Math.max(18, poleStep - 8);
+      const maxAllowedWidth = snappedSegment
+        ? Math.max(minW, Math.round(snappedSegment.endX - 4 - nextX))
+        : maxWidth;
+
+      const polesCount = Math.max(1, Math.round((nextWidth + 8) / poleStep));
+      const poleAlignedWidth = Math.min(maxAllowedWidth, Math.max(minW, polesCount * poleStep - 8));
+      if (dragState.edge === "left") {
+        const rightEdge = startX + startWidth;
+        nextWidth = Math.min(poleAlignedWidth, Math.max(minW, rightEdge - 20));
+        nextX = rightEdge - nextWidth;
+      } else {
+        nextWidth = poleAlignedWidth;
+      }
+      updateInfrastructure(dragState.infraId, {
+        x: Math.round(nextX),
+        width: Math.round(nextWidth),
+        manuallyResized: true,
+      }, options);
+      return;
+    }
+
     updateInfrastructure(dragState.infraId, {
       x: Math.round(nextX),
       width: Math.round(nextWidth),
@@ -5457,7 +5486,11 @@ export default function PanelGenerator() {
           const rawX = Math.round(point.x - textDrag.offsetX);
           const rawY = Math.round(point.y - textDrag.offsetY);
           const snapped = getCombBusbarSnapPosition(textDrag.infraId, rawX, rawY);
-          updateInfrastructure(textDrag.infraId, { x: snapped.x, y: snapped.y }, { persist: false });
+          updateInfrastructure(textDrag.infraId, {
+            x: snapped.x,
+            y: snapped.y,
+            ...(Number.isFinite(snapped.width) ? { width: snapped.width } : {}),
+          }, { persist: false });
         } else {
           updateInfrastructure(textDrag.infraId, { x: Math.round(point.x - textDrag.offsetX), y: Math.round(point.y - textDrag.offsetY) }, { persist: false });
         }
@@ -5579,7 +5612,11 @@ export default function PanelGenerator() {
           const rawX = Math.round(point.x - textDrag.offsetX);
           const rawY = Math.round(point.y - textDrag.offsetY);
           const snapped = getCombBusbarSnapPosition(textDrag.infraId, rawX, rawY);
-          updateInfrastructure(textDrag.infraId, { x: snapped.x, y: snapped.y }, { persist: true });
+          updateInfrastructure(textDrag.infraId, {
+            x: snapped.x,
+            y: snapped.y,
+            ...(Number.isFinite(snapped.width) ? { width: snapped.width } : {}),
+          }, { persist: true });
         } else {
           updateInfrastructure(textDrag.infraId, {}, { persist: true });
         }
@@ -7263,18 +7300,82 @@ export default function PanelGenerator() {
     return groups;
   }
 
+  function getRailCombSegments(rail = {}) {
+    const segments = [];
+    let currentItems = [];
+    let currentX = 160;
+
+    for (const c of rail.components || []) {
+      const compW = c.type === "spacer"
+        ? (Number(c.poles) || 1) * (MOD + 2) - 2
+        : (Number(c.poles) || 1) * MOD;
+      const x = currentX;
+      currentX += compW + 2;
+
+      if (c.type === "breaker" || c.type === "dps" || c.type === "dr") {
+        currentItems.push({ c, x, width: compW });
+      } else {
+        if (currentItems.length > 0) {
+          segments.push(currentItems);
+          currentItems = [];
+        }
+      }
+    }
+    if (currentItems.length > 0) segments.push(currentItems);
+
+    return segments.map((items) => {
+      const first = items[0];
+      const last = items[items.length - 1];
+      const poleSnapXs = [];
+      for (const item of items) {
+        const poles = Math.max(1, Number(item.c?.poles) || 1);
+        for (let pi = 0; pi < poles; pi++) {
+          poleSnapXs.push(Math.round(item.x + pi * MOD + 4));
+        }
+      }
+      return {
+        items,
+        startX: Math.round(first.x),
+        endX: Math.round(last.x + last.width),
+        totalPoles: poleSnapXs.length,
+        poleSnapXs,
+      };
+    });
+  }
+
+  function getMatchedCombSegment(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    for (let rIdx = 0; rIdx < rails.length; rIdx++) {
+      const rail = rails[rIdx];
+      const railY = 190 + rIdx * 240;
+      const compY = railY - 45;
+      const nearTopOrBottom =
+        Math.abs(y - (compY - 4)) <= 34 ||
+        Math.abs(y - (compY + BRK_H - 32)) <= 34 ||
+        Math.abs(y - (compY + BRK_H - 4)) <= 34;
+      if (!nearTopOrBottom) continue;
+
+      const segments = getRailCombSegments(rail);
+      const match = segments.find((seg) => x >= seg.startX - 18 && x <= seg.endX - 8);
+      if (match) return match;
+    }
+    return null;
+  }
+
   function getCombBusbarSnapPosition(infraId, rawX, rawY) {
     let bestX = rawX;
     let bestY = rawY;
     let minDiffY = Infinity;
     let minDiffX = Infinity;
+    let snappedSegment = null;
 
-    const SNAP_THRESHOLD_Y = 28;
-    const SNAP_THRESHOLD_X = 22;
+    const SNAP_THRESHOLD_Y = 34;
+    const SNAP_THRESHOLD_X = 30;
 
     const item = infrastructure.find((i) => i.id === infraId) || {};
     const isFlipped = Math.abs((Number(item.rotation) || 0) - 180) < 45;
 
+    let matchedRailIndex = -1;
     rails.forEach((rail, rIdx) => {
       const railY = 190 + rIdx * 240;
       const compY = railY - 45;
@@ -7284,11 +7385,6 @@ export default function PanelGenerator() {
       );
       if (!breakerComps.length) return;
 
-      // Posições de encaixe superior e inferior dos disjuntores:
-      // 1. Parte SUPERIOR: compY - 4 (dentes entram nos parafusos superiores)
-      // 2. Parte INFERIOR:
-      //    a) compY + BRK_H - 32 (dentes descendo nos parafusos inferiores)
-      //    b) compY + BRK_H - 4 (face inferior dos bornes quando girado 180°)
       const topY = compY - 4;
       const bottomYNormal = compY + BRK_H - 32;
       const bottomYFlipped = compY + BRK_H - 4;
@@ -7301,40 +7397,48 @@ export default function PanelGenerator() {
         if (diffY <= SNAP_THRESHOLD_Y && diffY < minDiffY) {
           minDiffY = diffY;
           bestY = snapY;
+          matchedRailIndex = rIdx;
         }
       });
-
-      // Alinhamento horizontal com os grupos ou disjuntores do trilho
-      const groups = getCombBusbarGroups(rail);
-      if (groups.length > 0) {
-        groups.forEach((group) => {
-          if (!group.length) return;
-          const first = group[0];
-          const groupDefaultX = first.x + 4;
-          const diffX = Math.abs(rawX - groupDefaultX);
-          if (diffX <= SNAP_THRESHOLD_X && diffX < minDiffX) {
-            minDiffX = diffX;
-            bestX = groupDefaultX;
-          }
-        });
-      } else {
-        let curX = 160;
-        for (const c of rail.components || []) {
-          const compW = c.type === "spacer" ? (Number(c.poles) || 1) * (MOD + 2) - 2 : c.poles * MOD;
-          if (c.type === "breaker" || c.type === "dps" || c.type === "dr") {
-            const snapX = curX + 4;
-            const diffX = Math.abs(rawX - snapX);
-            if (diffX <= SNAP_THRESHOLD_X && diffX < minDiffX) {
-              minDiffX = diffX;
-              bestX = snapX;
-            }
-          }
-          curX += compW + 2;
-        }
-      }
     });
 
-    return { x: bestX, y: bestY };
+    if (matchedRailIndex >= 0) {
+      const targetRail = rails[matchedRailIndex];
+      const segments = getRailCombSegments(targetRail);
+      segments.forEach((seg) => {
+        seg.poleSnapXs.forEach((snapX) => {
+          const diffX = Math.abs(rawX - snapX);
+          if (diffX <= SNAP_THRESHOLD_X && diffX < minDiffX) {
+            minDiffX = diffX;
+            bestX = snapX;
+            snappedSegment = seg;
+          }
+        });
+      });
+    }
+
+    let nextWidth;
+    if (snappedSegment) {
+      const minW = Math.max(18, MOD - 8);
+      const remainingPoles = snappedSegment.poleSnapXs.filter((px) => px >= bestX - 2).length;
+      const maxFitWidth = Math.max(minW, remainingPoles * MOD - 8);
+      const currentWidth = Number(item.width);
+
+      if (!item.manuallyResized || !Number.isFinite(currentWidth) || currentWidth > maxFitWidth) {
+        // Adapta automaticamente ao número de polos/disjuntores conectados sem sobrar barramento para fora
+        nextWidth = maxFitWidth;
+      } else {
+        // Preserva redução manual feita pelo usuário em múltiplos de polos DIN
+        const desiredPoles = Math.max(1, Math.min(remainingPoles, Math.round((currentWidth + 8) / MOD)));
+        nextWidth = Math.max(minW, desiredPoles * MOD - 8);
+      }
+    }
+
+    return {
+      x: bestX,
+      y: bestY,
+      ...(Number.isFinite(nextWidth) ? { width: Math.round(nextWidth) } : {}),
+    };
   }
 
   const renderRotationHandle = ({ key, centerX, centerY, handleX, handleY, onPointerDown, label = "Girar" }) => (
