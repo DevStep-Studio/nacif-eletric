@@ -66,8 +66,8 @@ export default function LetreirosPage() {
               <div key={l.id} className="rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-3 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-xs">Identificação</Label>
-                    <Input className="h-9 mt-1 bg-white" value={l.name} onChange={(e) => update(l.id, { name: e.target.value })} />
+                    <Label htmlFor={`lt-${l.id}-name`} className="text-xs">Identificação</Label>
+                    <Input id={`lt-${l.id}-name`} className="h-9 mt-1 bg-white" value={l.name} onChange={(e) => update(l.id, { name: e.target.value })} />
                   </div>
                   <div>
                     <Label className="text-xs">Tipo de LED</Label>
@@ -81,12 +81,12 @@ export default function LetreirosPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-xs">{t.unit === "m" ? "Potência por metro (W/m)" : "Potência por módulo (W)"}</Label>
-                    <Input type="number" min="0" step="0.01" className="h-9 mt-1 bg-white" value={l.unitPower} onChange={(e) => update(l.id, { unitPower: e.target.value })} />
+                    <Label htmlFor={`lt-${l.id}-power`} className="text-xs">{t.unit === "m" ? "Potência por metro (W/m)" : "Potência por módulo (W)"}</Label>
+                    <Input id={`lt-${l.id}-power`} type="number" min="0" step="0.01" className="h-9 mt-1 bg-white" value={l.unitPower} onChange={(e) => update(l.id, { unitPower: e.target.value })} />
                   </div>
                   <div>
-                    <Label className="text-xs">{t.unit === "m" ? "Comprimento (m)" : "Quantidade de módulos"}</Label>
-                    <Input type="number" min="0" step={t.unit === "m" ? "0.1" : "1"} className="h-9 mt-1 bg-white" value={l.quantity} onChange={(e) => update(l.id, { quantity: e.target.value })} />
+                    <Label htmlFor={`lt-${l.id}-qty`} className="text-xs">{t.unit === "m" ? "Comprimento (m)" : "Quantidade de módulos"}</Label>
+                    <Input id={`lt-${l.id}-qty`} type="number" min="0" step={t.unit === "m" ? "0.1" : "1"} className="h-9 mt-1 bg-white" value={l.quantity} onChange={(e) => update(l.id, { quantity: e.target.value })} />
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
@@ -111,12 +111,12 @@ export default function LetreirosPage() {
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Horas de uso por dia</Label>
-              <Input type="number" min="0" max="24" className="h-9 mt-1" value={hoursPerDay} onChange={(e) => setHoursPerDay(e.target.value)} />
+              <Label htmlFor="lt-hours" className="text-xs">Horas de uso por dia</Label>
+              <Input id="lt-hours" type="number" min="0" max="24" className="h-9 mt-1" value={hoursPerDay} onChange={(e) => setHoursPerDay(e.target.value)} />
             </div>
             <div>
-              <Label className="text-xs">Tarifa (R$/kWh)</Label>
-              <Input type="number" min="0" step="0.01" placeholder="Informe a tarifa" className="h-9 mt-1" value={tariff} onChange={(e) => setTariff(e.target.value)} />
+              <Label htmlFor="lt-tariff" className="text-xs">Tarifa (R$/kWh)</Label>
+              <Input id="lt-tariff" type="number" min="0" step="0.01" placeholder="Informe a tarifa" className="h-9 mt-1" value={tariff} onChange={(e) => setTariff(e.target.value)} />
             </div>
           </div>
         </div>

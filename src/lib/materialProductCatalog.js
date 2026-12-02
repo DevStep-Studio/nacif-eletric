@@ -84,14 +84,14 @@ export const PRODUCT_CATALOG_DEFAULTS = [
     categoryKey: "protecao",
   },
   {
-    matcher: (term) => (term.includes("dr") || term.includes("idr") || term.includes("diferencial")) && (term.includes("tetrapolar") || term.includes("4p") || term.includes("trifas")),
+    matcher: (term) => (/\b(i?dr)\b/.test(term) || term.includes("diferencial")) && (term.includes("tetrapolar") || term.includes("4p") || term.includes("trifas")),
     imageUrl: "/products/idr-4p.svg",
     brand: "WEG / Schneider",
     specShort: "IDR Tetrapolar · 4P · 30mA · Classe AC",
     categoryKey: "protecao",
   },
   {
-    matcher: (term) => term.includes("dr") || term.includes("idr") || term.includes("diferencial"),
+    matcher: (term) => /\b(i?dr)\b/.test(term) || term.includes("diferencial"),
     imageUrl: "/products/idr-2p.jpg",
     brand: "Schneider / WEG",
     specShort: "IDR Bipolar · 2P · 30mA · Classe AC",

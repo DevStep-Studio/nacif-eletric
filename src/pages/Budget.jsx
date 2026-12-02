@@ -55,6 +55,32 @@ import {
 } from "@/lib/projectBudgetMaterials";
 import brandLogoEnergy from "@/assets/brand-logo-principal.png";
 
+const PDF_BRANDING_KEY = "nacif_budget_pdf_branding";
+const MAX_STORED_LOGO_CHARS = 1_500_000;
+
+function readPdfBranding() {
+  if (typeof window === "undefined") return {};
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(PDF_BRANDING_KEY) || "{}");
+    return {
+      brandColor: /^#[0-9a-f]{6}$/i.test(parsed?.brandColor || "") ? parsed.brandColor.toUpperCase() : null,
+      logoUrl: /^data:image\/(png|jpe?g);/i.test(parsed?.logoUrl || "") ? parsed.logoUrl : null,
+    };
+  } catch {
+    return {};
+  }
+}
+
+function writePdfBranding({ brandColor, logoUrl }) {
+  if (typeof window === "undefined") return;
+  try {
+    const safeLogo = logoUrl && logoUrl.length <= MAX_STORED_LOGO_CHARS ? logoUrl : null;
+    window.localStorage.setItem(PDF_BRANDING_KEY, JSON.stringify({ brandColor, logoUrl: safeLogo }));
+  } catch {
+    /* armazenamento indisponível ou cheio: segue só na sessão */
+  }
+}
+
 function BrandLogoUploaderDisplay({ logoUrl }) {
   const [hasError, setHasError] = useState(false);
   const isCustom = logoUrl && typeof logoUrl === "string" && logoUrl.startsWith("data:");
@@ -187,9 +213,17 @@ export default function BudgetPage() {
   const [notes, setNotes] = useState("");
 
   // Logo da empresa
-  const [logoUrl, setLogoUrl] = useState(DEFAULT_LOGO_URL);
+  const [logoUrl, setLogoUrl] = useState(() => readPdfBranding().logoUrl || DEFAULT_LOGO_URL);
   // Cor de destaque do PDF escolhida pelo cliente (padrão: turquesa Nacif)
-  const [pdfBrandColor, setPdfBrandColor] = useState("#2ECEAE");
+  const [pdfBrandColor, setPdfBrandColor] = useState(() => readPdfBranding().brandColor || "#2ECEAE");
+
+  // Persiste cor e logo escolhidas para que sobrevivam a recarregamentos.
+  useEffect(() => {
+    writePdfBranding({
+      brandColor: pdfBrandColor,
+      logoUrl: logoUrl && logoUrl.startsWith("data:") ? logoUrl : null,
+    });
+  }, [pdfBrandColor, logoUrl]);
 
   // Adição de material manual com IA
   const [manualName, setManualName] = useState("");
@@ -895,7 +929,7 @@ export default function BudgetPage() {
           >
             <Upload className="w-3.5 h-3.5 text-primary shrink-0" />
             <BrandLogoUploaderDisplay logoUrl={logoUrl} />
-            <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+            <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={handleLogoUpload} />
           </label>
 
           <label

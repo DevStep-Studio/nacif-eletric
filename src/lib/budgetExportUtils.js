@@ -44,6 +44,22 @@ const sanitizeFileName = (name = "") =>
 /**
  * Converte "#RRGGBB" em [r, g, b]. Cores inválidas voltam ao turquesa Nacif.
  */
+const CATEGORY_LABELS = {
+  protecao: "proteção",
+  infraestrutura: "infraestrutura",
+  acabamentos: "acabamentos",
+  consumiveis: "consumíveis",
+  conectores: "conectores",
+  identificacao: "identificação",
+  cabos: "cabos",
+  quadro: "quadro",
+};
+
+function formatCategoryLabel(category) {
+  const raw = String(category || "").trim();
+  return CATEGORY_LABELS[raw.toLowerCase()] || raw;
+}
+
 export function parseBrandColor(hex, fallback = NACIF_PDF.accent) {
   const clean = String(hex || "").trim().replace(/^#/, "");
   const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
@@ -260,7 +276,7 @@ export function buildBudgetPDFDoc({
   const drawRow = (item, idx, isServices) => {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.8);
-    const category = item.category ? ` · ${item.category}` : "";
+    const category = item.category ? ` · ${formatCategoryLabel(item.category)}` : "";
     const lines = doc.splitTextToSize(`${item.name || "Item"}${category}`, col.name - 3);
     const rowH = Math.max(6, lines.length * 3.8 + 2.4);
     if (curY + rowH > bottomLimit) {
