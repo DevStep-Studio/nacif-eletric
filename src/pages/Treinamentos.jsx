@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   FileDown,
   FileText,
   GitBranch,
@@ -19,7 +18,6 @@ import {
   Play,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Sun,
   XCircle,
   Zap,
@@ -29,7 +27,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import PageHeader from "@/components/PageHeader";
 import FilterBar from "@/components/nacif/FilterBar";
-import MetricCard from "@/components/nacif/MetricCard";
 import EmptyState from "@/components/nacif/EmptyState";
 import { MODULOS, notaModulo } from "@/lib/treinamentosConteudo";
 import { baixarApostila } from "@/lib/cursosPdf";
@@ -496,21 +493,11 @@ export default function Treinamentos() {
 
   const filterTabs = useMemo(
     () => [
-      { id: "todos", label: "Todos os módulos", count: enrichedModules.length },
+      { id: "todos", label: "Todos", count: enrichedModules.length },
       { id: "pendentes", label: "Em aberto", count: stats.pendentesCount },
       { id: "concluidos", label: "Concluídos", count: stats.concluidosCount },
-      {
-        id: "nbr5410",
-        label: "NBR 5410",
-        count: enrichedModules.filter((m) => m.meta.track === "nbr5410").length,
-      },
-      {
-        id: "solar",
-        label: "Solar NBR 16690",
-        count: enrichedModules.filter((m) => m.meta.track === "solar").length,
-      },
     ],
-    [enrichedModules, stats.pendentesCount, stats.concluidosCount]
+    [enrichedModules.length, stats.pendentesCount, stats.concluidosCount]
   );
 
   const filteredModules = useMemo(() => {
@@ -540,9 +527,9 @@ export default function Treinamentos() {
           <>
             <PageHeader
               icon={GraduationCap}
-              badge={`${stats.concluidosCount}/${MODULOS.length} CONCLUÍDOS`}
+              badge={`${stats.concluidosCount}/${MODULOS.length} concluídos`}
               title="Treinamentos"
-              subtitle="Aulas técnicas interativas, simulados com correção normativa imediata e caderno de anotações pessoais."
+              subtitle="Aulas interativas e simulados rápidos por norma."
               actionsPlacement="right"
               actions={
                 <>
@@ -561,9 +548,9 @@ export default function Treinamentos() {
                     <Button
                       type="button"
                       onClick={() => abrirModulo(stats.proximoModulo.id)}
-                      className="bg-gradient-to-r from-[#00D98A] to-[#00C87F] font-extrabold text-[#031923] shadow-[0_4px_14px_rgba(0,217,138,0.26)] hover:brightness-105"
+                      className="bg-[#006F51] font-extrabold text-white shadow-2xs hover:bg-[#005A42]"
                     >
-                      <Play className="mr-1.5 fill-current" />
+                      <Play className="mr-1.5 h-3.5 w-3.5 fill-current" />
                       {stats.concluidosCount === 0
                         ? "Iniciar Trilha"
                         : stats.concluidosCount < MODULOS.length
@@ -575,34 +562,6 @@ export default function Treinamentos() {
               }
             />
 
-            {/* Indicadores Consolidados de Estudo */}
-            <section className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-              <MetricCard
-                icon={GraduationCap}
-                value={`${stats.concluidosCount}/${MODULOS.length} módulos`}
-                label="Trilha concluída"
-                hint="Módulos com simulado avaliativo finalizado."
-              />
-              <MetricCard
-                icon={Award}
-                value={stats.mediaNotas !== null ? `${stats.mediaNotas.toFixed(1)} / 10` : "—"}
-                label="Média de aproveitamento"
-                hint="Média calculada a partir da sua melhor nota em cada módulo concluído."
-              />
-              <MetricCard
-                icon={BookOpen}
-                value={`${stats.totalLidas}/${stats.totalAulas} aulas`}
-                label="Tópicos estudados"
-                hint="Aulas marcadas como lidas durante o estudo guiado."
-              />
-              <MetricCard
-                icon={NotebookPen}
-                value={`${stats.comNotasCount} ${stats.comNotasCount === 1 ? "registro" : "registros"}`}
-                label="Caderno de anotações"
-                hint="Anotações técnicas salvas localmente neste navegador."
-              />
-            </section>
-
             {/* Barra de Filtros e Pesquisa */}
             <FilterBar
               tabs={filterTabs}
@@ -610,7 +569,7 @@ export default function Treinamentos() {
               onTabChange={setActiveTab}
               searchValue={search}
               onSearchChange={setSearch}
-              searchPlaceholder="Buscar treinamento, aula ou norma..."
+              searchPlaceholder="Buscar treinamento ou norma..."
             />
 
             {/* Grade de Módulos de Treinamento */}
@@ -656,25 +615,20 @@ export default function Treinamentos() {
                       }}
                       className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-all duration-200 hover:border-[#00A86B]/50 hover:shadow-[0_8px_24px_rgba(3,25,35,0.06)] focus:outline-none focus:ring-2 focus:ring-[#00D98A]"
                     >
-                      <div className="space-y-4">
-                        {/* Cabeçalho do Card */}
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-3">
+                      <div className="space-y-3.5">
+                        {/* Cabeçalho Minimalista do Card */}
+                        <div className="flex items-center justify-between gap-2.5">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <div
-                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105 ${m.meta.iconBox}`}
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105 ${m.meta.iconBox}`}
                             >
-                              <Icon className="h-5 w-5" />
+                              <Icon className="h-4.5 w-4.5" />
                             </div>
-                            <div>
-                              <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">
-                                {m.meta.code} · {m.meta.trackLabel}
-                              </span>
-                              <span
-                                className={`mt-1 inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold ${m.meta.normBadge}`}
-                              >
-                                {m.meta.norm}
-                              </span>
-                            </div>
+                            <span
+                              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold ${m.meta.normBadge}`}
+                            >
+                              {m.meta.norm}
+                            </span>
                           </div>
 
                           {m.concluido ? (
@@ -686,46 +640,39 @@ export default function Treinamentos() {
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-800">
                               Em estudo
                             </span>
-                          ) : (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#475467]">
-                              Não iniciado
-                            </span>
-                          )}
+                          ) : null}
                         </div>
 
                         {/* Título & Descrição */}
                         <div>
-                          <h2 className="text-[16px] font-extrabold leading-snug tracking-tight text-[#101828] transition-colors group-hover:text-[#006F51]">
+                          <h2 className="text-[15.5px] font-extrabold leading-snug tracking-tight text-[#101828] transition-colors group-hover:text-[#006F51]">
                             {m.titulo}
                           </h2>
-                          <p className="mt-1.5 text-xs font-medium leading-relaxed text-[#64748B]">
+                          <p className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-[#64748B]">
                             {m.resumo}
                           </p>
                         </div>
 
-                        {/* Barra de Progresso do Módulo */}
-                        <div className="rounded-xl border border-[#EDF2F7] bg-[#F8FAFC] p-3 space-y-2">
-                          <div className="flex items-center justify-between text-[11px] font-semibold text-[#475467]">
-                            <span className="inline-flex items-center gap-1.5">
-                              <BookOpen className="h-3.5 w-3.5 text-[#00A86B]" />
+                        {/* Metadados & Progresso Sutil */}
+                        <div className="space-y-1.5 pt-0.5">
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
+                            <span>
                               {m.aulas.length} aulas · {m.questoes.length} questões
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[#64748B]">
-                              <Clock className="h-3 w-3" />~{m.meta.durationMin} min
-                            </span>
+                            {displayPct > 0 && (
+                              <span className="font-extrabold text-[#006F51] tabular-nums">
+                                {displayPct}%
+                              </span>
+                            )}
                           </div>
-
-                          <div className="flex items-center gap-2.5">
-                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E2E8F0]">
+                          {displayPct > 0 && (
+                            <div className="h-1 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#00A86B] to-[#00D98A] transition-all duration-300"
+                                className="h-full rounded-full bg-[#00A86B] transition-all duration-300"
                                 style={{ width: `${displayPct}%` }}
                               />
                             </div>
-                            <span className="text-[10.5px] font-extrabold text-[#101828] tabular-nums">
-                              {displayPct}%
-                            </span>
-                          </div>
+                          )}
                         </div>
                       </div>
 
@@ -767,45 +714,6 @@ export default function Treinamentos() {
                 })}
               </section>
             )}
-
-            {/* Banner Inferior de Integração com Apostilas e Biblioteca NBR */}
-            <section className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BCEAD1] bg-gradient-to-r from-[#F3FDF8] via-[#ECFBF3] to-white p-5 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#CBEAD9] bg-white text-[#00A86B] shadow-2xs">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-extrabold text-[#101828]">
-                    Prefere estudar com o material impresso ou offline?
-                  </h3>
-                  <p className="mt-0.5 text-xs font-medium leading-relaxed text-[#476E5A]">
-                    Todas as aulas e exercícios desta trilha também estão disponíveis diagramados em PDF A4 com gabarito comentado.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-9 rounded-xl border-[#CBEAD9] bg-white px-3.5 text-xs font-bold text-[#101828] hover:bg-[#F6F9FC]"
-                >
-                  <Link to="/nbr-library">
-                    <BookOpen className="mr-1.5 h-3.5 w-3.5 text-[#007A52]" />
-                    Biblioteca NBR
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  className="h-9 rounded-xl bg-[#00D98A] px-3.5 text-xs font-extrabold text-[#031923] hover:bg-[#00C47C]"
-                >
-                  <Link to="/cursos">
-                    <FileDown className="mr-1.5 h-3.5 w-3.5" />
-                    Ver Cursos em PDF
-                  </Link>
-                </Button>
-              </div>
-            </section>
           </>
         )}
 
