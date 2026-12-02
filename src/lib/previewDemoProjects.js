@@ -1,3 +1,8 @@
+import {
+  generateAllPanelWires,
+  generateDefaultPanelLayout,
+} from "@/lib/electricalEngine";
+
 /**
  * Projetos demonstrativos ricos em memória (Somente Leitura) para o Modo Visualização (PLG).
  * Nunca são persistidos no back-end — servem exclusivamente para que usuários sem plano compatível
@@ -120,6 +125,78 @@ const DEMO_ELECTRICAL_CIRCUITS = [
     needs_dr: true,
     wet_area: true,
   },
+  {
+    id: "circ-demo-7",
+    number: 7,
+    name: "Chuveiro Banho Social",
+    type: "chuveiro",
+    voltage: 220,
+    power_w: 5500,
+    demand_w: 5500,
+    phase: "B",
+    poles: 2,
+    breaker_a: 32,
+    breaker_curve: "C",
+    cable_mm2: 6.0,
+    conduit_mm: 25,
+    length_m: 16,
+    needs_dr: true,
+    wet_area: true,
+  },
+  {
+    id: "circ-demo-8",
+    number: 8,
+    name: "Ar-Condicionado Dormitório 12.000 BTU",
+    type: "tue",
+    voltage: 220,
+    power_w: 1450,
+    demand_w: 1450,
+    phase: "A",
+    poles: 2,
+    breaker_a: 16,
+    breaker_curve: "C",
+    cable_mm2: 2.5,
+    conduit_mm: 20,
+    length_m: 21,
+    needs_dr: false,
+    wet_area: false,
+  },
+  {
+    id: "circ-demo-9",
+    number: 9,
+    name: "Iluminação Externa & Paisagismo",
+    type: "iluminacao",
+    voltage: 220,
+    power_w: 650,
+    demand_w: 650,
+    phase: "C",
+    poles: 1,
+    breaker_a: 10,
+    breaker_curve: "B",
+    cable_mm2: 1.5,
+    conduit_mm: 20,
+    length_m: 28,
+    needs_dr: true,
+    wet_area: true,
+  },
+  {
+    id: "circ-demo-10",
+    number: 10,
+    name: "TUGs Área Técnica & Lavanderia",
+    type: "tug",
+    voltage: 220,
+    power_w: 2400,
+    demand_w: 1920,
+    phase: "A",
+    poles: 1,
+    breaker_a: 20,
+    breaker_curve: "C",
+    cable_mm2: 2.5,
+    conduit_mm: 20,
+    length_m: 17,
+    needs_dr: true,
+    wet_area: true,
+  },
 ];
 
 const DEMO_PLANT_ROOMS = [
@@ -222,52 +299,66 @@ const DEMO_PLANT_ROUTES = [
 ];
 
 export function getDemoElectricalProject() {
-  return JSON.parse(
-    JSON.stringify({
-      id: DEMO_ELECTRICAL_PROJECT_ID,
-      is_preview_demo: true,
-      name: "Residência Modelo — Demonstração NBR 5410",
-      client_name: "Projeto Demonstrativo NACIF Energy",
-      address: "Av. Lúcio Costa, 3150 — Barra da Tijuca",
-      city: "Rio de Janeiro - RJ",
-      project_type: "Instalações Elétricas",
-      voltage: 220,
-      supply_type: "Trifásico",
-      status: "Em Andamento",
-      total_demand_w: 18210,
-      panel_size: 24,
-      circuits: DEMO_ELECTRICAL_CIRCUITS,
-      panel_boards: [
-        {
-          id: "board-demo-qdc-01",
-          name: "QDC-01 · Quadro Geral Residencial",
-          location: "Circulação / Cozinha Gourmet",
-          voltage: 220,
-          supply_type: "Trifásico",
-          layout: null,
-        },
-      ],
-      panel_layout: null,
-      diagram_layout: null,
-      plant_points_count: DEMO_PLANT_POINTS.length,
-      plant_routes_count: DEMO_PLANT_ROUTES.length,
-      plant_infra_type: "embutido",
-      plant_design: {
-        scalePxPerMeter: 50,
-        showWallDimensions: true,
-        showDeviceDimensions: false,
-        showPositionLabels: true,
-        rooms: DEMO_PLANT_ROOMS,
-        walls: [],
-        openings: [],
-        roomLabels: [],
-        points: DEMO_PLANT_POINTS,
-        routes: DEMO_PLANT_ROUTES,
+  const baseProject = {
+    id: DEMO_ELECTRICAL_PROJECT_ID,
+    is_preview_demo: true,
+    name: "Residência Modelo — Demonstração NBR 5410",
+    client_name: "Projeto Demonstrativo NACIF Energy",
+    address: "Av. Lúcio Costa, 3150 — Barra da Tijuca",
+    city: "Rio de Janeiro - RJ",
+    project_type: "Instalações Elétricas",
+    voltage: 220,
+    supply_type: "Trifásico",
+    status: "Em Andamento",
+    total_demand_w: 27730,
+    panel_size: 36,
+    circuits: DEMO_ELECTRICAL_CIRCUITS,
+    panel_boards: [
+      {
+        id: "board-demo-qdc-01",
+        name: "QDC-01 · Quadro Geral Residencial",
+        location: "Circulação / Cozinha Gourmet",
+        type: "principal",
+        voltage: 220,
+        supply_type: "Trifásico",
+        layout: null,
       },
-      notes:
-        "Projeto demonstrativo interativo (somente leitura) com 6 circuitos balanceados nas fases A/B/C, proteção IDR 30mA, DPS Classe II e planta baixa equipada.",
-    })
-  );
+    ],
+    panel_layout: null,
+    diagram_layout: null,
+    plant_points_count: DEMO_PLANT_POINTS.length,
+    plant_routes_count: DEMO_PLANT_ROUTES.length,
+    plant_infra_type: "embutido",
+    plant_design: {
+      scalePxPerMeter: 50,
+      showWallDimensions: true,
+      showDeviceDimensions: false,
+      showPositionLabels: true,
+      rooms: DEMO_PLANT_ROOMS,
+      walls: [],
+      openings: [],
+      roomLabels: [],
+      points: DEMO_PLANT_POINTS,
+      routes: DEMO_PLANT_ROUTES,
+    },
+    notes:
+      "Projeto demonstrativo interativo (somente leitura) com 10 circuitos balanceados nas fases A/B/C, proteção IDR 30mA, DPS Classe II, fiação NBR 5410 completa e planta baixa equipada.",
+  };
+
+  try {
+    const baseLayout = generateDefaultPanelLayout(baseProject, { forceDistribution: true });
+    const fullWires = generateAllPanelWires(baseProject, { forceDistribution: true });
+    const hydratedLayout = {
+      ...baseLayout,
+      wires: Array.isArray(fullWires) && fullWires.length > 0 ? fullWires : (baseLayout?.wires || []),
+    };
+    baseProject.panel_layout = hydratedLayout;
+    baseProject.panel_boards[0].layout = hydratedLayout;
+  } catch (err) {
+    console.warn("Aviso ao gerar fiação demonstrativa do quadro:", err);
+  }
+
+  return JSON.parse(JSON.stringify(baseProject));
 }
 
 export function getDemoSolarProject() {
