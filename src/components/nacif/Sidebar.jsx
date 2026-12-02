@@ -17,7 +17,6 @@ import {
   HelpCircle,
   Home,
   LayoutGrid,
-  Lightbulb,
   Lock,
   LogOut,
   Settings,
@@ -139,11 +138,6 @@ export default function Sidebar({
       match: "/solar-project",
       locked: accessMap.solar === false,
     },
-  ];
-
-  // Letreiros (comunicação visual) separados do solar e do elétrico.
-  const letreiroItems = [
-    { label: "Letreiros", to: "/letreiros", icon: Lightbulb, match: "/letreiros" },
   ];
 
   // Capacitação: treinamentos interativos e apostilas em PDF.
@@ -288,39 +282,6 @@ export default function Sidebar({
             )}
             <div className="space-y-0.5">
               {solarItems.map((item) => {
-                const Icon = item.icon;
-                const active = isItemActive(item.match);
-                return (
-                  <Link
-                    key={item.match}
-                    to={item.to}
-                    title={isCompact ? item.label : undefined}
-                    onClick={isMobile ? onCloseMobile : undefined}
-                    className={navItemClass(active)}
-                  >
-                    <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-                      <Icon
-                        className={`h-4 w-4 shrink-0 transition-colors ${
-                          active ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                        }`}
-                      />
-                      {!isCompact && <span className="truncate">{item.label}</span>}
-                    </div>
-                    {!isCompact && item.locked && <Lock className="h-3 w-3 shrink-0 text-slate-400" />}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-0.5" data-sidebar-section="letreiro">
-            {!isCompact && (
-              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
-                LETREIRO
-              </p>
-            )}
-            <div className="space-y-0.5">
-              {letreiroItems.map((item) => {
                 const Icon = item.icon;
                 const active = isItemActive(item.match);
                 return (
