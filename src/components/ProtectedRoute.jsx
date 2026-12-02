@@ -43,7 +43,8 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
   }
 
   const accountRoute = /^\/(subscription|settings|billing|configuracoes|account)(?:\/|$)/.test(location.pathname);
-  if (!isAdminUser(user) && !normalizeSubscription(user).hasAccess && !accountRoute) {
+  const previewModuleRoute = /^\/(planta-ia|panel-generator|panel|solar-project|unifilar|diagram|budget)(?:\/|$)/.test(location.pathname);
+  if (!isAdminUser(user) && !normalizeSubscription(user).hasAccess && !accountRoute && !previewModuleRoute) {
     return <Navigate to="/subscription" replace />;
   }
   return <Outlet />;
