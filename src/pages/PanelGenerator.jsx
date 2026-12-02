@@ -5308,6 +5308,68 @@ export default function PanelGenerator() {
     commitWireEndpointMove(wireId, endpoint, pinId);
   };
 
+  const findComponentBoundsOnRails = (railsList, targetId) => {
+    for (let railIndex = 0; railIndex < (railsList || []).length; railIndex++) {
+      const rail = railsList[railIndex];
+      const railY = 190 + railIndex * 240;
+      const compY = railY - 45;
+      let curX = 160;
+      for (const item of rail.components || []) {
+        const poles = Math.max(1, Number(item.poles) || 1);
+        const itemW = item.type === "spacer" ? poles * (MOD + 2) - 2 : poles * MOD;
+        if (item.id === targetId && item.type !== "spacer") {
+          return { railIndex, compX: curX, compY, compWidth: itemW };
+        }
+        curX += itemW + 2;
+      }
+    }
+    return null;
+  };
+
+  const relocateAttachedCombBusbars = (prevRails, nextRails, componentId, prevInfrastructure) => {
+    const prevBounds = findComponentBoundsOnRails(prevRails, componentId);
+    const nextBounds = findComponentBoundsOnRails(nextRails, componentId);
+    if (!prevBounds || !nextBounds) {
+      return { nextInfrastructure: prevInfrastructure, didMoveBusbar: false };
+    }
+
+    const dx = nextBounds.compX - prevBounds.compX;
+    const dy = nextBounds.compY - prevBounds.compY;
+    if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) {
+      return { nextInfrastructure: prevInfrastructure, didMoveBusbar: false };
+    }
+
+    let didMoveBusbar = false;
+    const nextInfrastructure = (prevInfrastructure || []).map((item) => {
+      if (!isFreeCombBusbarId(item.id) || item.deleted || item.hidden) return item;
+      const bx = Number(item.x) || 0;
+      const by = Number(item.y) || 0;
+      const bw = Math.max(24, Number(item.width) || 96);
+
+      const isTarget = item.targetComponentId === componentId;
+      const nearTop = Math.abs(by - (prevBounds.compY - 4)) <= 24;
+      const nearBottom =
+        Math.abs(by - (prevBounds.compY + BRK_H - 32)) <= 24 ||
+        Math.abs(by - (prevBounds.compY + BRK_H - 4)) <= 24;
+      const overlapsX =
+        bx <= prevBounds.compX + prevBounds.compWidth - 6 &&
+        bx + bw >= prevBounds.compX + 6;
+
+      if (!isTarget && !((nearTop || nearBottom) && overlapsX)) {
+        return item;
+      }
+
+      didMoveBusbar = true;
+      return {
+        ...item,
+        x: Math.round(bx + dx),
+        y: Math.round(by + dy),
+      };
+    });
+
+    return { nextInfrastructure, didMoveBusbar };
+  };
+
   const moveComponentToPoint = (componentId, point) => {
     if (!componentId || !point) return;
     let movedComponent = null;
@@ -5345,12 +5407,18 @@ export default function PanelGenerator() {
     });
 
     const normalizedRails = normalizeRailsLayout(nextRails);
-    const obstacles = extractPanelObstacles(normalizedRails, infrastructure);
+    const { nextInfrastructure, didMoveBusbar } = relocateAttachedCombBusbars(
+      rails,
+      normalizedRails,
+      componentId,
+      infrastructure
+    );
+    const obstacles = extractPanelObstacles(normalizedRails, nextInfrastructure);
     const pHeight = 180 + normalizedRails.length * 240 + 100;
 
     const nextWires = wires.map((wire) => {
-      const p1 = resolvePinPosition(wire.source, normalizedRails, pHeight, infrastructure);
-      const p2 = resolvePinPosition(wire.target, normalizedRails, pHeight, infrastructure);
+      const p1 = resolvePinPosition(wire.source, normalizedRails, pHeight, nextInfrastructure);
+      const p2 = resolvePinPosition(wire.target, normalizedRails, pHeight, nextInfrastructure);
       if (!isValidWirePoint(p1) || !isValidWirePoint(p2)) return wire;
 
       const currentPoints = wire.route?.points;
@@ -5386,9 +5454,12 @@ export default function PanelGenerator() {
       };
     });
 
+    if (didMoveBusbar) {
+      setInfrastructure(nextInfrastructure);
+    }
     setRails(normalizedRails);
     setWires(nextWires);
-    saveLayoutToDb(normalizedRails, nextWires, infrastructure);
+    saveLayoutToDb(normalizedRails, nextWires, nextInfrastructure);
     setSelectedComponentId(componentId);
     setSelectedWireId("");
     setActiveTab("components");
@@ -6257,12 +6328,18 @@ export default function PanelGenerator() {
     });
 
     const normalizedRails = normalizeRailsLayout(nextRails);
-    const obstacles = extractPanelObstacles(normalizedRails, infrastructure);
+    const { nextInfrastructure, didMoveBusbar } = relocateAttachedCombBusbars(
+      rails,
+      normalizedRails,
+      component.id,
+      infrastructure
+    );
+    const obstacles = extractPanelObstacles(normalizedRails, nextInfrastructure);
     const pHeight = 180 + normalizedRails.length * 240 + 100;
 
     const nextWires = wires.map((wire) => {
-      const p1 = resolvePinPosition(wire.source, normalizedRails, pHeight, infrastructure);
-      const p2 = resolvePinPosition(wire.target, normalizedRails, pHeight, infrastructure);
+      const p1 = resolvePinPosition(wire.source, normalizedRails, pHeight, nextInfrastructure);
+      const p2 = resolvePinPosition(wire.target, normalizedRails, pHeight, nextInfrastructure);
       if (!isValidWirePoint(p1) || !isValidWirePoint(p2)) return wire;
 
       const currentPoints = wire.route?.points;
@@ -6296,9 +6373,12 @@ export default function PanelGenerator() {
       };
     });
 
+    if (didMoveBusbar) {
+      setInfrastructure(nextInfrastructure);
+    }
     setRails(normalizedRails);
     setWires(nextWires);
-    saveLayoutToDb(normalizedRails, nextWires, infrastructure);
+    saveLayoutToDb(normalizedRails, nextWires, nextInfrastructure);
     setSelectedComponentId(component.id);
   };
 
@@ -6321,12 +6401,18 @@ export default function PanelGenerator() {
     });
 
     const normalizedRails = normalizeRailsLayout(nextRails);
-    const obstacles = extractPanelObstacles(normalizedRails, infrastructure);
+    const { nextInfrastructure, didMoveBusbar } = relocateAttachedCombBusbars(
+      rails,
+      normalizedRails,
+      component.id,
+      infrastructure
+    );
+    const obstacles = extractPanelObstacles(normalizedRails, nextInfrastructure);
     const pHeight = 180 + normalizedRails.length * 240 + 100;
 
     const nextWires = wires.map((wire) => {
-      const p1 = resolvePinPosition(wire.source, normalizedRails, pHeight, infrastructure);
-      const p2 = resolvePinPosition(wire.target, normalizedRails, pHeight, infrastructure);
+      const p1 = resolvePinPosition(wire.source, normalizedRails, pHeight, nextInfrastructure);
+      const p2 = resolvePinPosition(wire.target, normalizedRails, pHeight, nextInfrastructure);
       if (!isValidWirePoint(p1) || !isValidWirePoint(p2)) return wire;
 
       const currentPoints = wire.route?.points;
@@ -6360,9 +6446,12 @@ export default function PanelGenerator() {
       };
     });
 
+    if (didMoveBusbar) {
+      setInfrastructure(nextInfrastructure);
+    }
     setRails(normalizedRails);
     setWires(nextWires);
-    saveLayoutToDb(normalizedRails, nextWires, infrastructure);
+    saveLayoutToDb(normalizedRails, nextWires, nextInfrastructure);
     setSelectedComponentId(component.id);
   };
 
@@ -6399,12 +6488,18 @@ export default function PanelGenerator() {
     });
 
     const normalizedRails = normalizeRailsLayout(nextRails);
-    const obstacles = extractPanelObstacles(normalizedRails, infrastructure);
+    const { nextInfrastructure, didMoveBusbar } = relocateAttachedCombBusbars(
+      rails,
+      normalizedRails,
+      componentId,
+      infrastructure
+    );
+    const obstacles = extractPanelObstacles(normalizedRails, nextInfrastructure);
     const pHeight = 180 + normalizedRails.length * 240 + 100;
 
     const nextWires = wires.map((wire) => {
-      const p1 = resolvePinPosition(wire.source, normalizedRails, pHeight, infrastructure);
-      const p2 = resolvePinPosition(wire.target, normalizedRails, pHeight, infrastructure);
+      const p1 = resolvePinPosition(wire.source, normalizedRails, pHeight, nextInfrastructure);
+      const p2 = resolvePinPosition(wire.target, normalizedRails, pHeight, nextInfrastructure);
       if (!isValidWirePoint(p1) || !isValidWirePoint(p2)) return wire;
 
       const currentPoints = wire.route?.points;
@@ -6438,9 +6533,12 @@ export default function PanelGenerator() {
       };
     });
 
+    if (didMoveBusbar) {
+      setInfrastructure(nextInfrastructure);
+    }
     setRails(normalizedRails);
     setWires(nextWires);
-    saveLayoutToDb(normalizedRails, nextWires, infrastructure);
+    saveLayoutToDb(normalizedRails, nextWires, nextInfrastructure);
     setSelectedComponentId(componentId);
   };
 
