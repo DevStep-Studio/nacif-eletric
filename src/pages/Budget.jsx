@@ -38,19 +38,18 @@ import { downloadBudgetPDF, downloadBudgetCSV } from "@/lib/budgetExportUtils";
 import { buildDetailedSolarBudget } from "@/lib/solarBudgetMath";
 import {
   calculateBudgetFinancials,
+  classificarEscopoMaterial,
   formatCurrencyBR,
   BUDGET_STATUS_CONFIG,
   calcItemSubtotal,
+  normalizeMaterialsWithScope,
 } from "@/lib/budgetFinancialMath";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import BrandLoadingScreen from "@/components/system/BrandLoadingScreen";
 import { DEFAULT_LOGO_URL } from "@/lib/brandingDefaults";
 import MaterialProductThumb from "@/components/MaterialProductThumb";
-import {
-  CATEGORY_STYLES,
-  getMaterialDataUriForPrint,
-} from "@/lib/materialProductCatalog";
+import { getMaterialDataUriForPrint } from "@/lib/materialProductCatalog";
 import {
   buildProjectBudgetMaterials,
   estimateLocalMaterialPrice,
@@ -228,11 +227,14 @@ export default function BudgetPage() {
     });
   }, [pdfBrandColor, logoUrl]);
 
-  // Adição de material manual com IA
+  // Adição de material manual com IA e classificação Solar / Elétrico
   const [manualName, setManualName] = useState("");
   const [manualQty, setManualQty] = useState(1);
   const [manualPriceInput, setManualPriceInput] = useState("");
+  const [manualScope, setManualScope] = useState("eletrico");
+  const [manualScopeTouched, setManualScopeTouched] = useState(false);
   const [manualEstimating, setManualEstimating] = useState(false);
+  const [printScope, setPrintScope] = useState("all");
 
   // Adição de novo serviço
   const [newServiceName, setNewServiceName] = useState("");
@@ -394,7 +396,7 @@ export default function BudgetPage() {
     const isSolarProj = String(proj?.project_type || "").toLowerCase() === "solar" || Boolean(proj?.solar_config);
     const solarBudget = isSolarProj ? buildDetailedSolarBudget({ project: proj, config: proj.solar_config || {} }) : null;
 
-    const { materials: projMaterials } = isSolarProj
+    const { materials: rawProjMaterials } = isSolarProj
       ? {
         materials: [...solarBudget.equipmentItems, ...solarBudget.caItems].map((item) => ({
           name: item.name,
@@ -407,6 +409,7 @@ export default function BudgetPage() {
         })),
       }
       : buildProjectBudgetMaterials(proj, { productAdjustment: 0 });
+    const projMaterials = normalizeMaterialsWithScope(rawProjMaterials);
 
     const initialServices = isSolarProj
       ? solarBudget.serviceItems.map((srv, idx) => ({
@@ -470,7 +473,7 @@ export default function BudgetPage() {
     setActiveBudgetId(b.id);
     setBudgetName(b.name || "Orçamento sem nome");
     setBudgetStatus(b.status || "rascunho");
-    setMaterials(Array.isArray(b.materials) ? b.materials : []);
+    setMaterials(normalizeMaterialsWithScope(Array.isArray(b.materials) ? b.materials : []));
     setServices(Array.isArray(b.services) ? b.services : []);
     setMargin(b.margin_percent ?? 30);
     setProductAdjustment(b.product_adjustment_percent ?? 0);
@@ -495,7 +498,7 @@ export default function BudgetPage() {
       const payload = {
         name: budgetName,
         status: budgetStatus,
-        materials,
+        materials: normalizeMaterialsWithScope(materials),
         services,
         margin_percent: margin,
         product_adjustment_percent: productAdjustment,
@@ -619,16 +622,20 @@ export default function BudgetPage() {
     const isSolarProj = String(project?.project_type || "").toLowerCase() === "solar" || Boolean(project?.solar_config);
     if (isSolarProj) {
       const solarBudget = buildDetailedSolarBudget({ project, config: project.solar_config || {} });
-      const solarMaterials = [...solarBudget.equipmentItems, ...solarBudget.caItems].map((item) => ({
-        name: item.name,
-        qty: item.quantity,
-        unit: item.unit,
-        price: Math.round(item.unitPrice * Math.max(0, 1 + (Number(productAdjustment) || 0) / 100) * 100) / 100,
-        basePrice: item.unitPrice,
-        category: item.category,
-        brand: "NACIF Solar",
-      }));
-      const manualOnly = materials.filter((m) => m.manual || m.source === "ia-estimado" || m.source === "manual");
+      const solarMaterials = normalizeMaterialsWithScope(
+        [...solarBudget.equipmentItems, ...solarBudget.caItems].map((item) => ({
+          name: item.name,
+          qty: item.quantity,
+          unit: item.unit,
+          price: Math.round(item.unitPrice * Math.max(0, 1 + (Number(productAdjustment) || 0) / 100) * 100) / 100,
+          basePrice: item.unitPrice,
+          category: item.category,
+          brand: "NACIF Solar",
+        }))
+      );
+      const manualOnly = normalizeMaterialsWithScope(
+        materials.filter((m) => m.manual || m.source === "ia-estimado" || m.source === "manual")
+      );
       setMaterials([...solarMaterials, ...manualOnly]);
       setServices(
         solarBudget.serviceItems.map((srv, idx) => ({
@@ -647,7 +654,7 @@ export default function BudgetPage() {
     const { materials: syncedMaterials } = buildProjectBudgetMaterials(project, { productAdjustment });
     // Preservar itens manuais existentes no orçamento atual
     const manualOnly = materials.filter((m) => m.manual || m.source === "ia-estimado" || m.source === "manual");
-    const merged = [...syncedMaterials, ...manualOnly];
+    const merged = normalizeMaterialsWithScope([...syncedMaterials, ...manualOnly]);
     setMaterials(merged);
     hasUnsavedChanges.current = true;
   };
@@ -664,6 +671,22 @@ export default function BudgetPage() {
         item.price = Math.max(0, isNaN(numeric) ? 0 : numeric);
       }
       next[index] = item;
+      return next;
+    });
+    hasUnsavedChanges.current = true;
+  };
+
+  // Reclassificar escopo de um material manualmente (Solar CC <-> Elétrico CA)
+  const handleToggleMaterialScope = (index) => {
+    setMaterials((prev) => {
+      const next = [...prev];
+      const current = next[index];
+      if (!current) return prev;
+      const currentScope = classificarEscopoMaterial(current);
+      next[index] = {
+        ...current,
+        escopo: currentScope === "solar" ? "eletrico" : "solar",
+      };
       return next;
     });
     hasUnsavedChanges.current = true;
@@ -706,12 +729,16 @@ export default function BudgetPage() {
       if (!price || isNaN(price)) {
         price = await estimateManualPrice(name);
       }
+      const resolvedScope = manualScope === "solar" || manualScope === "eletrico"
+        ? manualScope
+        : classificarEscopoMaterial({ name });
       const newItem = {
         name,
         qty: Math.max(1, Number(manualQty) || 1),
         unit: "un.",
         price: Math.round(price * 100) / 100,
-        category: "manual",
+        category: resolvedScope === "solar" ? "solar" : "manual",
+        escopo: resolvedScope,
         manual: true,
         source: "manual",
       };
@@ -719,6 +746,8 @@ export default function BudgetPage() {
       setManualName("");
       setManualQty(1);
       setManualPriceInput("");
+      setManualScope(isCurrentProjectSolar ? "solar" : "eletrico");
+      setManualScopeTouched(false);
       hasUnsavedChanges.current = true;
     } finally {
       setManualEstimating(false);
@@ -776,34 +805,47 @@ export default function BudgetPage() {
   };
 
   // Ações de Impressão e Exportação
-  const handlePrint = async (size) => {
+  const handlePrint = async (size, exportScope = printScope) => {
     try {
       const auth = await authorizePlanExport({ projectId: project?.id, moduleKey: "budget", format: "PRINT", label: "Orçamento" });
       if (!auth.allowed) return;
+      const normalized = normalizeMaterialsWithScope(materials);
+      const scopedItems = exportScope === "all"
+        ? normalized
+        : normalized.filter((m) => m.escopo === exportScope);
+      const docSubtitle = exportScope === "eletrico"
+        ? "Orçamento de Materiais Elétricos (Repasse Integrador) · ABNT NBR 5410"
+        : exportScope === "solar"
+          ? "Orçamento Kit Fotovoltaico · ABNT NBR 16690"
+          : `Proposta Comercial · NACIF Solutions Eletric · NBR 5410:2004 · Status: ${BUDGET_STATUS_CONFIG[budgetStatus]?.label || "Rascunho"}`;
       openHTMLPrint({
         watermark: auth.watermark,
         paperSize: size,
+        exportScope,
         projectName: project?.name,
         documentTitle: budgetName || `Orçamento — ${project?.name || "Projeto"}`,
-        subtitle: `Proposta Comercial · NACIF Solutions Eletric · NBR 5410:2004 · Status: ${BUDGET_STATUS_CONFIG[budgetStatus]?.label || "Rascunho"}`,
+        subtitle: docSubtitle,
         logoUrl: logoUrl && logoUrl.startsWith("data:") ? logoUrl : DEFAULT_LOGO_URL,
-        items: materials.map((m) => ({
+        items: scopedItems.map((m) => ({
           name: m.name,
           qty: m.qty,
           unit: m.unit,
           price: m.price,
           category: m.category,
+          escopo: m.escopo,
           manual: m.manual,
           imageUrl: getMaterialDataUriForPrint(m),
         })),
-        services: services.map((s) => ({
+        services: exportScope === "all" ? services.map((s) => ({
           name: s.name,
           qty: s.qty,
           unit: s.unit,
           price: s.price,
-        })),
+        })) : [],
         totals: {
           baseMaterialTotal: financials.baseMaterialTotal,
+          solarMaterialTotal: financials.solarMaterialTotal,
+          electricalMaterialTotal: financials.electricalMaterialTotal,
           productAdjustment,
           productAdjustmentValue: financials.productAdjustmentValue,
           materialTotal: financials.materialTotal,
@@ -833,13 +875,17 @@ export default function BudgetPage() {
     }
   };
 
-  const handleDownloadPDF = async () => {
+  const handleDownloadPDF = async (exportScope = "all") => {
     if (!project) return;
     try {
       const exportAuth = await authorizePlanExport({
         projectId: project.id,
         format: "PDF",
-        label: "Orçamento Executivo",
+        label: exportScope === "eletrico"
+          ? "Orçamento Elétrico (Integrador)"
+          : exportScope === "solar"
+            ? "Orçamento Kit Solar"
+            : "Orçamento Executivo",
       });
       if (!exportAuth.allowed) return;
 
@@ -847,7 +893,7 @@ export default function BudgetPage() {
         project,
         budgetName,
         budgetStatus,
-        materials,
+        materials: normalizeMaterialsWithScope(materials),
         services,
         totals: financials,
         commercialTerms: {
@@ -859,6 +905,7 @@ export default function BudgetPage() {
         logoUrl: logoUrl && logoUrl.startsWith("data:") ? logoUrl : DEFAULT_LOGO_URL,
         brandColor: pdfBrandColor,
         exportAuth,
+        exportScope,
       });
     } catch (err) {
       console.error("Erro ao gerar PDF do orçamento:", err);
@@ -866,7 +913,7 @@ export default function BudgetPage() {
     }
   };
 
-  const handleDownloadCSV = async () => {
+  const handleDownloadCSV = async (exportScope = "all") => {
     if (!project) return;
     try {
       const exportAuth = await authorizePlanExport({
@@ -880,7 +927,7 @@ export default function BudgetPage() {
         exportAuth,
         project,
         budgetName,
-        materials,
+        materials: normalizeMaterialsWithScope(materials),
         services,
         totals: financials,
         commercialTerms: {
@@ -888,6 +935,7 @@ export default function BudgetPage() {
           paymentTerms,
           executionTime,
         },
+        exportScope,
       });
     } catch (err) {
       console.error("Erro ao exportar CSV do orçamento:", err);
@@ -1007,15 +1055,48 @@ export default function BudgetPage() {
                     <ChevronDown className="w-3 h-3 ml-0.5 text-[#64748B]" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 rounded-xl border-[#E5EBF1]">
-                  <DropdownMenuItem onClick={handleDownloadPDF} className="cursor-pointer font-semibold text-xs">
+                <DropdownMenuContent align="end" className="w-72 rounded-xl border-[#E5EBF1] p-1.5">
+                  <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">
+                    Proposta Completa (Solar + Elétrico)
+                  </div>
+                  <DropdownMenuItem onClick={() => handleDownloadPDF("all")} className="cursor-pointer rounded-lg font-semibold text-xs">
                     <FileText className="w-4 h-4 mr-2 text-[#00A86B]" />
-                    <span>Baixar Proposta em PDF</span>
+                    <span>Baixar Proposta Completa (PDF)</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleDownloadCSV} className="cursor-pointer font-semibold text-xs">
+                  <DropdownMenuItem onClick={() => handleDownloadCSV("all")} className="cursor-pointer rounded-lg font-semibold text-xs">
                     <FileSpreadsheet className="w-4 h-4 mr-2 text-emerald-600" />
-                    <span>Baixar Planilha (Excel/CSV)</span>
+                    <span>Baixar Planilha Completa (CSV)</span>
                   </DropdownMenuItem>
+
+                  <div className="my-1 border-t border-[#F1F5F9]" />
+                  <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-sky-700">
+                    Somente Orçamento Elétrico (Integrador)
+                  </div>
+                  <DropdownMenuItem onClick={() => handleDownloadPDF("eletrico")} className="cursor-pointer rounded-lg font-semibold text-xs">
+                    <Zap className="w-4 h-4 mr-2 text-sky-600" />
+                    <span>PDF Elétrico (Repasse Integrador)</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleDownloadCSV("eletrico")} className="cursor-pointer rounded-lg font-semibold text-xs">
+                    <FileSpreadsheet className="w-4 h-4 mr-2 text-sky-600" />
+                    <span>Planilha Elétrica (CSV)</span>
+                  </DropdownMenuItem>
+
+                  {(isCurrentProjectSolar || financials.solarItemsCount > 0) && (
+                    <>
+                      <div className="my-1 border-t border-[#F1F5F9]" />
+                      <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-700">
+                        Somente Kit Solar (NBR 16690)
+                      </div>
+                      <DropdownMenuItem onClick={() => handleDownloadPDF("solar")} className="cursor-pointer rounded-lg font-semibold text-xs">
+                        <Sun className="w-4 h-4 mr-2 text-amber-500" />
+                        <span>PDF Somente Kit Solar</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleDownloadCSV("solar")} className="cursor-pointer rounded-lg font-semibold text-xs">
+                        <FileSpreadsheet className="w-4 h-4 mr-2 text-amber-500" />
+                        <span>Planilha Kit Solar (CSV)</span>
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
 
@@ -1027,9 +1108,37 @@ export default function BudgetPage() {
                     <ChevronDown className="w-3 h-3 text-[#64748B]" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="rounded-xl border-[#E5EBF1]">
+                <DropdownMenuContent align="end" className="w-64 rounded-xl border-[#E5EBF1] p-1.5">
+                  <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">
+                    Escopo da Impressão
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 px-1.5 pb-2">
+                    {[
+                      { id: "all", label: "Completa" },
+                      { id: "eletrico", label: "Elétrico" },
+                      { id: "solar", label: "Solar" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setPrintScope(opt.id);
+                        }}
+                        className={`h-7 rounded-lg text-[10.5px] font-extrabold transition ${
+                          printScope === opt.id
+                            ? "bg-[#006F51] text-white shadow-2xs"
+                            : "bg-[#F6F9FC] text-[#475467] hover:bg-slate-200"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="my-1 border-t border-[#F1F5F9]" />
                   {Object.keys(PAPER_SIZES).map((size) => (
-                    <DropdownMenuItem key={size} onClick={() => handlePrint(size)} className="cursor-pointer text-xs font-semibold">
+                    <DropdownMenuItem key={size} onClick={() => handlePrint(size, printScope)} className="cursor-pointer rounded-lg text-xs font-semibold">
                       <Printer className="w-4 h-4 mr-2" />
                       Formato {size}
                     </DropdownMenuItem>
@@ -1372,22 +1481,67 @@ export default function BudgetPage() {
                   </span>
                 </div>
 
-                {/* Formulário de inclusão rápida de material manual */}
+                {/* Formulário de inclusão rápida de material manual com seletor Solar / Elétrico */}
                 <div className="border-b border-border/40 bg-slate-50/70 p-4">
-                  <div className="grid gap-3 sm:grid-cols-[1fr_80px_130px_130px]">
+                  <div className="grid gap-3 sm:grid-cols-[1fr_148px_76px_124px_122px]">
                     <div className="space-y-1">
                       <Label className="text-[11px] font-bold text-muted-foreground">Nome do material</Label>
                       <Input
                         value={manualName}
-                        onChange={(e) => setManualName(e.target.value)}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setManualName(val);
+                          if (!manualScopeTouched) {
+                            setManualScope(
+                              val.trim()
+                                ? classificarEscopoMaterial({ name: val })
+                                : (isCurrentProjectSolar ? "solar" : "eletrico")
+                            );
+                          }
+                        }}
                         placeholder={
                           isCurrentProjectSolar
-                            ? "Ex: Módulo Fotovoltaico 550W, Inversor 5kW, String Box..."
+                            ? "Ex: Módulo Fotovoltaico 550W, Inversor 5kW, String Box CC..."
                             : "Ex: Disjuntor bipolar 32A DIN, Eletroduto 3/4..."
                         }
                         className="h-9 text-xs"
                         onKeyDown={(e) => { if (e.key === "Enter") addManualMaterialItem(); }}
                       />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px] font-bold text-muted-foreground">Escopo</Label>
+                      <div className="grid h-9 grid-cols-2 gap-1 rounded-lg border border-input bg-white p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualScope("solar");
+                            setManualScopeTouched(true);
+                          }}
+                          className={`flex items-center justify-center gap-1 rounded-md text-[11px] font-extrabold transition ${
+                            manualScope === "solar"
+                              ? "bg-amber-100 text-amber-900 shadow-2xs"
+                              : "text-slate-500 hover:text-slate-800"
+                          }`}
+                        >
+                          <Sun className="h-3 w-3 text-amber-500" />
+                          <span>Solar</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualScope("eletrico");
+                            setManualScopeTouched(true);
+                          }}
+                          className={`flex items-center justify-center gap-1 rounded-md text-[11px] font-extrabold transition ${
+                            manualScope === "eletrico"
+                              ? "bg-sky-100 text-sky-900 shadow-2xs"
+                              : "text-slate-500 hover:text-slate-800"
+                          }`}
+                        >
+                          <Zap className="h-3 w-3 text-sky-600" />
+                          <span>Elétrico</span>
+                        </button>
+                      </div>
                     </div>
                     <div className="space-y-1">
                       <Label className="text-[11px] font-bold text-muted-foreground">Qtd.</Label>
@@ -1415,7 +1569,7 @@ export default function BudgetPage() {
                         type="button"
                         onClick={addManualMaterialItem}
                         disabled={!manualName.trim() || manualEstimating}
-                        className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-black text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition"
+                        className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#006F51] px-3 text-xs font-black text-white hover:bg-[#005A42] disabled:opacity-50 transition"
                       >
                         {manualEstimating ? <Sparkles className="h-3.5 w-3.5 animate-pulse" /> : <Plus className="h-3.5 w-3.5" />}
                         <span>{manualEstimating ? "Estimando..." : "Adicionar"}</span>
@@ -1424,102 +1578,189 @@ export default function BudgetPage() {
                   </div>
                 </div>
 
-                {/* Cabeçalho da Tabela de Materiais */}
-                <div className="hidden grid-cols-[minmax(220px,1fr)_80px_70px_120px_110px_45px] gap-2 border-b border-border/50 bg-[#F8FAFC] px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-muted-foreground md:grid">
-                  <span>Material / Descrição</span>
-                  <span className="text-center">Qtd.</span>
-                  <span className="text-center">Unid.</span>
-                  <span className="text-right">Unitário (R$)</span>
-                  <span className="text-right">Subtotal</span>
-                  <span className="text-center">Ação</span>
-                </div>
+                {/* Listagem Separada: Solar (CC - NBR 16690) vs Elétrico (CA - NBR 5410) */}
+                {(() => {
+                  const solarEntries = [];
+                  const electricalEntries = [];
+                  materials.forEach((m, index) => {
+                    const scope = classificarEscopoMaterial(m);
+                    if (scope === "solar") solarEntries.push({ m, index, scope });
+                    else electricalEntries.push({ m, index, scope });
+                  });
 
-                {/* Linhas de Materiais */}
-                <div className="divide-y divide-border/40 max-h-[500px] overflow-y-auto">
-                  {materials.length === 0 ? (
-                    <div className="p-8 text-center text-xs font-semibold text-muted-foreground">
-                      Nenhum material incluído neste orçamento. Adicione manualmente acima ou clique em "Sincronizar".
+                  const showSolarSection = isCurrentProjectSolar || solarEntries.length > 0;
+
+                  const renderTableHeader = () => (
+                    <div className="hidden grid-cols-[minmax(220px,1fr)_80px_70px_120px_110px_45px] gap-2 border-b border-border/50 bg-[#F8FAFC] px-5 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-muted-foreground md:grid">
+                      <span>Material / Descrição</span>
+                      <span className="text-center">Qtd.</span>
+                      <span className="text-center">Unid.</span>
+                      <span className="text-right">Unitário (R$)</span>
+                      <span className="text-right">Subtotal</span>
+                      <span className="text-center">Ação</span>
                     </div>
-                  ) : (
-                    materials.map((m, index) => {
-                      const normCategory = String(m.category || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-                      const badgeConfig = CATEGORY_STYLES[normCategory] || CATEGORY_STYLES.material;
-                      const lineSubtotal = calcItemSubtotal(m.qty, m.price);
+                  );
 
-                      return (
-                        <div
-                          key={`${m.name}-${index}`}
-                          className="grid gap-2 px-4 py-2.5 text-xs md:grid-cols-[minmax(220px,1fr)_80px_70px_120px_110px_45px] md:items-center md:px-5 hover:bg-slate-50/60 transition"
-                        >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <MaterialProductThumb material={m} size="compact" />
-                            <div className="min-w-0 flex-1">
-                              <span className="block break-words font-extrabold leading-snug text-[#0f172a]">{m.name || "Material sem nome"}</span>
-                              <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className={`inline-flex items-center rounded border px-1 py-0.2 text-[8px] font-black uppercase ${badgeConfig.badgeClass}`}>
-                                  {badgeConfig.label}
+                  const renderMaterialRow = ({ m, index, scope }) => {
+                    const lineSubtotal = calcItemSubtotal(m.qty, m.price);
+                    const isSolarScope = scope === "solar";
+                    return (
+                      <div
+                        key={`${m.name}-${index}`}
+                        className="grid gap-2 px-4 py-2.5 text-xs md:grid-cols-[minmax(220px,1fr)_80px_70px_120px_110px_45px] md:items-center md:px-5 hover:bg-slate-50/60 transition"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <MaterialProductThumb material={m} size="compact" />
+                          <div className="min-w-0 flex-1">
+                            <span className="block break-words font-extrabold leading-snug text-[#0f172a]">{m.name || "Material sem nome"}</span>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleMaterialScope(index)}
+                                title={isSolarScope ? "Clique para mover para Material Elétrico (CA)" : "Clique para mover para Kit Solar (CC)"}
+                                className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.2 text-[8.5px] font-black uppercase transition cursor-pointer ${
+                                  isSolarScope
+                                    ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                                    : "border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100"
+                                }`}
+                              >
+                                {isSolarScope ? <Sun className="h-2.5 w-2.5 text-amber-500" /> : <Zap className="h-2.5 w-2.5 text-sky-600" />}
+                                <span>{isSolarScope ? "SOLAR" : "ELÉTRICO"}</span>
+                              </button>
+                              {m.manual && (
+                                <span className="inline-flex rounded border border-primary/20 bg-primary/10 px-1 py-0.2 text-[8px] font-black uppercase text-primary">
+                                  Manual
                                 </span>
-                                {m.manual && (
-                                  <span className="inline-flex rounded border border-primary/20 bg-primary/10 px-1 py-0.2 text-[8px] font-black uppercase text-primary">
-                                    Manual
-                                  </span>
-                                )}
-                              </div>
+                              )}
                             </div>
                           </div>
-
-                          <div className="flex items-center justify-center">
-                            <Input
-                              type="number"
-                              min="0"
-                              step="any"
-                              value={m.qty}
-                              onChange={(e) => handleMaterialChange(index, "qty", e.target.value)}
-                              className="h-7 text-xs text-center font-bold"
-                            />
-                          </div>
-
-                          <div className="text-center font-bold text-muted-foreground text-xs">
-                            {formatUnit(m.unit)}
-                          </div>
-
-                          <div className="flex items-center justify-end">
-                            <Input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={m.price}
-                              onChange={(e) => handleMaterialChange(index, "price", e.target.value)}
-                              className="h-7 text-xs text-right font-bold"
-                            />
-                          </div>
-
-                          <div className="text-right font-black text-slate-800 text-xs">
-                            {formatCurrencyBR(lineSubtotal)}
-                          </div>
-
-                          <div className="flex items-center justify-center">
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveMaterial(index)}
-                              className="p-1 rounded text-muted-foreground hover:text-red-600 hover:bg-red-50 transition"
-                              title="Remover material"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
                         </div>
-                      );
-                    })
-                  )}
-                </div>
 
-                {/* Subtotais de Materiais */}
-                <div className="border-t border-border/50 bg-[#FCFEFF] px-5 py-3 text-xs flex flex-wrap justify-between items-center gap-4">
-                  <div className="text-muted-foreground">
-                    Materiais base: <span className="font-bold text-slate-800">{formatCurrencyBR(financials.baseMaterialTotal)}</span>
+                        <div className="flex items-center justify-center">
+                          <Input
+                            type="number"
+                            min="0"
+                            step="any"
+                            value={m.qty}
+                            onChange={(e) => handleMaterialChange(index, "qty", e.target.value)}
+                            className="h-7 text-xs text-center font-bold"
+                          />
+                        </div>
+
+                        <div className="text-center font-bold text-muted-foreground text-xs">
+                          {formatUnit(m.unit)}
+                        </div>
+
+                        <div className="flex items-center justify-end">
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={m.price}
+                            onChange={(e) => handleMaterialChange(index, "price", e.target.value)}
+                            className="h-7 text-xs text-right font-bold"
+                          />
+                        </div>
+
+                        <div className="text-right font-black text-slate-800 text-xs">
+                          {formatCurrencyBR(lineSubtotal)}
+                        </div>
+
+                        <div className="flex items-center justify-center">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveMaterial(index)}
+                            className="p-1 rounded text-muted-foreground hover:text-red-600 hover:bg-red-50 transition"
+                            title="Remover material"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  };
+
+                  if (materials.length === 0) {
+                    return (
+                      <div className="p-8 text-center text-xs font-semibold text-muted-foreground">
+                        Nenhum material incluído neste orçamento. Adicione manualmente acima ou clique em "Sincronizar".
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="divide-y divide-border/50">
+                      {showSolarSection && (
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/70 bg-amber-50/55 px-5 py-2.5">
+                            <div className="flex items-center gap-2">
+                              <Sun className="h-4 w-4 text-amber-500" />
+                              <span className="text-xs font-extrabold text-amber-950">
+                                Equipamentos & Kit Solar (CC — NBR 16690)
+                              </span>
+                            </div>
+                            <span className="rounded-lg border border-amber-200 bg-white px-2.5 py-0.5 text-[11px] font-black text-amber-800 tabular-nums">
+                              {solarEntries.length} {solarEntries.length === 1 ? "item" : "itens"} · Subtotal Solar: {formatCurrencyBR(financials.solarBaseMaterialTotal)}
+                            </span>
+                          </div>
+                          {renderTableHeader()}
+                          {solarEntries.length === 0 ? (
+                            <div className="px-5 py-4 text-xs font-medium text-slate-500">
+                              Nenhum item no Kit Solar. Adicione acima ou clique na badge de um item elétrico para movê-lo.
+                            </div>
+                          ) : (
+                            <div className="divide-y divide-border/40 max-h-[380px] overflow-y-auto">
+                              {solarEntries.map(renderMaterialRow)}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200/70 bg-sky-50/55 px-5 py-2.5">
+                          <div className="flex items-center gap-2">
+                            <Zap className="h-4 w-4 text-sky-600" />
+                            <span className="text-xs font-extrabold text-sky-950">
+                              Materiais Elétricos & Infraestrutura (CA — NBR 5410)
+                            </span>
+                          </div>
+                          <span className="rounded-lg border border-sky-200 bg-white px-2.5 py-0.5 text-[11px] font-black text-sky-800 tabular-nums">
+                            {electricalEntries.length} {electricalEntries.length === 1 ? "item" : "itens"} · Subtotal Elétrico: {formatCurrencyBR(financials.electricalBaseMaterialTotal)}
+                          </span>
+                        </div>
+                        {renderTableHeader()}
+                        {electricalEntries.length === 0 ? (
+                          <div className="px-5 py-4 text-xs font-medium text-slate-500">
+                            Nenhum material elétrico CA listado. Adicione acima ou clique na badge SOLAR de um item para reclassificar.
+                          </div>
+                        ) : (
+                          <div className="divide-y divide-border/40 max-h-[380px] overflow-y-auto">
+                            {electricalEntries.map(renderMaterialRow)}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Subtotais Discriminados de Materiais */}
+                <div className="border-t border-border/50 bg-[#FCFEFF] px-5 py-3 text-xs flex flex-wrap justify-between items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
+                    {(isCurrentProjectSolar || financials.solarItemsCount > 0) && (
+                      <>
+                        <span>
+                          Subtotal Solar (Kit FV):{" "}
+                          <span className="font-black text-amber-800">{formatCurrencyBR(financials.solarMaterialTotal)}</span>
+                        </span>
+                        <span className="text-slate-300">·</span>
+                        <span>
+                          Subtotal Elétrico (Integrador):{" "}
+                          <span className="font-black text-sky-800">{formatCurrencyBR(financials.electricalMaterialTotal)}</span>
+                        </span>
+                      </>
+                    )}
                     {productAdjustment !== 0 && (
-                      <span className="ml-3">
+                      <span>
                         Variação ({productAdjustment}%):{" "}
                         <span className={`font-bold ${productAdjustment > 0 ? "text-amber-600" : "text-emerald-600"}`}>
                           {formatCurrencyBR(financials.productAdjustmentValue)}
@@ -1528,7 +1769,7 @@ export default function BudgetPage() {
                     )}
                   </div>
                   <div>
-                    Subtotal Materiais:{" "}
+                    Total Geral de Materiais:{" "}
                     <span className="text-sm font-black text-slate-900">{formatCurrencyBR(financials.materialTotal)}</span>
                   </div>
                 </div>
@@ -1907,6 +2148,18 @@ export default function BudgetPage() {
 
                 <div className="grid gap-2 text-sm sm:grid-cols-2">
                   <div className="space-y-1.5">
+                    {(isCurrentProjectSolar || financials.solarItemsCount > 0) && (
+                      <>
+                        <div className="flex justify-between text-xs">
+                          <span className="font-bold text-amber-800">Subtotal Solar (Kit FV):</span>
+                          <span className="font-black text-amber-900">{formatCurrencyBR(financials.solarMaterialTotal)}</span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="font-bold text-sky-800">Subtotal Elétrico (Infraestrutura / Integrador):</span>
+                          <span className="font-black text-sky-900">{formatCurrencyBR(financials.electricalMaterialTotal)}</span>
+                        </div>
+                      </>
+                    )}
                     <div className="flex justify-between text-muted-foreground text-xs">
                       <span>Materiais Base:</span>
                       <span className="font-semibold text-slate-800">{formatCurrencyBR(financials.baseMaterialTotal)}</span>
@@ -1918,7 +2171,7 @@ export default function BudgetPage() {
                       </div>
                     )}
                     <div className="flex justify-between text-xs font-bold">
-                      <span>Materiais Ajustados:</span>
+                      <span>Total Geral de Materiais:</span>
                       <span className="text-slate-900">{formatCurrencyBR(financials.materialTotal)}</span>
                     </div>
                     <div className="flex justify-between text-xs font-bold">

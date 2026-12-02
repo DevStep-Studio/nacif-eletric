@@ -558,6 +558,7 @@ export function openHTMLPrint({
   logoUrl = "",
   projectInfo = {},
   watermark = null,
+  exportScope = "all",
 }) {
   const cfg = getSheetConfig(paperSize);
   const docTitle = documentTitle || (projectName ? `Orçamento — ${projectName}` : "Orçamento Técnico");
@@ -635,12 +636,35 @@ export function openHTMLPrint({
     }
 
     if (totalsData.total !== undefined) {
+      if (exportScope === "eletrico") {
+        return `
+          <div class="sheet-totals-box">
+            <div class="sheet-totals-table" style="width:${cfg.totalsWidthMm}mm; font-size:${cfg.totalsFontPt}pt;">
+              <div class="tot-row"><span>Materiais Elétricos (CA — NBR 5410):</span><span class="tot-val">${formatBRL(totalsData.electricalMaterialTotal ?? totalsData.materialTotal)}</span></div>
+              <div class="tot-grand-row" style="font-size:${cfg.totalsFontPt + 1.4}pt;"><span>Orçamento Elétrico (Integrador):</span><span class="tot-grand-val">${formatBRL(totalsData.electricalMaterialTotal ?? totalsData.materialTotal)}</span></div>
+            </div>
+          </div>
+        `;
+      }
+      if (exportScope === "solar") {
+        return `
+          <div class="sheet-totals-box">
+            <div class="sheet-totals-table" style="width:${cfg.totalsWidthMm}mm; font-size:${cfg.totalsFontPt}pt;">
+              <div class="tot-row"><span>Kit Fotovoltaico (CC — NBR 16690):</span><span class="tot-val">${formatBRL(totalsData.solarMaterialTotal ?? totalsData.materialTotal)}</span></div>
+              <div class="tot-grand-row" style="font-size:${cfg.totalsFontPt + 1.4}pt;"><span>Total Kit Solar:</span><span class="tot-grand-val">${formatBRL(totalsData.solarMaterialTotal ?? totalsData.materialTotal)}</span></div>
+            </div>
+          </div>
+        `;
+      }
       return `
         <div class="sheet-totals-box">
           <div class="sheet-totals-table" style="width:${cfg.totalsWidthMm}mm; font-size:${cfg.totalsFontPt}pt;">
-            <div class="tot-row"><span>Materiais base:</span><span class="tot-val">${formatBRL(totalsData.baseMaterialTotal)}</span></div>
+            ${Number(totalsData.solarMaterialTotal || 0) > 0 && Number(totalsData.electricalMaterialTotal || 0) > 0 ? `
+              <div class="tot-row"><span>Subtotal Solar (Kit FV):</span><span class="tot-val">${formatBRL(totalsData.solarMaterialTotal)}</span></div>
+              <div class="tot-row"><span>Subtotal Elétrico (Infraestrutura):</span><span class="tot-val">${formatBRL(totalsData.electricalMaterialTotal)}</span></div>
+            ` : `<div class="tot-row"><span>Materiais base:</span><span class="tot-val">${formatBRL(totalsData.baseMaterialTotal)}</span></div>`}
             ${totalsData.productAdjustment ? `<div class="tot-row"><span>Variação produtos (${totalsData.productAdjustment}%):</span><span class="tot-val">${formatBRL(totalsData.productAdjustmentValue)}</span></div>` : ""}
-            <div class="tot-row"><span>Materiais ajustados:</span><span class="tot-val">${formatBRL(totalsData.materialTotal)}</span></div>
+            <div class="tot-row"><span>Total Materiais:</span><span class="tot-val">${formatBRL(totalsData.materialTotal)}</span></div>
             <div class="tot-row"><span>Mão de Obra técnica:</span><span class="tot-val">${formatBRL(totalsData.laborCost)}</span></div>
             <div class="tot-row"><span>Margem (${totalsData.margin}%):</span><span class="tot-val">${formatBRL(totalsData.margin ? ((totalsData.materialTotal + totalsData.laborCost) * totalsData.margin / 100) : 0)}</span></div>
             <div class="tot-grand-row" style="font-size:${cfg.totalsFontPt + 1.6}pt;"><span>Total:</span><span class="tot-grand-val">${formatBRL(totalsData.total)}</span></div>
@@ -676,6 +700,7 @@ export function openHTMLPrint({
         </td>
         <td style="padding:${cfg.tdPaddingMm}">
           <div style="font-weight:700;color:#0f172a;line-height:1.2;">${escapeHTML(row.name)}</div>
+          ${row.escopo ? `<span style="display:inline-block;font-size:${cfg.baseFontPt - 1.4}pt;text-transform:uppercase;font-weight:800;color:${row.escopo === "solar" ? "#92400e" : "#0369a1"};background:${row.escopo === "solar" ? "#fef3c7" : "#e0f2fe"};padding:0.5px 4px;border-radius:2px;margin-top:1px;margin-right:3px;">${row.escopo === "solar" ? "SOLAR · NBR 16690" : "ELÉTRICO · NBR 5410"}</span>` : ""}
           ${row.category ? `<span style="display:inline-block;font-size:${cfg.baseFontPt - 1.4}pt;text-transform:uppercase;font-weight:800;color:#64748b;background:#f1f5f9;padding:0.5px 3px;border-radius:2px;margin-top:1px;">${escapeHTML(row.category)}</span>` : ""}
           ${row.manual ? `<span style="display:inline-block;font-size:${cfg.baseFontPt - 1.4}pt;text-transform:uppercase;font-weight:800;color:#0d9488;background:#ccfbf1;padding:0.5px 3px;border-radius:2px;margin-top:1px;margin-left:2px;">manual</span>` : ""}
         </td>

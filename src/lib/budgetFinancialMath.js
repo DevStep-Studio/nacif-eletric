@@ -23,6 +23,138 @@ export function calcItemSubtotal(qty = 0, unitPrice = 0) {
   return roundMoney(q * p);
 }
 
+const normalizeSearchText = (value = "") =>
+  String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+const SOLAR_EXPLICIT_CC_PATTERNS = [
+  /\bstring\s*box\s*cc\b/,
+  /\bdps\s*cc\b/,
+  /\bseccionadora\s*cc\b/,
+  /\bporta[-\s]?fusivel\b/,
+  /\bfusivel\s*gpv\b/,
+  /\bgpv\b/,
+  /\bcabo\s+solar\b/,
+  /\b1[,.]?5\s*kvcc\b/,
+  /\b1\s*kvcc\b/,
+  /\bkvcc\b/,
+  /\bmc4\b/,
+  /\bconector(?:es)?\s+y\b/,
+  /\bplaca\s+de\s+advertencia\b/,
+  /\bsinalizacao\s+fotovoltaica\b/,
+];
+
+const ELECTRICAL_EXPLICIT_CA_PATTERNS = [
+  /\bstring\s*box\s*ca\b/,
+  /\bdps\s*ca\b/,
+  /\bdisjuntor(?:es)?\b/,
+  /\b(?:idr|dr)\b/,
+  /\bqdc\b/,
+  /\bqgbt\b/,
+  /\bbarramento\b/,
+  /\bcaixa\s+de\s+passagem\b/,
+  /\beletroduto(?:s)?\b/,
+  /\beletrocalha(?:s)?\b/,
+  /\bcondulete(?:s)?\b/,
+  /\babracadeira(?:s)?\b/,
+  /\bhaste(?:s)?\b/,
+  /\baterramento\b/,
+  /\b750\s*v\b/,
+  /\b0[,.]6\s*\/\s*1\s*kv\b/,
+  /\btomada(?:s)?\b/,
+  /\binterruptor(?:es)?\b/,
+  /\bluminaria(?:s)?\b/,
+  /\bsensor(?:es)?\b/,
+  /\bcabo\s+flexivel\b/,
+  /\bfio\s+rigido\b/,
+  /\bterminal(?:is)?\b/,
+  /\bcurva\s+[bc]\b/,
+  /\bcaixa\s+moldada\b/,
+];
+
+const SOLAR_EQUIPMENT_PATTERNS = [
+  /\bmodulo(?:s)?\s+fotovoltaico(?:s)?\b/,
+  /\bpainel\s+solar\b/,
+  /\bpaineis\s+solares\b/,
+  /\bplaca\s+solar\b/,
+  /\bplacas\s+solares\b/,
+  /\b(?:jinko|canadian|trina|ja\s+solar|risen|longi|astronergy|era\s+solar)\b/,
+  /\b\d+\s*wp\b/,
+  /\bmicro[-\s]?inversor(?:es)?\b/,
+  /\binversor(?:es)?\b/,
+  /\b(?:growatt|fronius|deye|hoymiles|sungrow|goodwe|solis|huawei|apsystems|sma)\b/,
+  /\bon[-\s]?grid\b/,
+  /\bestrutura\s+de\s+fixacao\b/,
+  /\btrilho\s+de\s+aluminio\b/,
+  /\baluminio\s+anodizado\b/,
+  /\bgancho\s+inox\b/,
+  /\bgrampo(?:s)?\b/,
+  /\bperfil\s+(?:de\s+)?aluminio\b/,
+  /\bparafuso(?:s)?\s+(?:de\s+|para\s+)?telhado\b/,
+  /\bkit\s+(?:solar|fotovoltaico)\b/,
+  /\bfotovoltaico(?:a|s)?\b/,
+];
+
+const SOLAR_CATEGORY_SET = new Set([
+  "solar",
+  "modulos",
+  "modulo",
+  "inversor",
+  "inversores",
+  "estrutura",
+  "estruturas",
+  "string_box_cc",
+  "cc",
+]);
+
+/**
+ * Classifica o escopo técnico de um item de orçamento entre:
+ * - 'solar': Equipamentos & Kit Fotovoltaico / Lado CC (NBR 16690)
+ * - 'eletrico': Materiais Elétricos & Infraestrutura / Lado CA (NBR 5410)
+ */
+export function classificarEscopoMaterial(item = {}) {
+  const explicit = normalizeSearchText(item?.escopo || item?.categoria_orcamento || "");
+  if (explicit === "solar") return "solar";
+  if (explicit === "eletrico" || explicit === "elétrico") return "eletrico";
+
+  const text = normalizeSearchText(
+    [item?.name, item?.description, item?.category, item?.brand].filter(Boolean).join(" ")
+  );
+
+  // 1. Prioridade absoluta para itens explicitamente CC / Solar (ex: String Box CC, DPS CC)
+  if (SOLAR_EXPLICIT_CC_PATTERNS.some((rx) => rx.test(text))) {
+    return "solar";
+  }
+
+  // 2. Itens explicitamente CA / Infraestrutura Elétrica (ex: Disjuntor, DPS CA, Eletroduto)
+  if (ELECTRICAL_EXPLICIT_CA_PATTERNS.some((rx) => rx.test(text))) {
+    return "eletrico";
+  }
+
+  // 3. Equipamentos FV e estruturas de fixação solar
+  if (SOLAR_EQUIPMENT_PATTERNS.some((rx) => rx.test(text))) {
+    return "solar";
+  }
+
+  // 4. Fallback por categoria estruturada
+  const cat = normalizeSearchText(item?.category || "");
+  if (SOLAR_CATEGORY_SET.has(cat)) {
+    return "solar";
+  }
+
+  return "eletrico";
+}
+
+export function normalizeMaterialsWithScope(materials = []) {
+  return (Array.isArray(materials) ? materials : []).map((item) => ({
+    ...item,
+    escopo: classificarEscopoMaterial(item),
+  }));
+}
+
 /**
  * Formatação monetária para padrão brasileiro (R$ 1.234,56).
  */
@@ -135,16 +267,30 @@ export function calculateBudgetFinancials(options = {}) {
   const effectiveDiscountVal = Number(discountValue ?? discount_value ?? 0);
   const effectiveSurchargeType = surchargeType ?? surcharge_type ?? "percent";
   const effectiveSurchargeVal = Number(surchargeValue ?? surcharge_value ?? 0);
-  // 1. Materiais
+  // 1. Materiais (com separação Solar CC vs Elétrico CA)
   let baseMaterialTotal = 0;
+  let solarBaseMaterialTotal = 0;
+  let electricalBaseMaterialTotal = 0;
+  let solarItemsCount = 0;
+  let electricalItemsCount = 0;
+
   const normalizedMaterials = (Array.isArray(materials) ? materials : []).map((m, idx) => {
     const qty = Math.max(0, Number(m.qty ?? m.quantity) || 0);
     const price = Math.max(0, Number(m.price ?? m.unit_price) || 0);
     const subtotal = calcItemSubtotal(qty, price);
+    const escopo = classificarEscopoMaterial(m);
     baseMaterialTotal = roundMoney(baseMaterialTotal + subtotal);
+    if (escopo === "solar") {
+      solarBaseMaterialTotal = roundMoney(solarBaseMaterialTotal + subtotal);
+      solarItemsCount += 1;
+    } else {
+      electricalBaseMaterialTotal = roundMoney(electricalBaseMaterialTotal + subtotal);
+      electricalItemsCount += 1;
+    }
     return {
       ...m,
       id: m.id || `mat-${idx}`,
+      escopo,
       qty,
       price,
       subtotal,
@@ -154,6 +300,9 @@ export function calculateBudgetFinancials(options = {}) {
   const productAdjustmentPct = effectiveProductAdjustment;
   const productAdjustmentValue = roundMoney(baseMaterialTotal * (productAdjustmentPct / 100));
   const materialTotal = roundMoney(Math.max(0, baseMaterialTotal + productAdjustmentValue));
+  const solarAdjustmentValue = roundMoney(solarBaseMaterialTotal * (productAdjustmentPct / 100));
+  const solarMaterialTotal = roundMoney(Math.max(0, solarBaseMaterialTotal + solarAdjustmentValue));
+  const electricalMaterialTotal = roundMoney(Math.max(0, materialTotal - solarMaterialTotal));
 
   // 2. Serviços / Mão de Obra
   let calculatedServicesTotal = 0;
@@ -211,6 +360,12 @@ export function calculateBudgetFinancials(options = {}) {
     materials: normalizedMaterials,
     services: normalizedServices,
     baseMaterialTotal,
+    solarBaseMaterialTotal,
+    electricalBaseMaterialTotal,
+    solarMaterialTotal,
+    electricalMaterialTotal,
+    solarItemsCount,
+    electricalItemsCount,
     productAdjustmentPct,
     productAdjustmentValue,
     materialTotal,

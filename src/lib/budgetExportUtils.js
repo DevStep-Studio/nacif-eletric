@@ -1,6 +1,7 @@
 import { stampPdfWithPlanWatermark } from "./planEnforcement.js";
 import { jsPDF } from "jspdf";
 import { NACIF_LOGO_DARK_BASE64, NACIF_SYMBOL_BASE64 } from "./solarLogoAsset.js";
+import { calcItemSubtotal, classificarEscopoMaterial, roundMoney } from "./budgetFinancialMath.js";
 
 // Paleta oficial Nacif (cores sólidas, sem gradiente e sem transparência).
 const NACIF_PDF = {
@@ -91,6 +92,7 @@ export function buildBudgetPDFDoc({
   logoUrl = null,
   brandColor = DEFAULT_ACCENT_HEX,
   exportAuth = null,
+  exportScope = "all", // "all" | "eletrico" | "solar"
 } = {}) {
   const doc = new jsPDF({
     orientation: "portrait",
@@ -149,9 +151,14 @@ export function buildBudgetPDFDoc({
     if (isFirstPage) {
       addLogo(marginX, 4, 36, 11);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
+      doc.setFontSize(10.5);
       doc.setTextColor(...NACIF_PDF.white);
-      doc.text("ORÇAMENTO", pageWidth - marginX, 9, { align: "right" });
+      const docHeading = exportScope === "eletrico"
+        ? "ORÇAMENTO ELÉTRICO (INTEGRADOR)"
+        : exportScope === "solar"
+          ? "ORÇAMENTO KIT SOLAR"
+          : "ORÇAMENTO";
+      doc.text(docHeading, pageWidth - marginX, 9, { align: "right" });
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.5);
       doc.text(`${proposalId}  ·  ${dateStr}`, pageWidth - marginX, 14.5, { align: "right" });
@@ -309,16 +316,74 @@ export function buildBudgetPDFDoc({
     curY += rowH;
   };
 
-  drawSectionTitle("1. Materiais e componentes", `${materials.length} ${materials.length === 1 ? "item" : "itens"}`);
-  drawTableHeader(false);
-  materials.forEach((m, idx) => drawRow(m, idx, false));
+  const classifiedMaterials = (Array.isArray(materials) ? materials : []).map((m) => ({
+    ...m,
+    escopo: classificarEscopoMaterial(m),
+  }));
+  const solarMaterials = classifiedMaterials.filter((m) => m.escopo === "solar");
+  const electricalMaterials = classifiedMaterials.filter((m) => m.escopo === "eletrico");
 
-  const actualServices = Array.isArray(services) && services.length > 0
-    ? services
-    : (Array.isArray(budget.services) && budget.services.length > 0 ? budget.services : []);
+  const sumItems = (list) => roundMoney(list.reduce((acc, m) => acc + calcItemSubtotal(m.qty, m.price), 0));
+  const solarSubtotalRaw = sumItems(solarMaterials);
+  const electricalSubtotalRaw = sumItems(electricalMaterials);
+  const prodAdjPct = Number(totals.productAdjustmentPct ?? 0);
+  const solarSubtotal = roundMoney(Math.max(0, solarSubtotalRaw * (1 + prodAdjPct / 100)));
+  const electricalSubtotal = roundMoney(Math.max(0, electricalSubtotalRaw * (1 + prodAdjPct / 100)));
+
+  const drawSubtotalRow = (label, value) => {
+    ensureSpace(8);
+    doc.setFillColor(...NACIF_PDF.surface);
+    doc.rect(marginX, curY, contentWidth, 6.5, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(...NACIF_PDF.navy);
+    doc.text(label, marginX + 2, curY + 4.4);
+    doc.text(formatBRL(value), marginX + contentWidth - 1.5, curY + 4.4, { align: "right" });
+    curY += 9;
+  };
+
+  const hasBothScopes = exportScope === "all" && solarMaterials.length > 0 && electricalMaterials.length > 0;
+
+  if (exportScope === "solar") {
+    drawSectionTitle("1. Equipamentos & Kit Solar (CC — NBR 16690)", `${solarMaterials.length} ${solarMaterials.length === 1 ? "item" : "itens"}`);
+    drawTableHeader(false);
+    solarMaterials.forEach((m, idx) => drawRow(m, idx, false));
+    drawSubtotalRow("Subtotal Kit Solar (NBR 16690):", solarSubtotal);
+  } else if (exportScope === "eletrico") {
+    drawSectionTitle("1. Materiais Elétricos & Infraestrutura (CA — NBR 5410)", `${electricalMaterials.length} ${electricalMaterials.length === 1 ? "item" : "itens"}`);
+    drawTableHeader(false);
+    electricalMaterials.forEach((m, idx) => drawRow(m, idx, false));
+    drawSubtotalRow("Orçamento de Materiais Elétricos (Integrador):", electricalSubtotal);
+  } else if (hasBothScopes) {
+    drawSectionTitle("1A. Equipamentos & Kit Solar (CC — NBR 16690)", `${solarMaterials.length} ${solarMaterials.length === 1 ? "item" : "itens"}`);
+    drawTableHeader(false);
+    solarMaterials.forEach((m, idx) => drawRow(m, idx, false));
+    drawSubtotalRow("Subtotal Solar (Kit FV):", solarSubtotal);
+
+    curY += 2;
+    drawSectionTitle("1B. Materiais Elétricos & Infraestrutura (CA — NBR 5410)", `${electricalMaterials.length} ${electricalMaterials.length === 1 ? "item" : "itens"}`);
+    drawTableHeader(false);
+    electricalMaterials.forEach((m, idx) => drawRow(m, idx, false));
+    drawSubtotalRow("Subtotal Elétrico (Infraestrutura CA):", electricalSubtotal);
+  } else if (solarMaterials.length > 0) {
+    drawSectionTitle("1. Equipamentos & Kit Solar (CC — NBR 16690)", `${solarMaterials.length} ${solarMaterials.length === 1 ? "item" : "itens"}`);
+    drawTableHeader(false);
+    solarMaterials.forEach((m, idx) => drawRow(m, idx, false));
+    drawSubtotalRow("Subtotal Solar (Kit FV):", solarSubtotal);
+  } else {
+    drawSectionTitle("1. Materiais Elétricos & Infraestrutura (CA — NBR 5410)", `${electricalMaterials.length} ${electricalMaterials.length === 1 ? "item" : "itens"}`);
+    drawTableHeader(false);
+    electricalMaterials.forEach((m, idx) => drawRow(m, idx, false));
+  }
+
+  const actualServices = exportScope === "all"
+    ? (Array.isArray(services) && services.length > 0
+      ? services
+      : (Array.isArray(budget.services) && budget.services.length > 0 ? budget.services : []))
+    : [];
 
   if (actualServices.length > 0) {
-    curY += 6;
+    curY += 4;
     drawSectionTitle("2. Serviços e execução", `${actualServices.length} ${actualServices.length === 1 ? "atividade" : "atividades"}`);
     drawTableHeader(true);
     actualServices.forEach((s, idx) => drawRow(s, idx, true));
@@ -327,17 +392,33 @@ export function buildBudgetPDFDoc({
   curY += 8;
 
   // Composição financeira (todas as linhas, sem corte) e total em destaque.
-  const discountAmount = Number(totals.discountAmount || totals.discount_amount || 0);
-  const surchargeAmount = Number(totals.surchargeAmount || totals.surcharge_amount || 0);
-  const marginAmount = Number(totals.marginAmount || totals.marginBrl || totals.margin_amount || 0);
+  const isSingleScopeDoc = exportScope === "eletrico" || exportScope === "solar";
+  const discountAmount = isSingleScopeDoc ? 0 : Number(totals.discountAmount || totals.discount_amount || 0);
+  const surchargeAmount = isSingleScopeDoc ? 0 : Number(totals.surchargeAmount || totals.surcharge_amount || 0);
+  const marginAmount = isSingleScopeDoc ? 0 : Number(totals.marginAmount || totals.marginBrl || totals.margin_amount || 0);
   const marginPct = Number(totals.marginPct ?? totals.margin ?? 0);
-  const finRows = [
-    ["Materiais e equipamentos", formatBRL(totals.materialTotal || totals.baseMaterialTotal || 0)],
-    ["Serviços e mão de obra", formatBRL(totals.servicesTotal || totals.laborCost || 0)],
-    ...(marginAmount > 0 ? [[`Margem BDI (${marginPct}%)`, formatBRL(marginAmount)]] : []),
-    ...(surchargeAmount > 0 ? [["Acréscimos e taxas", `+ ${formatBRL(surchargeAmount)}`]] : []),
-    ...(discountAmount > 0 ? [["Desconto concedido", `- ${formatBRL(discountAmount)}`]] : []),
-  ];
+  const docGrandTotal = exportScope === "eletrico"
+    ? electricalSubtotal
+    : exportScope === "solar"
+      ? solarSubtotal
+      : Number(totals.total || 0);
+
+  const finRows = exportScope === "eletrico"
+    ? [["Materiais Elétricos (NBR 5410)", formatBRL(electricalSubtotal)]]
+    : exportScope === "solar"
+      ? [["Kit Fotovoltaico (NBR 16690)", formatBRL(solarSubtotal)]]
+      : [
+          ...(solarMaterials.length > 0 && electricalMaterials.length > 0
+            ? [
+                ["Kit Solar (CC — NBR 16690)", formatBRL(solarSubtotal)],
+                ["Materiais Elétricos (CA — NBR 5410)", formatBRL(electricalSubtotal)],
+              ]
+            : [["Materiais e equipamentos", formatBRL(totals.materialTotal || totals.baseMaterialTotal || 0)]]),
+          ["Serviços e mão de obra", formatBRL(totals.servicesTotal || totals.laborCost || 0)],
+          ...(marginAmount > 0 ? [[`Margem BDI (${marginPct}%)`, formatBRL(marginAmount)]] : []),
+          ...(surchargeAmount > 0 ? [["Acréscimos e taxas", `+ ${formatBRL(surchargeAmount)}`]] : []),
+          ...(discountAmount > 0 ? [["Desconto concedido", `- ${formatBRL(discountAmount)}`]] : []),
+        ];
 
   const validityDays = commercialTerms?.validityDays || budget.validity_days || 15;
   const executionDeadline = commercialTerms?.executionTime || budget.execution_deadline || "15 dias úteis";
@@ -391,11 +472,16 @@ export function buildBudgetPDFDoc({
   doc.setFillColor(...accent);
   doc.rect(rightX, totalY, 1.6, 11, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.6);
+  doc.setFontSize(7.4);
   doc.setTextColor(...NACIF_PDF.white);
-  doc.text("TOTAL DA PROPOSTA", rightX + 5, totalY + 6.9);
+  const totalBannerLabel = exportScope === "eletrico"
+    ? "ORÇAMENTO ELÉTRICO (INTEGRADOR)"
+    : exportScope === "solar"
+      ? "TOTAL KIT SOLAR"
+      : "TOTAL DA PROPOSTA";
+  doc.text(totalBannerLabel, rightX + 5, totalY + 6.9);
   doc.setFontSize(10.5);
-  doc.text(formatBRL(totals.total), rightX + colW - 3, totalY + 7, { align: "right" });
+  doc.text(formatBRL(docGrandTotal), rightX + colW - 3, totalY + 7, { align: "right" });
 
   curY += blockH + 8;
 
@@ -426,9 +512,10 @@ export function buildBudgetPDFDoc({
   }
 
   const sanitized = sanitizeFileName(projectName);
+  const scopeSuffix = exportScope === "eletrico" ? "_eletrico_integrador" : exportScope === "solar" ? "_kit_solar" : "";
   const baseName = sanitized.startsWith("orcamento") ? sanitized : `orcamento_${sanitized}`;
   if (exportAuth) { stampPdfWithPlanWatermark(doc, exportAuth); }
-  const fileName = `${baseName}.pdf`;
+  const fileName = `${baseName}${scopeSuffix}.pdf`;
   return { doc, fileName };
 }
 
@@ -452,17 +539,27 @@ export function downloadBudgetCSV({
   services = [],
   totals = {},
   exportAuth = null,
+  exportScope = "all",
 } = {}) {
   const projectName = budgetName || budget.name || budget.project_name || project.name || "Projeto Elétrico";
   const rows = [
-    ["Tipo", "Item", "Descrição", "Categoria", "Quantidade", "Unidade", "Preço Unitário (R$)", "Total (R$)"],
+    ["Escopo", "Tipo", "Item", "Descrição", "Categoria", "Quantidade", "Unidade", "Preço Unitário (R$)", "Total (R$)"],
   ];
 
-  materials.forEach((m, idx) => {
+  const classifiedMaterials = (Array.isArray(materials) ? materials : []).map((m) => ({
+    ...m,
+    escopo: classificarEscopoMaterial(m),
+  }));
+  const scopedMaterials = exportScope === "all"
+    ? classifiedMaterials
+    : classifiedMaterials.filter((m) => m.escopo === exportScope);
+
+  scopedMaterials.forEach((m, idx) => {
     const qty = Number(m.qty) || 0;
     const price = Number(m.price) || 0;
     const itemTotal = qty * price;
     rows.push([
+      m.escopo === "solar" ? "Solar (NBR 16690)" : "Elétrico (NBR 5410)",
       "Material",
       idx + 1,
       `"${String(m.name || "").replace(/"/g, '""')}"`,
@@ -474,15 +571,18 @@ export function downloadBudgetCSV({
     ]);
   });
 
-  const actualServices = Array.isArray(services) && services.length > 0
-    ? services
-    : (Array.isArray(budget.services) && budget.services.length > 0 ? budget.services : []);
+  const actualServices = exportScope === "all"
+    ? (Array.isArray(services) && services.length > 0
+      ? services
+      : (Array.isArray(budget.services) && budget.services.length > 0 ? budget.services : []))
+    : [];
 
   actualServices.forEach((s, idx) => {
     const qty = Number(s.qty) || 0;
     const price = Number(s.price) || 0;
     const itemTotal = qty * price;
     rows.push([
+      "Serviços",
       "Serviço",
       idx + 1,
       `"${String(s.name || "").replace(/"/g, '""')}"`,
@@ -494,27 +594,37 @@ export function downloadBudgetCSV({
     ]);
   });
 
+  const scopedMatTotal = roundMoney(scopedMaterials.reduce((acc, m) => acc + calcItemSubtotal(m.qty, m.price), 0));
   rows.push([]);
-  rows.push(["", "", "", "", "", "", "Total Materiais:", (Number(totals.materialTotal || totals.baseMaterialTotal || 0)).toFixed(2).replace(".", ",")]);
-  rows.push(["", "", "", "", "", "", "Total Serviços:", (Number(totals.servicesTotal || totals.laborCost || 0)).toFixed(2).replace(".", ",")]);
-  if (Number(totals.discountAmount || 0) > 0) {
-    rows.push(["", "", "", "", "", "", "Desconto Aplicado (-):", `-${Number(totals.discountAmount).toFixed(2).replace(".", ",")}`]);
+  if (exportScope === "eletrico") {
+    rows.push(["", "", "", "", "", "", "", "Orçamento de Materiais Elétricos (Integrador):", scopedMatTotal.toFixed(2).replace(".", ",")]);
+  } else if (exportScope === "solar") {
+    rows.push(["", "", "", "", "", "", "", "Total Kit Solar (NBR 16690):", scopedMatTotal.toFixed(2).replace(".", ",")]);
+  } else {
+    rows.push(["", "", "", "", "", "", "", "Subtotal Solar (Kit FV):", (Number(totals.solarMaterialTotal || 0)).toFixed(2).replace(".", ",")]);
+    rows.push(["", "", "", "", "", "", "", "Subtotal Elétrico (Infraestrutura):", (Number(totals.electricalMaterialTotal || 0)).toFixed(2).replace(".", ",")]);
+    rows.push(["", "", "", "", "", "", "", "Total Materiais:", (Number(totals.materialTotal || totals.baseMaterialTotal || 0)).toFixed(2).replace(".", ",")]);
+    rows.push(["", "", "", "", "", "", "", "Total Serviços:", (Number(totals.servicesTotal || totals.laborCost || 0)).toFixed(2).replace(".", ",")]);
+    if (Number(totals.discountAmount || 0) > 0) {
+      rows.push(["", "", "", "", "", "", "", "Desconto Aplicado (-):", `-${Number(totals.discountAmount).toFixed(2).replace(".", ",")}`]);
+    }
+    if (Number(totals.surchargeAmount || 0) > 0) {
+      rows.push(["", "", "", "", "", "", "", "Acréscimos / Taxas (+):", `+${Number(totals.surchargeAmount).toFixed(2).replace(".", ",")}`]);
+    }
+    rows.push(["", "", "", "", "", "", "", `Margem BDI (${totals.marginPct ?? totals.margin ?? 0}%):`, (Number(totals.marginAmount || 0)).toFixed(2).replace(".", ",")]);
+    rows.push(["", "", "", "", "", "", "", "TOTAL DO ORÇAMENTO:", (Number(totals.total || 0)).toFixed(2).replace(".", ",")]);
   }
-  if (Number(totals.surchargeAmount || 0) > 0) {
-    rows.push(["", "", "", "", "", "", "Acréscimos / Taxas (+):", `+${Number(totals.surchargeAmount).toFixed(2).replace(".", ",")}`]);
-  }
-  rows.push(["", "", "", "", "", "", `Margem BDI (${totals.marginPct ?? totals.margin ?? 0}%):`, (Number(totals.marginAmount || 0)).toFixed(2).replace(".", ",")]);
-  rows.push(["", "", "", "", "", "", "TOTAL DO ORÇAMENTO:", (Number(totals.total || 0)).toFixed(2).replace(".", ",")]);
 
   if (exportAuth?.watermark) rows.unshift([exportAuth.watermark]);
-  const csvContent = "﻿" + rows.map((r) => r.join(";")).join("\r\n");
+  const csvContent = "\uFEFF" + rows.map((r) => r.join(";")).join("\r\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   const sanitized = sanitizeFileName(projectName);
+  const scopeSuffix = exportScope === "eletrico" ? "_eletrico_integrador" : exportScope === "solar" ? "_kit_solar" : "";
   const baseName = sanitized.startsWith("orcamento") ? sanitized : `orcamento_${sanitized}`;
-  a.download = `${baseName}.csv`;
+  a.download = `${baseName}${scopeSuffix}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
