@@ -36,6 +36,9 @@ const Login = React.lazy(() => import('./pages/Login'));
 const Register = React.lazy(() => import('./pages/Register'));
 const ForgotPassword = React.lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
+const Treinamentos = React.lazy(() => import('./pages/Treinamentos'));
+const CursosPdf = React.lazy(() => import('./pages/CursosPdf'));
+const Letreiros = React.lazy(() => import('./pages/Letreiros'));
 
 import { BrandingBoot } from './lib/appPreferences';
 import { isAdminUser, isSuperAdmin } from './lib/professionalAccess';
@@ -211,6 +214,9 @@ const AuthenticatedApp = () => {
           <Route path="/memorial" element={<ModuleAccessGate moduleKey="memorial" moduleTitle="Memorial Descritivo"><MemorialDescritivo /></ModuleAccessGate>} />
           <Route path="/planta-ia" element={<ModuleAccessGate moduleKey="plant" moduleTitle="Planta Elétrica" immersive><PlantaIA /></ModuleAccessGate>} />
           <Route path="/materials" element={<MaterialsList />} />
+          <Route path="/letreiros" element={<Letreiros />} />
+          <Route path="/treinamentos" element={<Treinamentos />} />
+          <Route path="/cursos" element={<CursosPdf />} />
           <Route path="/solar-project" element={<ModuleAccessGate moduleKey="solar" moduleTitle="Projeto Solar" immersive><SolarProject /></ModuleAccessGate>} />
           <Route path="/simulations" element={<Simulations />} />
           <Route path="/notifications" element={<Notifications />} />

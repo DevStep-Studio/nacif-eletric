@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import ConsultoriaSection from "@/components/nacif/ConsultoriaSection";
 import {
   Calendar,
   ChevronDown,
@@ -408,6 +409,9 @@ export default function Home() {
                 <QuickActionsCard activeProjectId={featuredItem?.project?.id || null} />
               </div>
             </section>
+
+            {/* Linha 5: Consultoria Nacif */}
+            <ConsultoriaSection />
           </>
         )}
       </div>

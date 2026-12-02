@@ -738,7 +738,7 @@ export default function BudgetPage() {
           price: m.price,
           category: m.category,
           manual: m.manual,
-          imageUrl: getMaterialDataUriForPrint(m.name),
+          imageUrl: getMaterialDataUriForPrint(m),
         })),
         services: services.map((s) => ({
           name: s.name,
@@ -1395,7 +1395,7 @@ export default function BudgetPage() {
                           <div className="flex min-w-0 items-center gap-2.5">
                             <MaterialProductThumb material={m} size="compact" />
                             <div className="min-w-0 flex-1">
-                              <span className="block truncate font-extrabold text-[#0f172a]">{m.name}</span>
+                              <span className="block break-words font-extrabold leading-snug text-[#0f172a]">{m.name || "Material sem nome"}</span>
                               <div className="flex items-center gap-1.5 mt-0.5">
                                 <span className={`inline-flex items-center rounded border px-1 py-0.2 text-[8px] font-black uppercase ${badgeConfig.badgeClass}`}>
                                   {badgeConfig.label}

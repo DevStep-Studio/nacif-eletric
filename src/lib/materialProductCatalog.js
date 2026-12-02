@@ -241,7 +241,8 @@ export function getMaterialProductInfo(materialOrName) {
   const explicitCategory = isObject ? materialOrName.category : null;
 
   const catalogEntry = PRODUCT_CATALOG_DEFAULTS.find((entry) => entry.matcher(term)) || {
-    imageUrl: "/products/breaker-1p.jpg",
+    // Sem correspondência no catálogo: sem foto (o thumb usa o símbolo neutro)
+    imageUrl: null,
     brand: "Base de fornecedores",
     specShort: "Material elétrico padronizado NBR 5410",
     categoryKey: "material",

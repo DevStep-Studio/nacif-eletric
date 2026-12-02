@@ -86,3 +86,16 @@ if (outDir) {
 }
 
 console.log(`OK budget-pdf-layout-smoke: extenso=${big.doc.getNumberOfPages()}p curto=${small.doc.getNumberOfPages()}p`);
+
+// Imagem e nome dos itens: mapeamento por objeto e fallback neutro.
+{
+  const { getMaterialDataUriForPrint, getMaterialProductInfo } = await import("../src/lib/materialProductCatalog.js");
+  const explicit = "https://exemplo.test/foto-item.jpg";
+  assert.equal(getMaterialDataUriForPrint({ name: "Item exemplo", image: explicit }), explicit, "imagem explícita do item deve ir ao PDF");
+  const unknown = getMaterialProductInfo({ name: "Componente exemplo inexistente no catálogo xyz" });
+  assert.equal(unknown.imageUrl, null, "item desconhecido não deve herdar foto de disjuntor");
+  assert.ok(getMaterialDataUriForPrint("Componente exemplo inexistente no catálogo xyz").startsWith("data:"), "fallback neutro para impressão");
+  const longName = "Cabo flexível 750V ".repeat(12).trim();
+  assert.equal(getMaterialProductInfo({ name: longName }).name, longName, "nome não pode ser truncado");
+  console.log("OK budget-item-imagem-nome");
+}
