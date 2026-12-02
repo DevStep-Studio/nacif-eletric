@@ -266,7 +266,7 @@ function Quiz({ modulo, onConcluir, onNextModule, hasNextModule }) {
                 ? "bg-[#DDFCF0] text-[#006F51] border-[#BCEFE0]"
                 : "bg-[#FEE4E2] text-[#D92D20] border-[#FECDCA]";
             } else if (ativa) {
-              pillClass = "bg-[#031923] text-white border-[#031923]";
+              pillClass = "bg-[#006F51] text-white border-[#006F51]";
             }
 
             return (
@@ -357,7 +357,7 @@ function Quiz({ modulo, onConcluir, onNextModule, hasNextModule }) {
           <Button
             type="button"
             onClick={proxima}
-            className="h-9 shrink-0 rounded-xl bg-[#031923] px-4 text-xs font-bold text-white hover:bg-[#092C3D]"
+            className="h-9 shrink-0 rounded-xl bg-[#006F51] px-4 text-xs font-bold text-white hover:bg-[#005A42]"
           >
             <span>{indice + 1 >= total ? "Ver resultado final" : "Próxima questão"}</span>
             <ChevronRight className="ml-1 h-4 w-4" />
@@ -737,7 +737,7 @@ export default function Treinamentos() {
                             e.stopPropagation();
                             abrirModulo(m.id);
                           }}
-                          className="h-9 flex-1 rounded-xl bg-[#031923] text-xs font-bold text-white shadow-2xs transition hover:bg-[#092C3D]"
+                          className="h-9 flex-1 rounded-xl bg-[#006F51] text-xs font-bold text-white shadow-2xs transition hover:bg-[#005A42]"
                         >
                           <span>
                             {m.concluido
@@ -746,7 +746,7 @@ export default function Treinamentos() {
                               ? "Continuar estudo"
                               : "Iniciar treinamento"}
                           </span>
-                          <ArrowRight className="ml-1.5 h-3.5 w-3.5 text-[#00F0A0]" />
+                          <ArrowRight className="ml-1.5 h-3.5 w-3.5 text-white" />
                         </Button>
 
                         <Button
@@ -863,45 +863,44 @@ export default function Treinamentos() {
               </div>
             </div>
 
-            {/* Banner Executivo do Módulo Ativo */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#012224] via-[#013B30] to-[#054A42] p-5 sm:p-6 text-white shadow-[0_10px_26px_rgba(2,38,42,0.14)]">
-              <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#00F0A0]/15 blur-3xl" />
+            {/* Banner do Módulo Ativo */}
+            <div className="relative overflow-hidden rounded-2xl border border-[#BCEAD1] bg-gradient-to-r from-[#F3FDF8] via-[#ECFBF3] to-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
               <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="space-y-1.5 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md border border-[#00F0A0]/35 bg-[#053830]/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#00F0A0]">
+                    <span className="rounded-md border border-[#BCEFE0] bg-[#DDFCF0] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#006F51]">
                       {ativo.meta.code}
                     </span>
-                    <span className="rounded-md bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold text-white">
+                    <span className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[10.5px] font-bold text-[#101828]">
                       {ativo.meta.norm}
                     </span>
-                    <span className="text-xs font-medium text-emerald-100/80">
+                    <span className="text-xs font-medium text-[#64748B]">
                       · {ativo.aulas.length} aulas · {ativo.questoes.length} questões
                     </span>
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#101828]">
                     {ativo.titulo}
                   </h1>
-                  <p className="text-xs sm:text-sm font-medium text-emerald-100/85 leading-relaxed">
+                  <p className="text-xs sm:text-sm font-medium text-[#475467] leading-relaxed">
                     {ativo.resumo}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
-                  <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 backdrop-blur-xs">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-100/75">
+                  <div className="rounded-xl border border-[#CBEAD9] bg-white px-3.5 py-2 shadow-2xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                       Leitura das aulas
                     </p>
-                    <p className="text-sm font-extrabold text-white tabular-nums">
+                    <p className="text-sm font-extrabold text-[#101828] tabular-nums">
                       {ativo.lidas.length} de {ativo.aulas.length} concluídas
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 backdrop-blur-xs">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-100/75">
+                  <div className="rounded-xl border border-[#CBEAD9] bg-white px-3.5 py-2 shadow-2xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                       Melhor nota
                     </p>
-                    <p className="text-sm font-extrabold text-[#00F0A0] tabular-nums">
+                    <p className="text-sm font-extrabold text-[#006F51] tabular-nums">
                       {ativo.prog?.melhorNota !== undefined ? `${ativo.prog.melhorNota.toFixed(1)} / 10` : "Não avaliado"}
                     </p>
                   </div>
@@ -949,8 +948,8 @@ export default function Treinamentos() {
                               <span
                                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
                                   lida
-                                    ? "bg-[#00A86B] text-white"
-                                    : "bg-[#031923] text-[#00F0A0]"
+                                    ? "bg-[#006F51] text-white"
+                                    : "bg-[#DDFCF0] text-[#006F51]"
                                 }`}
                               >
                                 {idx + 1}
@@ -1074,7 +1073,7 @@ export default function Treinamentos() {
                           onClick={() => abrirModulo(item.id)}
                           className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition ${
                             isCurrent
-                              ? "border-[#031923] bg-[#031923] font-bold text-white"
+                              ? "border-[#006F51] bg-[#006F51] font-bold text-white"
                               : "border-transparent bg-[#F8FAFC] font-semibold text-[#344054] hover:border-[#E2E8F0] hover:bg-white"
                           }`}
                         >
@@ -1084,7 +1083,7 @@ export default function Treinamentos() {
                           {item.concluido ? (
                             <CheckCircle2
                               className={`h-3.5 w-3.5 shrink-0 ${
-                                isCurrent ? "text-[#00F0A0]" : "text-[#00A86B]"
+                                isCurrent ? "text-white" : "text-[#00A86B]"
                               }`}
                             />
                           ) : null}

@@ -409,16 +409,16 @@ export default function CursosPdf() {
                       <Button
                         type="button"
                         onClick={() => handleDownloadModule(item)}
-                        className="h-9 flex-1 rounded-xl bg-[#031923] text-xs font-bold text-white shadow-2xs transition hover:bg-[#092C3D]"
+                        className="h-9 flex-1 rounded-xl bg-[#006F51] text-xs font-bold text-white shadow-2xs transition hover:bg-[#005A42]"
                       >
                         {wasDownloaded ? (
                           <>
-                            <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 text-[#00F0A0]" />
+                            <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 text-white" />
                             Baixar novamente (PDF)
                           </>
                         ) : (
                           <>
-                            <FileDown className="mr-1.5 h-3.5 w-3.5 text-[#00F0A0]" />
+                            <FileDown className="mr-1.5 h-3.5 w-3.5 text-white" />
                             Baixar apostila (PDF)
                           </>
                         )}
@@ -489,7 +489,7 @@ export default function CursosPdf() {
             <>
               <DialogHeader className="space-y-2 text-left">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-[#031923] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#00F0A0]">
+                  <span className="rounded-md border border-[#BCEFE0] bg-[#DDFCF0] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#006F51]">
                     {previewEntry.meta.code}
                   </span>
                   <span
@@ -570,9 +570,9 @@ export default function CursosPdf() {
                 <Button
                   type="button"
                   onClick={() => handleDownloadModule(previewEntry)}
-                  className="h-9 rounded-xl bg-[#031923] px-4 text-xs font-bold text-white hover:bg-[#092C3D]"
+                  className="h-9 rounded-xl bg-[#006F51] px-4 text-xs font-bold text-white hover:bg-[#005A42]"
                 >
-                  <FileDown className="mr-1.5 h-4 w-4 text-[#00F0A0]" />
+                  <FileDown className="mr-1.5 h-4 w-4 text-white" />
                   Baixar Apostila Completa (PDF)
                 </Button>
               </DialogFooter>
