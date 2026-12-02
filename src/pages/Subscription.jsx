@@ -202,6 +202,28 @@ export default function Subscription() {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
+  useEffect(() => {
+    if (loading || !catalog.length) return;
+    const params = new URLSearchParams(window.location.search);
+    const wantsTrial = params.get("trial") === "1";
+    const hashCompare = window.location.hash === "#compare-plans";
+
+    if (wantsTrial) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      if (canStartTrial) {
+        setCycle("monthly");
+        handleSubscription("completo");
+      } else {
+        scrollToPlans();
+      }
+      return;
+    }
+
+    if (hashCompare) {
+      setTimeout(scrollToPlans, 120);
+    }
+  }, [loading, catalog.length, canStartTrial]);
+
   if (loadError) {
     return (
       <div role="alert" className="mx-auto max-w-xl rounded-2xl border border-red-200 bg-white p-6 text-center">

@@ -1,6 +1,8 @@
 import { authorizePlanExport, stampPdfWithPlanWatermark, stampSvgWithPlanWatermark } from "@/lib/planEnforcement";
 import { useState, useEffect, useRef } from "react";
 import { jsPDF } from "jspdf";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { getDemoElectricalProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import { drawInteractiveNodesUnifilarPdf } from "@/lib/unifilarPdfDrawer";
 import { svgElementToHighResPngDataUrl } from "@/lib/pdfSvgHelper";
 import ProfessionalBoardSheetSVG from "@/components/ProfessionalBoardSheetSVG";
@@ -1151,6 +1153,7 @@ function sanitizeDiagramLayout(rawLayout, proj, projMetrics) {
 
 // ─── PÁGINA PRINCIPAL ─────────────────────────────────────────────────────────────
 export default function UnifilarDiagram() {
+  const { isPreviewMode, requireEditAccess } = useModuleAccess("unifilar");
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const [projects, setProjects]  = useState([]);
@@ -1251,20 +1254,29 @@ export default function UnifilarDiagram() {
     let cancelled = false;
     backend.entities.Project.list("-updated_date", 100).then((list) => {
       if (cancelled) return;
-      const safeList = Array.isArray(list) ? list : [];
+      let safeList = Array.isArray(list) ? list : [];
+      const hasCircuitsProject = safeList.some((p) => Array.isArray(p?.circuits) && p.circuits.length > 0);
+      if (isPreviewMode && !hasCircuitsProject) {
+        const demo = getDemoElectricalProject();
+        safeList = [demo, ...safeList.filter((p) => p.id !== demo.id)];
+      }
       setProjects(safeList);
       const currentUrlId = searchParams.get("project");
-      if (!currentUrlId && !selectedId && safeList.length > 0) {
+      if (!currentUrlId && (!selectedId || (isPreviewMode && !hasCircuitsProject)) && safeList.length > 0) {
         const storedId = typeof window !== "undefined" ? window.localStorage.getItem("voltai_active_project_id") : null;
-        const target = safeList.find((p) => p.id === storedId) || safeList[0];
+        const target = (isPreviewMode && !hasCircuitsProject)
+          ? safeList[0]
+          : (safeList.find((p) => p.id === storedId) || safeList[0]);
         if (target?.id) {
           setSelectedId(target.id);
-          try { window.localStorage.setItem("voltai_active_project_id", target.id); } catch {}
+          if (!isDemoPreviewProjectId(target.id)) {
+            try { window.localStorage.setItem("voltai_active_project_id", target.id); } catch {}
+          }
         }
       }
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [isPreviewMode]);
 
   const handleSelectProject = (newId) => {
     setSelectedId(newId || "");
@@ -1275,7 +1287,10 @@ export default function UnifilarDiagram() {
   
   useEffect(() => {
     if (!selectedId) return;
-    backend.entities.Project.get(selectedId).then(p => {
+    const fetchProject = isDemoPreviewProjectId(selectedId)
+      ? Promise.resolve(getDemoElectricalProject())
+      : backend.entities.Project.get(selectedId);
+    fetchProject.then(p => {
       setProject(p); 
       const projMetrics = calcProjectMetrics(p);
       setMetrics(projMetrics);
@@ -1290,7 +1305,7 @@ export default function UnifilarDiagram() {
               setNodes(sanitized.layout.nodes);
               setConnections(sanitized.layout.connections || []);
               clearHistory();
-              if (sanitized.didChange) {
+              if (sanitized.didChange && !isPreviewMode && !isDemoPreviewProjectId(selectedId)) {
                 backend.entities.Project.update(selectedId, { diagram_layout: sanitized.layout }).catch(() => {});
               }
               return;
@@ -1311,7 +1326,10 @@ export default function UnifilarDiagram() {
 
   // Lógica de Salvar no Banco (com suporte a salvamento automático silencioso)
   const handleSaveDiagram = async (currentNodes = nodes, currentConnections = connections, silent = false) => {
-    if (!selectedId) return;
+    if (!selectedId || isPreviewMode || isDemoPreviewProjectId(selectedId)) {
+      if (!silent) requireEditAccess("Salvar layout do diagrama");
+      return;
+    }
     const layoutObj = {
       nodes: currentNodes,
       connections: currentConnections
@@ -1448,6 +1466,7 @@ export default function UnifilarDiagram() {
 
   // Drag dos Nós (Auto-salva no término)
   const handleNodeMouseDown = (e, node) => {
+    if (!requireEditAccess("Mover componente do diagrama")) return;
     if (
       e.target.closest("input") || 
       e.target.closest("button") || 
@@ -2257,16 +2276,16 @@ export default function UnifilarDiagram() {
         subtitle="Editor de fluxo interativo e visualizador CAD clássico de fiação"
         actions={
           <>
-            <Button variant="outline" size="sm" className="h-11 rounded-[12px]" onClick={() => setScale(s => Math.max(0.3, +(s - 0.1).toFixed(2)))}>
+            <Button variant="outline" size="sm" data-preview-allow="true" className="h-11 rounded-[12px]" onClick={() => setScale(s => Math.max(0.3, +(s - 0.1).toFixed(2)))}>
               <ZoomOut className="w-4 h-4" />
             </Button>
             <span className="flex h-11 min-w-16 items-center justify-center rounded-[12px] px-2 text-sm font-extrabold text-[#687386]">
               {Math.round(scale * 100)}%
             </span>
-            <Button variant="outline" size="sm" className="h-11 rounded-[12px]" onClick={() => setScale(s => Math.min(2.0, +(s + 0.1).toFixed(2)))}>
+            <Button variant="outline" size="sm" data-preview-allow="true" className="h-11 rounded-[12px]" onClick={() => setScale(s => Math.min(2.0, +(s + 0.1).toFixed(2)))}>
               <ZoomIn className="w-4 h-4" />
             </Button>
-            <Button variant="outline" size="sm" className="h-11 rounded-[12px] px-4 font-extrabold" onClick={() => { setScale(1); setPan({ x: 50, y: 30 }); }}>1:1</Button>
+            <Button variant="outline" size="sm" data-preview-allow="true" className="h-11 rounded-[12px] px-4 font-extrabold" onClick={() => { setScale(1); setPan({ x: 50, y: 30 }); }}>1:1</Button>
             
             {activeTab === "interactive" ? (
               <div className="flex items-center gap-1.5">
@@ -2338,7 +2357,7 @@ export default function UnifilarDiagram() {
         </Select>
         
         {/* Toggle de Modo: Editor Interativo vs. CADs Legados */}
-        <div className="flex w-full shrink-0 flex-col gap-1 rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-1 text-xs sm:w-auto sm:flex-row">
+        <div data-preview-allow="true" className="flex w-full shrink-0 flex-col gap-1 rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-1 text-xs sm:w-auto sm:flex-row">
           {[
             { id: "interactive", label: "Editor" },
             { id: "unifilar", label: "Unifilar" }
@@ -2346,6 +2365,7 @@ export default function UnifilarDiagram() {
             <button
               key={tab.id}
               type="button"
+              data-preview-allow="true"
               aria-pressed={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               style={activeTab === tab.id ? { backgroundColor: "#00D98A", color: "#031923" } : undefined}
@@ -2434,7 +2454,7 @@ export default function UnifilarDiagram() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-1">
+            <div data-preview-allow="true" className="inline-flex rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-1">
               {[
                 { id: "standard", label: "Quadro atual", sub: "Circuitos e barramentos" },
                 { id: "qgbt", label: "QGBT", sub: "Alimentadores e medição" },
@@ -2442,6 +2462,7 @@ export default function UnifilarDiagram() {
                 <button
                   key={item.id}
                   type="button"
+                  data-preview-allow="true"
                   onClick={() => setDiagramModel(item.id)}
                   className={`rounded-lg px-3.5 py-1.5 text-left transition ${
                     diagramModel === item.id
@@ -2597,6 +2618,7 @@ export default function UnifilarDiagram() {
                     <Button
                       variant="outline"
                       size="sm"
+                      data-preview-allow="true"
                       onClick={handleFitToDiagram}
                       className="h-9 rounded-xl text-xs font-extrabold"
                     >

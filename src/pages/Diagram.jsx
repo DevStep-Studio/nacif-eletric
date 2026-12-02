@@ -1,6 +1,8 @@
 import { authorizePlanExport, stampSvgWithPlanWatermark } from "@/lib/planEnforcement";
 import { useState, useEffect, useRef } from "react";
 import { backend } from "@/api/backendClient";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { getDemoElectricalProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { GitBranch, Download } from "lucide-react";
@@ -181,12 +183,34 @@ function DiagramSVG({ project }) {
 }
 
 export default function Diagram() {
+  const { isPreviewMode } = useModuleAccess("unifilar");
   const [projects, setProjects] = useState([]);
   const [selected, setSelected] = useState("");
   const [project, setProject] = useState(null);
 
-  useEffect(() => { backend.entities.Project.list().then(setProjects); }, []);
-  useEffect(() => { if (selected) backend.entities.Project.get(selected).then(setProject); }, [selected]);
+  useEffect(() => {
+    backend.entities.Project.list().then((list) => {
+      let safeList = Array.isArray(list) ? list : [];
+      const hasCircuits = safeList.some((p) => Array.isArray(p?.circuits) && p.circuits.length > 0);
+      if (isPreviewMode && !hasCircuits) {
+        const demo = getDemoElectricalProject();
+        safeList = [demo, ...safeList.filter((p) => p.id !== demo.id)];
+      }
+      setProjects(safeList);
+      if (!selected && safeList.length > 0) {
+        setSelected(safeList[0].id);
+      }
+    });
+  }, [isPreviewMode]);
+
+  useEffect(() => {
+    if (!selected) return;
+    if (isDemoPreviewProjectId(selected)) {
+      setProject(getDemoElectricalProject());
+      return;
+    }
+    backend.entities.Project.get(selected).then(setProject);
+  }, [selected]);
 
   return (
     <div className="w-full max-w-none space-y-6 pb-20">

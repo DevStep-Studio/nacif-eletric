@@ -3,10 +3,29 @@ import { Lock, Zap, Sun, Sparkles, ArrowRight, ShieldCheck, CheckCircle2 } from 
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { canAccessModule } from "@/lib/subscriptionPlans";
+import PreviewModeWrapper from "./PreviewModeWrapper";
 
-export default function ModuleAccessGate({ children, moduleKey, moduleTitle, immersive = false }) {
+export default function ModuleAccessGate({
+  children,
+  moduleKey,
+  moduleTitle,
+  immersive = false,
+  preview = false,
+}) {
   const { user } = useAuth();
   const access = canAccessModule(user, moduleKey);
+
+  if (preview) {
+    return (
+      <PreviewModeWrapper
+        moduleKey={moduleKey}
+        moduleTitle={moduleTitle}
+        immersive={immersive}
+      >
+        {children}
+      </PreviewModeWrapper>
+    );
+  }
 
   if (access.allowed) {
     return <>{children}</>;

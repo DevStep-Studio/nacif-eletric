@@ -1,5 +1,7 @@
 import {
+  checkServerModuleAccess,
   checkServerProjectCreation,
+  projectModule,
   projectPayloadAccess,
 } from "../lib/planGovernance.js";
 import type { FastifyInstance } from "fastify";
@@ -559,6 +561,13 @@ export const registerProjectRoutes = async (app: FastifyInstance) => {
         id,
         request.authUser.id,
       );
+      const access = checkServerModuleAccess(
+        request.authUser,
+        projectModule(project.projectType),
+      );
+      if (!access.allowed) {
+        throw new AppError(access.message || "Módulo não incluído no plano.", 403);
+      }
       await createProjectRevision({
         project,
         actorUserId: request.authUser.id,

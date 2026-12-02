@@ -2,6 +2,8 @@ import { authorizePlanExport } from "@/lib/planEnforcement";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { backend } from "@/api/backendClient";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { getDemoElectricalProject, getDemoSolarProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import {
   FileText,
   Printer,
@@ -182,6 +184,7 @@ export default function BudgetPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const projectId = searchParams.get("project");
+  const { isPreviewMode, requireEditAccess } = useModuleAccess("budget");
 
   const [projects, setProjects] = useState([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
@@ -271,19 +274,24 @@ export default function BudgetPage() {
     setLoadingProjects(true);
     backend.entities.Project.list("-updated_date", 100)
       .then((list) => {
-        const safeList = Array.isArray(list) ? list : [];
+        let safeList = Array.isArray(list) ? list : [];
+        if (isPreviewMode && safeList.length === 0) {
+          safeList = [getDemoElectricalProject(), getDemoSolarProject()];
+        }
         setProjects(safeList);
         if (!projectId && safeList.length > 0) {
           const storedId = typeof window !== "undefined" ? window.localStorage.getItem("voltai_active_project_id") : null;
           const target = safeList.find((p) => p.id === storedId) || safeList[0];
           if (target?.id) {
-            try { window.localStorage.setItem("voltai_active_project_id", target.id); } catch { }
+            if (!isDemoPreviewProjectId(target.id)) {
+              try { window.localStorage.setItem("voltai_active_project_id", target.id); } catch { }
+            }
             navigate(`/budget?project=${target.id}`, { replace: true });
           }
         }
       })
       .finally(() => setLoadingProjects(false));
-  }, []);
+  }, [isPreviewMode]);
 
   // Carregar projeto ativo
   useEffect(() => {
@@ -291,9 +299,14 @@ export default function BudgetPage() {
       setProject(null);
       return;
     }
-    try { window.localStorage.setItem("voltai_active_project_id", projectId); } catch { }
+    if (!isDemoPreviewProjectId(projectId)) {
+      try { window.localStorage.setItem("voltai_active_project_id", projectId); } catch { }
+    }
     setLoadingProject(true);
-    backend.entities.Project.get(projectId)
+    const projectFetch = isDemoPreviewProjectId(projectId)
+      ? Promise.resolve(projectId === getDemoSolarProject().id ? getDemoSolarProject() : getDemoElectricalProject())
+      : backend.entities.Project.get(projectId);
+    projectFetch
       .then(setProject)
       .catch((err) => {
         console.error("Erro ao carregar projeto no orçamento:", err);
@@ -313,6 +326,14 @@ export default function BudgetPage() {
       id: `draft-${project.id}`,
       ...createInitialBudgetFromProject(project),
     });
+
+    if (isPreviewMode || isDemoPreviewProjectId(project.id)) {
+      const demoBudget = buildLocalDraftBudget();
+      setProjectBudgets([demoBudget]);
+      loadBudgetDataIntoForm(demoBudget);
+      setLoadingBudgets(false);
+      return () => { isMounted = false; };
+    }
 
     backend.entities.Budget.filter({ project_id: project.id })
       .then(async (budgets) => {
@@ -466,6 +487,7 @@ export default function BudgetPage() {
 
   // Salvar o orçamento ativo
   const handleSaveBudget = async () => {
+    if (!requireEditAccess("Salvar orçamento")) return;
     if (!activeBudgetId || !project) return;
     setSaveStatus("saving");
 
@@ -1038,9 +1060,10 @@ export default function BudgetPage() {
             </div>
 
             {/* Abas rápidas de filtro na barra lateral */}
-            <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-1">
+            <div data-preview-allow="true" className="mb-3 grid grid-cols-3 gap-1 rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-1">
               <button
                 type="button"
+                data-preview-allow="true"
                 onClick={() => setBudgetCategoryFilter("split")}
                 className={`flex h-7 items-center justify-center rounded-lg px-1 text-[10.5px] font-extrabold whitespace-nowrap transition ${
                   budgetCategoryFilter === "split"
@@ -1052,6 +1075,7 @@ export default function BudgetPage() {
               </button>
               <button
                 type="button"
+                data-preview-allow="true"
                 onClick={() => setBudgetCategoryFilter("electrical")}
                 className={`flex h-7 items-center justify-center gap-1 rounded-lg px-1 text-[10.5px] font-extrabold whitespace-nowrap transition ${
                   budgetCategoryFilter === "electrical"
@@ -1064,6 +1088,7 @@ export default function BudgetPage() {
               </button>
               <button
                 type="button"
+                data-preview-allow="true"
                 onClick={() => setBudgetCategoryFilter("solar")}
                 className={`flex h-7 items-center justify-center gap-1 rounded-lg px-1 text-[10.5px] font-extrabold whitespace-nowrap transition ${
                   budgetCategoryFilter === "solar"

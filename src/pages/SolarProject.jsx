@@ -16,6 +16,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/lib/AuthContext";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { getDemoSolarProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import BrandLoadingScreen from "@/components/system/BrandLoadingScreen";
 import SolarDesignerMap from "@/components/solar/SolarDesignerMap";
 import SolarReportsDialog from "@/components/solar/SolarReportsDialog";
@@ -350,6 +352,7 @@ function calculateSolar(config, panelCapacity = null) {
 export default function SolarProject() {
   const { toast } = useToast();
   const { user } = useAuth();
+  const { isPreviewMode, requireEditAccess, triggerUpgrade } = useModuleAccess("solar");
   const [searchParams, setSearchParams] = useSearchParams();
   const projectId = searchParams.get("project");
   const [project, setProject] = useState(null);
@@ -485,18 +488,25 @@ export default function SolarProject() {
 
       // Caso A: projectId informado na URL
       if (projectId) {
-        try {
-          targetProject = await backend.entities.Project.get(projectId);
-        } catch (getErr) {
-          console.warn(`Project ${projectId} not found directly, checking list...`, getErr);
-          targetProject = list.find((p) => p.id === projectId) || null;
+        if (isDemoPreviewProjectId(projectId)) {
+          targetProject = getDemoSolarProject();
+        } else {
+          try {
+            targetProject = await backend.entities.Project.get(projectId);
+          } catch (getErr) {
+            console.warn(`Project ${projectId} not found directly, checking list...`, getErr);
+            targetProject = list.find((p) => p.id === projectId) || null;
+          }
         }
       }
 
       // Caso B: projectId não informado ou não encontrado -> verificar ativo salvo
-      if (!targetProject && storedActiveId) {
-        targetProject = list.find((p) => p.id === storedActiveId) || null;
-        if (!targetProject) {
+      if (!targetProject && storedActiveId && !isDemoPreviewProjectId(storedActiveId)) {
+        const storedCandidate = list.find((p) => p.id === storedActiveId) || null;
+        if (!isPreviewMode || (storedCandidate && (storedCandidate.type || storedCandidate.project_type || "").toLowerCase() === "solar")) {
+          targetProject = storedCandidate;
+        }
+        if (!targetProject && !isPreviewMode) {
           try {
             targetProject = await backend.entities.Project.get(storedActiveId);
           } catch {}
@@ -505,23 +515,29 @@ export default function SolarProject() {
 
       // Caso C: buscar qualquer projeto solar existente
       if (!targetProject && list.length > 0) {
-        targetProject = list.find((p) => (p.type || p.project_type || "").toLowerCase() === "solar") || list[0];
+        const solarCandidate = list.find((p) => (p.type || p.project_type || "").toLowerCase() === "solar");
+        targetProject = isPreviewMode ? (solarCandidate || null) : (solarCandidate || list[0]);
       }
 
-      // Caso D: nenhum projeto existente -> criar projeto solar inicial
+      // Caso D: nenhum projeto existente -> em Modo Preview carrega modelo rico em memória; caso contrário cria projeto inicial
       if (!targetProject) {
-        try {
-          targetProject = await backend.entities.Project.create({
-            name: "Projeto Solar Residencial",
-            project_type: "Solar",
-            type: "solar",
-            status: "em_andamento",
-            address: "São Paulo, SP",
-            solar_config: defaultSolarConfig,
-          });
-          setAllProjects([targetProject]);
-        } catch (createErr) {
-          console.error("Failed to create default solar project:", createErr);
+        if (isPreviewMode) {
+          targetProject = getDemoSolarProject();
+          setAllProjects((prev) => (prev.length > 0 ? [targetProject, ...prev.filter((p) => p.id !== targetProject.id)] : [targetProject]));
+        } else {
+          try {
+            targetProject = await backend.entities.Project.create({
+              name: "Projeto Solar Residencial",
+              project_type: "Solar",
+              type: "solar",
+              status: "em_andamento",
+              address: "São Paulo, SP",
+              solar_config: defaultSolarConfig,
+            });
+            setAllProjects([targetProject]);
+          } catch (createErr) {
+            console.error("Failed to create default solar project:", createErr);
+          }
         }
       }
 
@@ -625,6 +641,7 @@ export default function SolarProject() {
   }, [loadSolarProject]);
 
   const handleCreateNewSolarProject = async () => {
+    if (!requireEditAccess("Criar novo projeto solar")) return;
     try {
       setLoadingProject(true);
       const newProj = await backend.entities.Project.create({
@@ -1135,6 +1152,7 @@ export default function SolarProject() {
 
   // Alteração de vértices ou translação completa da área solar
   const handleRoofGeometryChange = useCallback((positions, targetAreaId = null) => {
+    if (!requireEditAccess("Editar geometria do telhado")) return;
     const activeId = targetAreaId || selectedArea?.id;
     if (!activeId) return;
     const normalizedPositions = serializeRoofPolygon(normalizeRoofPolygon(positions));
@@ -1384,7 +1402,7 @@ export default function SolarProject() {
       };
 
       // Persiste as coordenadas e endereço atualizados no projeto em background
-      if (activeId && nextConfigSnapshot) {
+      if (activeId && nextConfigSnapshot && !isPreviewMode && !isDemoPreviewProjectId(activeId)) {
         backend.entities.Project.update(activeId, {
           address: nextAddress,
           neighborhood: nextNeighborhood,
@@ -1658,6 +1676,7 @@ export default function SolarProject() {
   };
 
   const handleDownloadDirect = async (reportType = "executive") => {
+    if (!requireEditAccess("Exportar relatórios executivos em PDF")) return;
     const resolvedProjectId = projectId || project?.id || reportProject?.id || null;
     const safeReportConfig = {
       ...config,
@@ -1721,8 +1740,9 @@ export default function SolarProject() {
   };
 
   const saveConfig = async () => {
+    if (!requireEditAccess("Salvar projeto solar")) return;
     const activeId = projectId || project?.id;
-    if (!activeId) return;
+    if (!activeId || isDemoPreviewProjectId(activeId)) return;
     setSaving(true);
     setSaveStatus("saving");
     try {
@@ -2148,7 +2168,7 @@ export default function SolarProject() {
           <span className="h-5 w-px bg-slate-200 shrink-0" />
 
           {/* Navegação Layout / Elétrica / Orçamento */}
-          <div className="flex h-8 items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs shrink-0 whitespace-nowrap">
+          <div data-preview-allow="true" className="flex h-8 items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs shrink-0 whitespace-nowrap">
             <button
               type="button"
               onClick={() => setAppMode("layout")}
@@ -3732,8 +3752,10 @@ export default function SolarProject() {
             selectedAreaId={selectedAreaId}
             viewMode={viewMode}
             sizing={visualSizing}
-            editorMode={editorMode}
-            isPlacingObstacle={Boolean(pendingObstaclePreset)}
+            editorMode={isPreviewMode ? "select" : editorMode}
+            readOnly={isPreviewMode}
+            onBlockedAction={triggerUpgrade}
+            isPlacingObstacle={!isPreviewMode && Boolean(pendingObstaclePreset)}
             fitRoofRequest={fitRoofRequest}
             viewportRequest={viewportRequest}
             selectedObstacleId={selectedEntity?.type === "obstacle" ? selectedEntity.id : null}

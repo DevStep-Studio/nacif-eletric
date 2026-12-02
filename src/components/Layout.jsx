@@ -199,7 +199,10 @@ export default function Layout() {
     } catch { }
   };
 
-  const isImmersiveStudioRoute = location.pathname === "/planta-ia" || location.pathname === "/panel-generator";
+  const isImmersiveStudioRoute =
+    location.pathname === "/planta-ia" ||
+    location.pathname === "/panel-generator" ||
+    location.pathname === "/panel";
   if (isImmersiveStudioRoute) {
     return (
       <div className="h-screen w-screen min-h-screen overflow-hidden bg-[#F6F9FC]">

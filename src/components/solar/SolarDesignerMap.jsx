@@ -172,6 +172,7 @@ function EdgeAlignmentLayer({ roofPolygon, onAlignToEdge }) {
 function AreaBadge({
   area,
   isSelected,
+  readOnly = false,
   isDrawing = false,
   isMeasuring = false,
   isPlacingObstacle = false,
@@ -181,6 +182,7 @@ function AreaBadge({
   onClick,
   onMapClick,
   onMoveArea,
+  onBlockedAction,
   onDragStateChange,
 }) {
   const map = useMap();
@@ -198,6 +200,7 @@ function AreaBadge({
   }, [area.polygon, area.panelPolygons]);
 
   const canDrag =
+    !readOnly &&
     !isDrawing &&
     !isMeasuring &&
     !isPlacingObstacle &&
@@ -295,6 +298,11 @@ function AreaBadge({
         }
         if (isPlacingObstacle) {
           onMapClick?.(e.latlng);
+          return;
+        }
+        if (readOnly && e.originalEvent?.target?.closest?.(".solar-area-move-ring")) {
+          L.DomEvent.stopPropagation(e);
+          onBlockedAction?.("Mover bloco de painéis solares");
           return;
         }
         L.DomEvent.stopPropagation(e);
@@ -1222,6 +1230,8 @@ export default function SolarDesignerMap({
   showBadges = true,
   showMeasurements = true,
   showMiniMap = false,
+  readOnly = false,
+  onBlockedAction,
   onViewModeChange,
 }) {
   // Encontra a área atualmente selecionada (respeitando quando selectedAreaId === null)
@@ -1526,13 +1536,13 @@ export default function SolarDesignerMap({
         {!isDrawing && selectedRoofPolygon?.length >= 3 && (
           <EditableRoofPolygonLayer
             positions={selectedRoofPolygon}
-            isEditing={(editorMode === "edit" || editorMode === "select") && draggingAreaId !== selectedArea?.id}
+            isEditing={!readOnly && (editorMode === "edit" || editorMode === "select") && draggingAreaId !== selectedArea?.id}
             isDraggingArea={Boolean(draggingAreaId && draggingAreaId === selectedArea?.id)}
             isPlacingObstacle={isPlacingObstacle}
             onMapClick={onMapClick}
             onSelectRoof={onSelectRoof}
             onChange={onRoofChange}
-            onAlignToEdge={onAlignToEdge}
+            onAlignToEdge={readOnly ? undefined : onAlignToEdge}
           />
         )}
         {isDrawing && selectedRoofPolygon?.length >= 3 && (
@@ -1555,6 +1565,7 @@ export default function SolarDesignerMap({
             key={`badge-${area.id}`}
             area={area}
             isSelected={area.id === selectedArea?.id}
+            readOnly={readOnly}
             isDrawing={isDrawing}
             isMeasuring={isMeasuring}
             isPlacingObstacle={isPlacingObstacle}
@@ -1564,6 +1575,7 @@ export default function SolarDesignerMap({
             onMapClick={onMapClick}
             onClick={() => onSelectArea?.(area.id)}
             onMoveArea={handleMoveAreaCommit}
+            onBlockedAction={onBlockedAction}
             onDragStateChange={setDraggingAreaId}
           />
         ))}
@@ -1574,7 +1586,7 @@ export default function SolarDesignerMap({
         )}
 
         {/* 6. Alinhamento de bordas na área ativa */}
-        {hasRoof && !isDrawing && draggingAreaId !== selectedArea?.id && selectedRoofPolygon?.length >= 3 && onAlignToEdge && (
+        {!readOnly && hasRoof && !isDrawing && draggingAreaId !== selectedArea?.id && selectedRoofPolygon?.length >= 3 && onAlignToEdge && (
           <EdgeAlignmentLayer roofPolygon={selectedRoofPolygon} onAlignToEdge={onAlignToEdge} />
         )}
 

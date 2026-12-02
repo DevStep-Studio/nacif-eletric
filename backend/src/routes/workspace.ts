@@ -318,7 +318,7 @@ export const registerWorkspaceRoutes = async (app: FastifyInstance) => {
       }),
     );
   });
-  app.delete("/api/budgets/:id", auth, async (request) => {
+  app.delete("/api/budgets/:id", budgetAuth, async (request) => {
     const row = await budget(request);
     await prisma.budget.delete({ where: { id: row.id } });
     return { ok: true };

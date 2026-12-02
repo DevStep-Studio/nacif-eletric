@@ -48,4 +48,6 @@ test('accounts without a plan cannot use any module', () => {
   for (const key of ['plant', 'solar', 'panel', 'unifilar', 'calculator', 'nbr_library', 'budget', 'team', 'scanner']) {
     assert.equal(checkServerModuleAccess({ role: 'user', plan: 'completo' }, key).allowed, false, key);
   }
+  assert.equal(projectPayloadAccess({ role: 'user', plan: 'free' }, { name: 'Demo', project_type: 'Instalações Elétricas' }).allowed, false);
+  assert.equal(projectPayloadAccess({ role: 'user', plan: 'free' }, { name: 'Solar', project_type: 'Solar' }).allowed, false);
 });

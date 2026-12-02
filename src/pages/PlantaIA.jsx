@@ -14,6 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { getDemoElectricalProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import {
   ArrowLeft,
   Upload,
@@ -1980,6 +1982,7 @@ function drawPlantLegend(doc, points, routes, stats = {}) {
 export default function PlantaIA() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isPreviewMode, requireEditAccess } = useModuleAccess("plant");
   const [searchParams] = useSearchParams();
   const projectFromUrl = searchParams.get("project") || "";
   const fileInputRef = useRef(null);
@@ -2270,12 +2273,22 @@ export default function PlantaIA() {
   };
 
   const loadProjects = async () => {
-    const ps = await backend.entities.Project.list();
+    const rawList = await backend.entities.Project.list();
+    let ps = Array.isArray(rawList) ? rawList : [];
+    const hasRichPlantProject = ps.some(
+      (p) => p?.plant_design?.points?.length || p?.plant_design?.rooms?.length || p?.plantDesign?.points?.length
+    );
+    if (isPreviewMode && !hasRichPlantProject) {
+      const demo = getDemoElectricalProject();
+      ps = [demo, ...ps.filter((p) => p.id !== demo.id)];
+    }
     setProjects(ps);
     let activeId = selectedProject;
     if (!activeId) {
       const storedActive = typeof window !== "undefined" ? window.localStorage.getItem("voltai_active_project_id") : null;
-      if (storedActive && ps.some((p) => p.id === storedActive)) {
+      if (isPreviewMode && !hasRichPlantProject && ps[0]?.id) {
+        activeId = ps[0].id;
+      } else if (storedActive && ps.some((p) => p.id === storedActive)) {
         activeId = storedActive;
       } else if (ps.length > 0) {
         activeId = ps[0].id;
@@ -2323,14 +2336,18 @@ export default function PlantaIA() {
       return;
     }
 
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && !isDemoPreviewProjectId(selectedProject)) {
       try {
         window.localStorage.setItem("voltai_active_project_id", selectedProject);
       } catch {}
     }
 
     let cancelled = false;
-    backend.entities.Project.get(selectedProject)
+    const projectPromise = isDemoPreviewProjectId(selectedProject)
+      ? Promise.resolve(getDemoElectricalProject())
+      : backend.entities.Project.get(selectedProject);
+
+    projectPromise
       .then(async (project) => {
         if (!cancelled) {
           setSelectedProjectData(project);
@@ -2340,15 +2357,17 @@ export default function PlantaIA() {
           setRouteCircuitId("auto");
 
           let loadedDesign = project.plant_design || project.plantDesign;
-          try {
-            const idbDesign = await loadPlantFromIndexedDB(selectedProject);
-            if (idbDesign && (idbDesign.points?.length || idbDesign.rooms?.length || idbDesign.walls?.length || idbDesign.imageUrl)) {
-              loadedDesign = {
-                ...normalizePlantDesign(loadedDesign),
-                ...idbDesign,
-              };
-            }
-          } catch {}
+          if (!isDemoPreviewProjectId(selectedProject)) {
+            try {
+              const idbDesign = await loadPlantFromIndexedDB(selectedProject);
+              if (idbDesign && (idbDesign.points?.length || idbDesign.rooms?.length || idbDesign.walls?.length || idbDesign.imageUrl)) {
+                loadedDesign = {
+                  ...normalizePlantDesign(loadedDesign),
+                  ...idbDesign,
+                };
+              }
+            } catch {}
+          }
 
           const design = normalizePlantDesign(loadedDesign);
           applyDesignSnapshot(design);
@@ -2381,7 +2400,7 @@ export default function PlantaIA() {
 
   const persistPlantDesignSnapshot = async (snapshot, { silent = false, targetProjectId = null } = {}) => {
     const projId = targetProjectId || selectedProject;
-    if (!projId || !snapshot) return false;
+    if (!projId || !snapshot || isPreviewMode || isDemoPreviewProjectId(projId)) return false;
     if (!silent) setSaving(true);
 
     const report = latestScannerReportRef.current;
@@ -2450,6 +2469,7 @@ export default function PlantaIA() {
   };
 
   const handleSavePlantDesign = async () => {
+    if (!requireEditAccess("Salvar planta elétrica")) return;
     try {
       setSaving(true);
       let targetId = selectedProject;
@@ -7659,8 +7679,9 @@ export default function PlantaIA() {
               onFit={() => { setZoom(1); setSelectedElement(null); setFitRequest(value => value + 1); }}
               toolsPanelOpen={leftPanelOpen}
               onToggleToolsPanel={() => setLeftPanelOpen(value => !value)}
-              activeTool={activeTool}
-              routeToolActive={routeToolActive}
+              handToolActive={isPreviewMode ? true : undefined}
+              activeTool={isPreviewMode ? "" : activeTool}
+              routeToolActive={isPreviewMode ? false : routeToolActive}
               routeStyle={routeMode}
               onSelectRouteTool={(mode) => {
                 if (routeToolActive && routeMode === mode) {
@@ -7750,6 +7771,7 @@ export default function PlantaIA() {
 
         <button
           type="button"
+          data-preview-allow="true"
           data-html2canvas-ignore="true"
           onClick={() => setRightPanelOpen(true)}
           className={`absolute right-4 top-[76px] z-30 flex h-11 items-center gap-2 rounded-md border border-[#BCEEE5] bg-white px-3 text-xs font-black text-[#0f4f49] shadow-[0_10px_30px_rgba(15,23,42,0.14)] transition hover:border-[#00d8b8] hover:bg-[#F2FFFC] max-lg:top-[92px] ${
@@ -7777,6 +7799,7 @@ export default function PlantaIA() {
             </div>
             <button
               type="button"
+              data-preview-allow="true"
               onClick={() => setRightPanelOpen(false)}
               className="flex h-9 w-9 items-center justify-center rounded-md border border-[#CDEFE8] bg-[#F8FBFD] text-[#0f4f49] transition hover:border-[#00d8b8] hover:bg-[#E6FFFA]"
               aria-label="Fechar painel técnico"
@@ -7793,7 +7816,7 @@ export default function PlantaIA() {
               { id: "nbr",      icon: ShieldCheck, label: "NBR 5410" },
               { id: "bom",      icon: FileText,   label: "Materiais" },
             ].map(tab => (
-              <button key={tab.id} onClick={() => setActiveRightTab(tab.id)}
+              <button key={tab.id} data-preview-allow="true" onClick={() => setActiveRightTab(tab.id)}
                 className={`flex-1 py-3 text-[11px] font-black flex flex-col items-center gap-1 transition-colors
                   ${activeRightTab === tab.id ? "text-[#00d8b8] border-b-[3px] border-[#00d8b8]" : "text-[#64748B] hover:text-[#0F172A]"}`}
               >

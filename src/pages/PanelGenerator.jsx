@@ -7,6 +7,8 @@ import { authorizePlanExport, stampSvgWithPlanWatermark, printPageWithPlanWaterm
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { backend } from "@/api/backendClient";
+import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { getDemoElectricalProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import {
   buildPanelBoardsWithLayout,
   calcMainProtection,
@@ -1637,6 +1639,7 @@ const getPinCoords = (pinId, rails, panelH, infrastructure = []) => (
 export default function PanelGenerator() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { isPreviewMode, requireEditAccess, triggerUpgrade } = useModuleAccess("panel");
   const [projects, setProjects] = useState([]);
   const [selectedId, setSelectedId] = useState(() => (
     searchParams.get("project")
@@ -2016,18 +2019,29 @@ export default function PanelGenerator() {
     let cancelled = false;
     backend.entities.Project.list("-updated_date", 100).then((list) => {
       if (cancelled) return;
-      const safeList = Array.isArray(list) ? list : [];
+      let safeList = Array.isArray(list) ? list : [];
+      const hasBoardProject = safeList.some(
+        (p) => (Array.isArray(p?.circuits) && p.circuits.length > 0) || (Array.isArray(p?.panel_boards) && p.panel_boards.length > 0) || p?.panel_layout
+      );
+      if (isPreviewMode && !hasBoardProject) {
+        const demo = getDemoElectricalProject();
+        safeList = [demo, ...safeList.filter((p) => p.id !== demo.id)];
+      }
       setProjects(safeList);
 
       const currentUrlId = searchParams.get("project");
-      if (!currentUrlId && !selectedId && safeList.length > 0) {
+      if (!currentUrlId && (!selectedId || (isPreviewMode && !hasBoardProject)) && safeList.length > 0) {
         const storedId = typeof window !== "undefined" ? window.localStorage.getItem("voltai_active_project_id") : null;
-        const target = safeList.find((p) => p.id === storedId) || safeList[0];
+        const target = (isPreviewMode && !hasBoardProject)
+          ? safeList[0]
+          : (safeList.find((p) => p.id === storedId) || safeList[0]);
         if (target?.id) {
           setSelectedId(target.id);
-          try {
-            window.localStorage.setItem("voltai_active_project_id", target.id);
-          } catch {}
+          if (!isDemoPreviewProjectId(target.id)) {
+            try {
+              window.localStorage.setItem("voltai_active_project_id", target.id);
+            } catch {}
+          }
           navigate(`/panel-generator?project=${target.id}`, { replace: true });
         }
       }
@@ -2038,7 +2052,7 @@ export default function PanelGenerator() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isPreviewMode]);
 
   const handleSelectProject = (newId) => {
     flushPendingPanelSave();
@@ -2076,7 +2090,10 @@ export default function PanelGenerator() {
 
     let cancelled = false;
     const isSameProjectReload = latestProjectRef.current?.id === selectedId;
-    backend.entities.Project.get(selectedId).then(p => {
+    const projectFetch = isDemoPreviewProjectId(selectedId)
+      ? Promise.resolve(getDemoElectricalProject())
+      : backend.entities.Project.get(selectedId);
+    projectFetch.then(p => {
       if (cancelled || !p) return;
       const calculatedMetrics = calcProjectMetrics(p);
       const distributionCircuits = getDistributionCircuits(calculatedMetrics.circuits);
@@ -2171,7 +2188,7 @@ export default function PanelGenerator() {
         || JSON.stringify(p.panel_layout || {}) !== JSON.stringify(loadedActiveBoard?.layout || {})
       );
 
-      if (!isDangerousWipe && (shouldPersistPanelSync || shouldPersistSolarLayout)) {
+      if (!isDangerousWipe && !isPreviewMode && !isDemoPreviewProjectId(selectedId) && (shouldPersistPanelSync || shouldPersistSolarLayout)) {
         const payload = shouldPersistPanelSync
           ? {
               circuits: calculatedMetrics.circuits,
@@ -2234,7 +2251,7 @@ export default function PanelGenerator() {
     } = {}
   ) => {
     const targetProjectId = projectId || latestSelectedIdRef.current;
-    if (!targetProjectId) return false;
+    if (!targetProjectId || isPreviewMode || isDemoPreviewProjectId(targetProjectId)) return false;
     if (!silent) setSavingLayout(true);
     const targetBoard = nextBoards.find((board) => board.id === activeId) || nextBoards[0];
     const activeLayout = targetBoard?.layout || { rails: [], wires: [], infrastructure: [] };
@@ -2522,6 +2539,7 @@ export default function PanelGenerator() {
   };
 
   const handleSavePanelLayout = async () => {
+    if (!requireEditAccess("Salvar quadro elétrico")) return;
     if (autoSaveDebounceTimerRef.current) {
       clearTimeout(autoSaveDebounceTimerRef.current);
       autoSaveDebounceTimerRef.current = null;
@@ -4050,6 +4068,7 @@ export default function PanelGenerator() {
   };
 
   const startWireEndpointDrag = (event, endpoint) => {
+    if (!requireEditAccess("Editar ligação de cabos")) return;
     if (marqueeMode) {
       startMarqueeFromEvent(event);
       return;
@@ -4738,6 +4757,7 @@ export default function PanelGenerator() {
   };
 
   const startWireRoutePointDrag = (event, wireId, routeIndex, initialPoint, isVirtual) => {
+    if (!requireEditAccess("Ajustar rota de cabo")) return;
     if (marqueeMode) {
       startMarqueeFromEvent(event);
       return;
@@ -4782,6 +4802,7 @@ export default function PanelGenerator() {
   };
 
   const startWireSegmentDrag = (event, wireId, segmentIndex, routePoints = []) => {
+    if (!requireEditAccess("Mover segmento de cabo")) return;
     if (marqueeMode) {
       startMarqueeFromEvent(event);
       return;
@@ -4861,6 +4882,7 @@ export default function PanelGenerator() {
   };
 
   const startInfraTextDrag = (event, infraId, defaultX, defaultY) => {
+    if (!requireEditAccess("Mover barramento ou acessório")) return;
     if (!infraId) return;
     if (wiringMode || wireMoveMode) return;
     event.stopPropagation();
@@ -4877,6 +4899,7 @@ export default function PanelGenerator() {
   };
 
   const startInfrastructureResizeDrag = (event, infraId, edge, startItem = {}) => {
+    if (!requireEditAccess("Redimensionar componente do quadro")) return;
     if (!infraId || !edge) return;
     if (marqueeMode) {
       startMarqueeFromEvent(event);
@@ -4946,6 +4969,7 @@ export default function PanelGenerator() {
   };
 
   const startAnnotationDrag = (event, annotationId) => {
+    if (!requireEditAccess("Mover texto do quadro")) return;
     if (marqueeMode) {
       startMarqueeFromEvent(event);
       return;
@@ -4974,6 +4998,7 @@ export default function PanelGenerator() {
   };
 
   const startRotationDrag = (event, options = {}) => {
+    if (!requireEditAccess("Rotacionar componente")) return;
     const { infraId, centerX, centerY, historyKey = `infra:${infraId}`, onSelect } = options;
     if (!infraId || !Number.isFinite(centerX) || !Number.isFinite(centerY)) return;
     if (wiringMode || wireMoveMode) return;
@@ -5234,6 +5259,7 @@ export default function PanelGenerator() {
   };
 
   const startComponentDrag = (event, componentId) => {
+    if (!requireEditAccess("Mover disjuntor ou componente DIN")) return;
     if (marqueeMode) {
       startMarqueeFromEvent(event);
       return;
@@ -5255,6 +5281,7 @@ export default function PanelGenerator() {
   };
 
   const startLegendDrag = (event) => {
+    if (!requireEditAccess("Mover legenda do quadro")) return;
     if (marqueeMode) {
       startMarqueeFromEvent(event);
       return;
@@ -6436,6 +6463,7 @@ export default function PanelGenerator() {
 
   // EXPORTAR SVG
   const handleExportSvg = async () => {
+    if (!requireEditAccess("Exportar imagem SVG do quadro")) return;
     if (!svgRef.current) return;
     const auth = await authorizePlanExport({ projectId: project?.id, moduleKey: "panel", format: "SVG", label: "Quadro Elétrico" });
     if (!auth.allowed) return;
@@ -6451,6 +6479,7 @@ export default function PanelGenerator() {
 
   // IMPRIMIR QUADRO
   const handlePrintBoard = async () => {
+    if (!requireEditAccess("Imprimir quadro elétrico")) return;
     const auth = await authorizePlanExport({ projectId: project?.id, moduleKey: "panel", format: "PRINT", label: "Quadro Elétrico" });
     if (!auth.allowed) return;
     setSelectedComponentId("");
@@ -11038,19 +11067,19 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
 
                   <div className="hidden sm:block h-5 w-px bg-[#E5EBF1] mx-0.5" />
 
-                  <div className="flex items-center rounded-xl border border-[#E5EBF1] bg-[#F8FAFC] p-0.5">
-                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) - 0.1).toFixed(2)))} aria-label="Diminuir zoom" title="Diminuir zoom">
+                  <div data-preview-allow="true" className="flex items-center rounded-xl border border-[#E5EBF1] bg-[#F8FAFC] p-0.5">
+                    <Button variant="ghost" size="icon" data-preview-allow="true" className="h-7 w-7 rounded-lg" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) - 0.1).toFixed(2)))} aria-label="Diminuir zoom" title="Diminuir zoom">
                       <ZoomOut className="h-3.5 w-3.5" />
                     </Button>
                     <span className="flex h-7 min-w-12 items-center justify-center text-xs font-extrabold text-[#334155] tabular-nums">
                       {Math.round(activeScale * 100)}%
                     </span>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) + 0.1).toFixed(2)))} aria-label="Aumentar zoom" title="Aumentar zoom">
+                    <Button variant="ghost" size="icon" data-preview-allow="true" className="h-7 w-7 rounded-lg" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) + 0.1).toFixed(2)))} aria-label="Aumentar zoom" title="Aumentar zoom">
                       <ZoomIn className="h-3.5 w-3.5" />
                     </Button>
                   </div>
 
-                  <Button variant="outline" size="icon" className="h-8 w-8 rounded-xl border-[#E5EBF1]" onClick={handleFitViewport} aria-label="Ajustar ao quadro" title="Ajustar ao quadro">
+                  <Button variant="outline" size="icon" data-preview-allow="true" className="h-8 w-8 rounded-xl border-[#E5EBF1]" onClick={handleFitViewport} aria-label="Ajustar ao quadro" title="Ajustar ao quadro">
                     <Maximize2 className="h-3.5 w-3.5" />
                   </Button>
 
@@ -11059,6 +11088,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                   <Button
                     variant={showLegend ? "secondary" : "outline"}
                     size="sm"
+                    data-preview-allow="true"
                     className={`h-8 rounded-xl font-bold text-xs gap-1.5 px-2.5 transition-colors ${
                       showLegend
                         ? "border border-[#00D98A]/40 bg-[#DDFCF0]/60 text-[#006F51] hover:bg-[#DDFCF0]"
@@ -12129,7 +12159,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
           <div className="xl:col-span-4 space-y-4">
             
             {/* TABS DE ALTERNÂNCIA (Alinhadas em altura e estilo com a toolbar do quadro) */}
-            <div className="grid min-h-[52px] grid-cols-4 items-center gap-1 rounded-2xl border border-[#E5EBF1] bg-white p-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+            <div data-preview-allow="true" className="grid min-h-[52px] grid-cols-4 items-center gap-1 rounded-2xl border border-[#E5EBF1] bg-white p-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
               {[
                 { id: "components", label: "Componentes" },
                 { id: "wiring", label: "Fiação / Cabos" },
@@ -12138,6 +12168,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
               ].map(tab => (
                 <button
                   key={tab.id}
+                  data-preview-allow="true"
                   onClick={() => setActiveTab(tab.id)}
                   className={`h-9 rounded-xl text-xs font-extrabold transition-all ${
                     activeTab === tab.id

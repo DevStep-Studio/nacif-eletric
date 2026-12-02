@@ -201,21 +201,21 @@ const AuthenticatedApp = () => {
           <Route path="/calculator" element={<Calculator />} />
           <Route path="/ai-assistant" element={<ModuleAccessGate moduleKey="scanner" moduleTitle="Assistente IA"><AIAssistant /></ModuleAccessGate>} />
           <Route path="/nbr-library" element={<NBRLibrary />} />
-          <Route path="/panel-generator" element={<ModuleAccessGate moduleKey="panel" moduleTitle="Quadro Elétrico" immersive><PanelGenerator /></ModuleAccessGate>} />
-          <Route path="/panel" element={<ModuleAccessGate moduleKey="panel" moduleTitle="Quadro Elétrico" immersive><PanelGenerator /></ModuleAccessGate>} />
-          <Route path="/budget" element={<Budget />} />
+          <Route path="/panel-generator" element={<ModuleAccessGate moduleKey="panel" moduleTitle="Quadro Elétrico" immersive preview><PanelGenerator /></ModuleAccessGate>} />
+          <Route path="/panel" element={<ModuleAccessGate moduleKey="panel" moduleTitle="Quadro Elétrico" immersive preview><PanelGenerator /></ModuleAccessGate>} />
+          <Route path="/budget" element={<ModuleAccessGate moduleKey="budget" moduleTitle="Orçamento" preview><Budget /></ModuleAccessGate>} />
           <Route path="/components-library" element={<ComponentsLibrary />} />
           <Route path="/scanner" element={<ModuleAccessGate moduleKey="scanner" moduleTitle="Scanner Técnico"><Scanner /></ModuleAccessGate>} />
           <Route path="/phase-balance" element={<ModuleAccessGate moduleKey="phase_balance" moduleTitle="Balanceamento de Fases"><PhaseBalance /></ModuleAccessGate>} />
-          <Route path="/diagram" element={<ModuleAccessGate moduleKey="unifilar" moduleTitle="Diagrama Unifilar"><Diagram /></ModuleAccessGate>} />
+          <Route path="/diagram" element={<ModuleAccessGate moduleKey="unifilar" moduleTitle="Diagrama Unifilar" preview><Diagram /></ModuleAccessGate>} />
           <Route path="/circuit-editor" element={<ModuleAccessGate moduleKey="circuit_editor" moduleTitle="Editor de Circuitos"><CircuitEditor /></ModuleAccessGate>} />
-          <Route path="/unifilar" element={<ModuleAccessGate moduleKey="unifilar" moduleTitle="Diagrama Unifilar"><UnifilarDiagram /></ModuleAccessGate>} />
+          <Route path="/unifilar" element={<ModuleAccessGate moduleKey="unifilar" moduleTitle="Diagrama Unifilar" preview><UnifilarDiagram /></ModuleAccessGate>} />
           <Route path="/memorial" element={<ModuleAccessGate moduleKey="memorial" moduleTitle="Memorial Descritivo"><MemorialDescritivo /></ModuleAccessGate>} />
-          <Route path="/planta-ia" element={<ModuleAccessGate moduleKey="plant" moduleTitle="Planta Elétrica" immersive><PlantaIA /></ModuleAccessGate>} />
+          <Route path="/planta-ia" element={<ModuleAccessGate moduleKey="plant" moduleTitle="Planta Elétrica" immersive preview><PlantaIA /></ModuleAccessGate>} />
           <Route path="/materials" element={<MaterialsList />} />
           <Route path="/treinamentos" element={<Treinamentos />} />
           <Route path="/cursos" element={<CursosPdf />} />
-          <Route path="/solar-project" element={<ModuleAccessGate moduleKey="solar" moduleTitle="Projeto Solar" immersive><SolarProject /></ModuleAccessGate>} />
+          <Route path="/solar-project" element={<ModuleAccessGate moduleKey="solar" moduleTitle="Projeto Solar" immersive preview><SolarProject /></ModuleAccessGate>} />
           <Route path="/simulations" element={<Simulations />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/subscription" element={<Subscription />} />

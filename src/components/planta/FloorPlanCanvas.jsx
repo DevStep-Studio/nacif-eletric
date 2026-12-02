@@ -1717,7 +1717,7 @@ function EditorToolbar({
       </div>
 
       {/* GRUPO 5: Zoom & Enquadramento */}
-      <div className={toolbarGroup}>
+      <div data-preview-allow="true" className={toolbarGroup}>
         <ButtonIcon
           title={zoomLocked ? "Zoom bloqueado (destrave no cadeado)" : "Reduzir zoom (-)"}
           disabled={zoomLocked}
