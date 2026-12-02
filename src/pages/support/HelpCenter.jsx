@@ -176,7 +176,7 @@ const CATEGORIES = [
       {
         id: "sup-2",
         title: "Quais são os prazos de resposta (SLA) e canais de contato?",
-        content: "Para incidentes críticos com impacto em projetos, o primeiro retorno ocorre em até 30 minutos. Para dúvidas gerais, o prazo é de até 1 dia útil. O canal oficial de suporte por e-mail é suporte@nacifelectric.com.br, de segunda a sexta, das 08h às 18h BRT.",
+        content: "Para incidentes críticos com impacto em projetos, o primeiro retorno ocorre em até 30 minutos. Para dúvidas gerais, o prazo é de até 1 dia útil. Nossos canais oficiais de suporte são o WhatsApp (+55 21 3955-1532) e o e-mail suporte@nacifelectric.com.br, de segunda a sexta, das 08h às 18h BRT.",
       },
     ],
   },

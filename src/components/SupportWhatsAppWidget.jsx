@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, MessageSquareText, Sparkles, X } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 
-const DEFAULT_SUPPORT_WHATSAPP = "5521985814035";
+const DEFAULT_SUPPORT_WHATSAPP = "552139551532";
+const LEGACY_SUPPORT_WHATSAPP = new Set(["5521985814035", "21985814035"]);
 
 const QUICK_TOPICS = [
   {
@@ -25,11 +26,22 @@ const QUICK_TOPICS = [
  */
 function normalizeWhatsAppNumber(rawValue) {
   const digits = String(rawValue || DEFAULT_SUPPORT_WHATSAPP).replace(/\D/g, "");
-  if (!digits) return DEFAULT_SUPPORT_WHATSAPP;
+  if (!digits || LEGACY_SUPPORT_WHATSAPP.has(digits)) return DEFAULT_SUPPORT_WHATSAPP;
   if (digits.length === 10 || digits.length === 11) {
     return `55${digits}`;
   }
   return digits;
+}
+
+function formatWhatsAppDisplay(normalizedDigits) {
+  const d = String(normalizedDigits || DEFAULT_SUPPORT_WHATSAPP).replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("55")) {
+    return `+55 ${d.slice(2, 4)} ${d.slice(4, 8)}-${d.slice(8)}`;
+  }
+  if (d.length === 13 && d.startsWith("55")) {
+    return `+55 ${d.slice(2, 4)} ${d.slice(4, 9)}-${d.slice(9)}`;
+  }
+  return `+${d}`;
 }
 
 /**
@@ -58,6 +70,7 @@ export default function SupportWhatsAppWidget() {
   const rawSupportPhone =
     import.meta.env.VITE_SUPPORT_WHATSAPP || DEFAULT_SUPPORT_WHATSAPP;
   const supportPhone = normalizeWhatsAppNumber(rawSupportPhone);
+  const supportPhoneDisplay = formatWhatsAppDisplay(supportPhone);
 
   // Fecha ao pressionar ESC ou clicar fora do widget
   useEffect(() => {
@@ -161,7 +174,7 @@ export default function SupportWhatsAppWidget() {
                     </h3>
                     <p className="flex items-center gap-1.5 truncate text-[11px] font-medium text-slate-300">
                       <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#00F0A0]" />
-                      Online • Atendimento via WhatsApp
+                      Online • {supportPhoneDisplay}
                     </p>
                   </div>
                 </div>

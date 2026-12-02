@@ -11,6 +11,7 @@ import {
   Clock,
   HelpCircle,
   Mail,
+  MessageCircle,
   Send,
 } from "lucide-react";
 
@@ -173,6 +174,23 @@ export default function ContactPage() {
             </h3>
 
             <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E8FCF8] text-[#00d8b8]">
+                  <MessageCircle className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="font-extrabold text-[#0F172A]">Suporte via WhatsApp</p>
+                  <a
+                    href="https://wa.me/552139551532?text=Ol%C3%A1%2C%20equipe%20Nacif%20Energy!%20Preciso%20de%20suporte."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#00a86b] font-bold hover:underline transition"
+                  >
+                    +55 21 3955-1532
+                  </a>
+                </div>
+              </div>
+
               <div className="flex items-start gap-3">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E8FCF8] text-[#00d8b8]">
                   <Mail className="h-4 w-4" />
