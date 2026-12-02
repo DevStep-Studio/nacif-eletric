@@ -2,20 +2,15 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  Award,
-  BookOpen,
   Cable,
   CheckCircle2,
-  Clock,
   Eye,
   FileDown,
   FileText,
   GitBranch,
   GraduationCap,
   Layers,
-  ListChecks,
   ShieldCheck,
-  Sparkles,
   Sun,
   Zap,
 } from "lucide-react";
@@ -31,7 +26,6 @@ import {
 import { TooltipProvider } from "@/components/ui/tooltip";
 import PageHeader from "@/components/PageHeader";
 import FilterBar from "@/components/nacif/FilterBar";
-import MetricCard from "@/components/nacif/MetricCard";
 import EmptyState from "@/components/nacif/EmptyState";
 import { MODULOS } from "@/lib/treinamentosConteudo";
 import { baixarApostila, baixarCadernoCompleto } from "@/lib/cursosPdf";
@@ -154,20 +148,12 @@ export default function CursosPdf() {
     [progressMap]
   );
 
-  const stats = useMemo(() => {
-    const totalModules = enrichedModules.length;
-    const totalLessons = enrichedModules.reduce((acc, m) => acc + m.aulas.length, 0);
-    const totalQuestions = enrichedModules.reduce((acc, m) => acc + m.questoes.length, 0);
-    const completedCount = enrichedModules.filter((m) => m.isCompleted).length;
-    return { totalModules, totalLessons, totalQuestions, completedCount };
-  }, [enrichedModules]);
-
   const filterTabs = useMemo(
     () => [
-      { id: "todos", label: "Todos os módulos", count: enrichedModules.length },
+      { id: "todos", label: "Todos", count: enrichedModules.length },
       {
         id: "instalacoes",
-        label: "Instalações NBR 5410",
+        label: "NBR 5410",
         count: enrichedModules.filter((m) => m.meta.track === "instalacoes").length,
       },
       {
@@ -177,16 +163,11 @@ export default function CursosPdf() {
       },
       {
         id: "solar",
-        label: "Energia Solar",
+        label: "Solar",
         count: enrichedModules.filter((m) => m.meta.track === "solar").length,
       },
-      {
-        id: "concluidos",
-        label: "Já avaliados",
-        count: stats.completedCount,
-      },
     ],
-    [enrichedModules, stats.completedCount]
+    [enrichedModules]
   );
 
   const filteredModules = useMemo(() => {
@@ -220,9 +201,8 @@ export default function CursosPdf() {
       <div className="mx-auto w-full max-w-[1440px] space-y-5 pb-12">
         <PageHeader
           icon={FileText}
-          badge="CAPACITAÇÃO TÉCNICA"
           title="Cursos em PDF"
-          subtitle="Apostilas técnicas diagramadas com critérios das normas ABNT, exercícios de fixação e gabarito comentado."
+          subtitle="Apostilas técnicas diagramadas por norma com exercícios e gabarito."
           actionsPlacement="right"
           actions={
             <>
@@ -233,48 +213,20 @@ export default function CursosPdf() {
               >
                 <Link to="/treinamentos">
                   <GraduationCap className="mr-1.5 text-[#00A86B]" />
-                  Praticar nos Treinamentos
+                  Treinamentos
                 </Link>
               </Button>
               <Button
                 type="button"
                 onClick={handleDownloadCompletePack}
-                className="bg-gradient-to-r from-[#00D98A] to-[#00C87F] font-extrabold text-[#031923] shadow-[0_4px_14px_rgba(0,217,138,0.26)] hover:brightness-105"
+                className="bg-[#006F51] font-extrabold text-white shadow-2xs hover:bg-[#005A42]"
               >
-                <Layers className="mr-1.5" />
+                <Layers className="mr-1.5 h-4 w-4" />
                 Baixar Caderno Completo
               </Button>
             </>
           }
         />
-
-        {/* Resumo Executivo do Acervo */}
-        <section className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-          <MetricCard
-            icon={FileText}
-            value={`${stats.totalModules} apostilas`}
-            label="Material em PDF A4"
-            hint="Apostilas individuais ou caderno consolidado prontos para leitura digital ou impressão."
-          />
-          <MetricCard
-            icon={BookOpen}
-            value={`${stats.totalLessons} aulas`}
-            label="Tópicos estruturados"
-            hint="Fundamentação direta ao ponto baseada nos critérios usados nos motores da plataforma."
-          />
-          <MetricCard
-            icon={ListChecks}
-            value={`${stats.totalQuestions} questões`}
-            label="Exercícios com gabarito"
-            hint="Questões objetivas acompanhadas de justificativa normativa detalhada no final de cada PDF."
-          />
-          <MetricCard
-            icon={Award}
-            value={`${stats.completedCount}/${stats.totalModules} avaliados`}
-            label="Progresso nos quizzes"
-            hint="Sincronizado com o seu desempenho nos questionários interativos da aba Treinamentos."
-          />
-        </section>
 
         {/* Barra de Filtros por Trilha + Busca Instantânea */}
         <FilterBar
@@ -283,7 +235,7 @@ export default function CursosPdf() {
           onTabChange={setActiveTrack}
           searchValue={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Buscar tema, aula ou norma..."
+          searchPlaceholder="Buscar apostila ou norma..."
         />
 
         {/* Grade de Apostilas */}
@@ -319,28 +271,23 @@ export default function CursosPdf() {
                   key={item.id}
                   className="group flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-all duration-200 hover:border-[#CBEAD9] hover:shadow-[0_8px_24px_rgba(3,25,35,0.06)]"
                 >
-                  <div className="space-y-4">
-                    {/* Topo do Card: Ícone + Código/Norma + Status */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
+                  <div className="space-y-3.5">
+                    {/* Topo Minimalista do Card */}
+                    <div className="flex items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <div
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105 ${item.meta.iconBox}`}
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105 ${item.meta.iconBox}`}
                         >
-                          <Icon className="h-5 w-5" />
+                          <Icon className="h-4.5 w-4.5" />
                         </div>
-                        <div>
-                          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">
-                            {item.meta.code} · {item.meta.trackLabel}
-                          </span>
-                          <span
-                            className={`mt-1 inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold ${item.meta.normBadge}`}
-                          >
-                            {item.meta.norm}
-                          </span>
-                        </div>
+                        <span
+                          className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold ${item.meta.normBadge}`}
+                        >
+                          {item.meta.norm}
+                        </span>
                       </div>
 
-                      {item.isCompleted ? (
+                      {item.isCompleted && (
                         <span
                           className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#BCEFE0] bg-[#DDFCF0] px-2.5 py-0.5 text-[10.5px] font-bold text-[#006F51]"
                           title="Questionário concluído na aba Treinamentos"
@@ -348,62 +295,25 @@ export default function CursosPdf() {
                           <CheckCircle2 className="h-3 w-3" />
                           Nota {Number(item.progress?.melhorNota || 0).toFixed(1)}
                         </span>
-                      ) : (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F6F9FC] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#64748B]">
-                          <Clock className="h-3 w-3" />
-                          ~{item.meta.readingMinutes} min
-                        </span>
                       )}
                     </div>
 
                     {/* Título & Resumo */}
                     <div>
-                      <h2 className="text-[16px] font-extrabold leading-snug tracking-tight text-[#101828] group-hover:text-[#006F51] transition-colors">
+                      <h2 className="text-[15.5px] font-extrabold leading-snug tracking-tight text-[#101828] group-hover:text-[#006F51] transition-colors">
                         {item.titulo}
                       </h2>
-                      <p className="mt-1.5 text-xs font-medium leading-relaxed text-[#64748B]">
+                      <p className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-[#64748B]">
                         {item.resumo}
                       </p>
                     </div>
-
-                    {/* Sumário das Aulas Inclusas no PDF */}
-                    <div className="rounded-xl border border-[#EDF2F7] bg-[#F8FAFC] p-3">
-                      <p className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">
-                        Sumário da apostila
-                      </p>
-                      <ul className="space-y-1.5">
-                        {item.aulas.map((aula, idx) => (
-                          <li
-                            key={aula.titulo}
-                            className="flex items-start gap-2 text-xs font-medium text-[#344054]"
-                          >
-                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-white text-[10px] font-extrabold text-[#007A52] shadow-2xs border border-[#E2E8F0]">
-                              {idx + 1}
-                            </span>
-                            <span className="line-clamp-1 leading-snug">{aula.titulo}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
                   </div>
 
-                  {/* Rodapé de Metadados & Ações */}
-                  <div className="mt-4 space-y-3 pt-3 border-t border-[#F1F5F9]">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#64748B]">
-                      <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1">
-                          <BookOpen className="h-3.5 w-3.5 text-[#00A86B]" />
-                          {item.aulas.length} aulas
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <ListChecks className="h-3.5 w-3.5 text-[#00A86B]" />
-                          {item.questoes.length} questões + gabarito
-                        </span>
-                      </div>
-                      <span className="rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[10px] font-bold text-[#475467]">
-                        PDF A4
-                      </span>
-                    </div>
+                  {/* Rodapé Limpo */}
+                  <div className="mt-4 space-y-2.5 pt-3 border-t border-[#F1F5F9]">
+                    <p className="text-[11px] font-semibold text-[#64748B]">
+                      {item.aulas.length} aulas · {item.questoes.length} questões
+                    </p>
 
                     <div className="flex items-center gap-2">
                       <Button
@@ -441,45 +351,6 @@ export default function CursosPdf() {
             })}
           </section>
         )}
-
-        {/* Faixa Inferior Integrada: Estudo + Prática na Plataforma */}
-        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BCEAD1] bg-gradient-to-r from-[#F3FDF8] via-[#ECFBF3] to-white p-5 sm:flex-row sm:items-center">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#00A86B] shadow-2xs border border-[#CBEAD9]">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-extrabold text-[#101828]">
-                Estude no PDF e valide na prática dentro do Nacif Energy
-              </h3>
-              <p className="mt-0.5 text-xs font-medium leading-relaxed text-[#476E5A]">
-                Após revisar a apostila, teste seu domínio nos simulados com correção imediata ou consulte os resumos normativos da ABNT.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-            <Button
-              asChild
-              variant="outline"
-              className="h-9 rounded-xl border-[#CBEAD9] bg-white px-3.5 text-xs font-bold text-[#101828] hover:bg-[#F6F9FC]"
-            >
-              <Link to="/nbr-library">
-                <BookOpen className="mr-1.5 h-3.5 w-3.5 text-[#007A52]" />
-                Biblioteca NBR
-              </Link>
-            </Button>
-            <Button
-              asChild
-              className="h-9 rounded-xl bg-[#00D98A] px-3.5 text-xs font-extrabold text-[#031923] hover:bg-[#00C47C]"
-            >
-              <Link to="/treinamentos">
-                <span>Abrir Simulados</span>
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </div>
-        </section>
       </div>
 
       {/* Modal de Prévia Rápida da Apostila */}
