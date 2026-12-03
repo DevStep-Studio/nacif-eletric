@@ -106,19 +106,30 @@ export default function Sidebar({
   const generalItems = [
     { label: "Dashboard", to: "/", icon: Home, match: "/" },
     { label: "Projetos", to: "/projects", icon: FolderOpen, match: "/projects" },
+  ];
+
+  // Instalações Elétricas (NBR 5410) separadas do módulo Solar e da Capacitação.
+  const electricalItems = [
     {
       label: "Planta Elétrica",
       to: `/planta-ia${projectSuffix}`,
       icon: Compass,
       match: "/planta-ia",
-      locked: accessMap.plant === false,
+      locked: false,
     },
     {
       label: "Quadro Elétrico",
       to: `/panel-generator${projectSuffix}`,
       icon: LayoutGrid,
       match: "/panel-generator",
-      locked: accessMap.panel === false,
+      locked: false,
+    },
+    {
+      label: "Diagrama Unifilar",
+      to: `/unifilar${projectSuffix}`,
+      icon: GitBranch,
+      match: "/unifilar",
+      locked: false,
     },
     {
       label: "Simulações",
@@ -136,7 +147,7 @@ export default function Sidebar({
       to: `/solar-project${projectSuffix}`,
       icon: Sun,
       match: "/solar-project",
-      locked: accessMap.solar === false,
+      locked: false,
     },
   ];
 
@@ -147,13 +158,6 @@ export default function Sidebar({
   ];
 
   const toolsItems = [
-    {
-      label: "Diagrama Unifilar",
-      to: `/unifilar${projectSuffix}`,
-      icon: GitBranch,
-      match: "/unifilar",
-      locked: accessMap.unifilar === false,
-    },
     { label: "Calculadora", to: "/calculator", icon: Calculator, match: "/calculator" },
     { label: "Biblioteca NBR", to: "/nbr-library", icon: BookOpen, match: "/nbr-library" },
     {
@@ -242,6 +246,46 @@ export default function Sidebar({
             )}
             <div className="space-y-0.5">
               {generalItems.map((item) => {
+                const Icon = item.icon;
+                const active = isItemActive(item.match);
+                return (
+                  <Link
+                    key={item.match}
+                    to={item.to}
+                    title={isCompact ? item.label : undefined}
+                    onClick={isMobile ? onCloseMobile : undefined}
+                    className={navItemClass(active)}
+                  >
+                    <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
+                      <Icon
+                        className={`h-4 w-4 shrink-0 transition-colors ${
+                          active ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
+                        }`}
+                      />
+                      {!isCompact && <span className="truncate">{item.label}</span>}
+                    </div>
+                    {!isCompact && item.aiBadge && (
+                      <span className="rounded-full bg-[#5B4AE8] px-1.5 py-0.2 text-[9px] font-extrabold uppercase text-white leading-tight">
+                        IA
+                      </span>
+                    )}
+                    {!isCompact && item.locked && !item.aiBadge && (
+                      <Lock className="h-3 w-3 shrink-0 text-slate-400" />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-0.5" data-sidebar-section="eletrico">
+            {!isCompact && (
+              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
+                ELÉTRICO
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {electricalItems.map((item) => {
                 const Icon = item.icon;
                 const active = isItemActive(item.match);
                 return (

@@ -18,7 +18,7 @@ export const BaseEntitySchema = z.object({
   rotation: z.number().optional(),
   locked: z.boolean().optional(),
   visible: z.boolean().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 }).passthrough();
@@ -43,10 +43,10 @@ export const PlantDocumentSchema = z.object({
   showWallDimensions: z.boolean().optional(),
   showDeviceDimensions: z.boolean().optional(),
   showPositionLabels: z.boolean().optional(),
-  unitSettings: z.record(z.unknown()).optional(),
-  layers: z.record(z.unknown()).optional(),
-  snapSettings: z.record(z.unknown()).optional(),
-  viewport: z.record(z.unknown()).optional(),
+  unitSettings: z.record(z.string(), z.unknown()).optional(),
+  layers: z.record(z.string(), z.unknown()).optional(),
+  snapSettings: z.record(z.string(), z.unknown()).optional(),
+  viewport: z.record(z.string(), z.unknown()).optional(),
 }).passthrough();
 
 export const createEmptyPlantDocument = ({ scalePxPerMeter = DEFAULT_PX_PER_METER } = {}) => ({

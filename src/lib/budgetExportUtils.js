@@ -193,8 +193,8 @@ export function buildBudgetPDFDoc({
     doc.text(`Página ${pageNo} de ${totalPages}`, marginX + contentWidth, pageHeight - 8.5, { align: "right" });
   };
 
-  const drawSectionTitle = (title, badge = "") => {
-    ensureSpace(14);
+  const drawSectionTitle = (title, badge = "", minSpace = 26) => {
+    ensureSpace(minSpace);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
     doc.setTextColor(...NACIF_PDF.navy);

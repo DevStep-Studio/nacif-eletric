@@ -1058,10 +1058,29 @@ function EditableRoofPolygonLayer({
   );
 }
 
+function getObstacleCadIconSvg(type = "") {
+  switch (String(type || "").toLowerCase()) {
+    case "caixa_dagua":
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v10c0 1.7 3.1 3 7 3s7-1.3 7-3V6"></path><path d="M5 11c0 1.7 3.1 3 7 3s7-1.3 7-3"></path></svg>`;
+    case "chamine":
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="12" height="10" rx="1.5"></rect><path d="M4 10h16"></path><path d="M9 6c0-1.2 1-2 1-3"></path><path d="M14 7c0-1.2 1-2 1-3"></path></svg>`;
+    case "claraboia":
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><line x1="12" y1="4" x2="12" y2="20"></line><line x1="4" y1="12" x2="20" y2="12"></line></svg>`;
+    case "respiro":
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="3"></circle></svg>`;
+    case "antena":
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8"></path><circle cx="12" cy="6" r="2"></circle><path d="M7 11a7 7 0 0 1 10 0"></path><path d="M4 8a11 11 0 0 1 16 0"></path></svg>`;
+    case "arvore":
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6"></path><circle cx="12" cy="9" r="5"></circle><path d="M7.5 11.5a4 4 0 0 0 9 0"></path></svg>`;
+    default:
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>`;
+  }
+}
+
 /**
  * Componente de Obstáculo Interativo e Arrastável de Alta Precisão (CAD Style)
- * Movimenta o círculo em tempo real sem re-renderizar a árvore do React durante o drag,
- * garantindo taxa de 60fps estável e controle total sem conflito com o mapa.
+ * Movimenta marcador e círculos em tempo real (60fps) tanto pelo ícone central quanto pelo corpo do círculo,
+ * com divIcon memoizado e congelado durante o drag para nunca interromper o L.Draggable do Leaflet.
  */
 function DraggableObstacleItem({
   obs,
@@ -1075,21 +1094,83 @@ function DraggableObstacleItem({
   const markerRef = useRef(null);
   const circleRef = useRef(null);
   const innerCircleRef = useRef(null);
+  const isDraggingRef = useRef(false);
+  const circleDragCleanupRef = useRef(null);
   const map = useMap();
   const radiusM = Number(obs.radiusM) || 1.0;
   const safeRadius = radiusM + 0.3;
 
+  const syncLayerPositions = useCallback((latLng) => {
+    if (markerRef.current) markerRef.current.setLatLng(latLng);
+    if (circleRef.current) circleRef.current.setLatLng(latLng);
+    if (innerCircleRef.current) innerCircleRef.current.setLatLng(latLng);
+  }, []);
+
   useEffect(() => {
-    if (markerRef.current) {
-      markerRef.current.setLatLng([obs.lat, obs.lng]);
-    }
-    if (circleRef.current) {
-      circleRef.current.setLatLng([obs.lat, obs.lng]);
-    }
-    if (innerCircleRef.current) {
-      innerCircleRef.current.setLatLng([obs.lat, obs.lng]);
-    }
-  }, [obs.lat, obs.lng]);
+    if (isDraggingRef.current) return;
+    syncLayerPositions([obs.lat, obs.lng]);
+  }, [obs.lat, obs.lng, syncLayerPositions]);
+
+  useEffect(() => {
+    return () => {
+      if (circleDragCleanupRef.current) {
+        circleDragCleanupRef.current();
+        circleDragCleanupRef.current = null;
+      }
+    };
+  }, []);
+
+  const safeName = useMemo(
+    () =>
+      String(obs.name || "Obstáculo")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;"),
+    [obs.name]
+  );
+
+  // Mantém a mesma instância de divIcon estável enquanto não mudam nome/raio/tipo/seleção,
+  // evitando que o react-leaflet chame marker.setIcon() no meio de um drag.
+  const obstacleIcon = useMemo(() => {
+    const iconSvg = getObstacleCadIconSvg(obs.type);
+    return L.divIcon({
+      className: "solar-obstacle-marker-wrapper",
+      html: `
+        <div class="relative flex h-[44px] w-[44px] items-center justify-center select-none group" style="cursor: grab;">
+          <div class="relative flex items-center justify-center h-10 w-10 rounded-xl shadow-xl transition-transform group-hover:scale-105 ${
+            isSelected
+              ? "bg-slate-900 border-2 border-[#00d8b8] text-[#00d8b8] ring-4 ring-[#00d8b8]/30"
+              : "bg-slate-900/95 border-2 border-amber-400 text-amber-400 ring-2 ring-amber-400/25"
+          }" style="background-image: repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(255,255,255,0.06) 4px, rgba(255,255,255,0.06) 8px);">
+            ${iconSvg}
+          </div>
+          <div class="pointer-events-none absolute left-1/2 top-[46px] -translate-x-1/2 flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-bold shadow-lg whitespace-nowrap backdrop-blur-sm ${
+            isSelected
+              ? "bg-slate-900/95 border-[#00d8b8] text-[#00d8b8]"
+              : "bg-slate-900/90 border-amber-400/70 text-slate-100"
+          }">
+            <span class="h-1.5 w-1.5 rounded-full shrink-0 ${
+              isSelected ? "bg-[#00d8b8]" : "bg-amber-400"
+            }"></span>
+            <span class="truncate max-w-[120px]">${safeName}</span>
+            <span class="opacity-40">·</span>
+            <span class="font-mono text-[9px] px-1 rounded ${
+              isSelected ? "bg-[#00d8b8]/15 text-[#00d8b8]" : "bg-amber-400/15 text-amber-300"
+            }">${radiusM.toFixed(1)}m</span>
+          </div>
+        </div>
+      `,
+      iconSize: [44, 44],
+      iconAnchor: [22, 22],
+    });
+  }, [obs.type, isSelected, safeName, radiusM]);
+
+  // Se estiver arrastando, congela o ícone retornado para evitar reset do L.Draggable
+  const frozenIconRef = useRef(obstacleIcon);
+  if (!isDraggingRef.current) {
+    frozenIconRef.current = obstacleIcon;
+  }
 
   const eventHandlers = useMemo(
     () => ({
@@ -1103,21 +1184,19 @@ function DraggableObstacleItem({
       },
       dragstart: () => {
         if (isPlacingObstacle) return;
-        onSelectObstacle?.(obs.id);
+        isDraggingRef.current = true;
         map.dragging.disable();
       },
       drag: (e) => {
         const latLng = e.target.getLatLng();
-        if (circleRef.current) {
-          circleRef.current.setLatLng(latLng);
-        }
-        if (innerCircleRef.current) {
-          innerCircleRef.current.setLatLng(latLng);
-        }
+        if (circleRef.current) circleRef.current.setLatLng(latLng);
+        if (innerCircleRef.current) innerCircleRef.current.setLatLng(latLng);
       },
       dragend: (e) => {
+        isDraggingRef.current = false;
         map.dragging.enable();
         const latLng = e.target.getLatLng();
+        onSelectObstacle?.(obs.id);
         onUpdateObstacle?.(obs.id, { lat: latLng.lat, lng: latLng.lng });
       },
     }),
@@ -1135,19 +1214,57 @@ function DraggableObstacleItem({
         onSelectObstacle?.(obs.id);
       },
       mousedown: (e) => {
-        if (isPlacingObstacle) return;
+        if (isDrawing || isPlacingObstacle) return;
+        if (e.originalEvent && e.originalEvent.button !== 0) return;
         L.DomEvent.stopPropagation(e);
-        onSelectObstacle?.(obs.id);
+        L.DomEvent.preventDefault(e);
+
+        const currentCenter = markerRef.current?.getLatLng() || L.latLng(obs.lat, obs.lng);
+        const startPointer = e.latlng || currentCenter;
+        const offsetLat = currentCenter.lat - startPointer.lat;
+        const offsetLng = currentCenter.lng - startPointer.lng;
+        let lastLatLng = currentCenter;
+        let moved = false;
+
+        isDraggingRef.current = true;
+        map.dragging.disable();
+        const container = map.getContainer();
+        const prevCursor = container.style.cursor;
+        container.style.cursor = "grabbing";
+
+        const handleMouseMove = (moveEvent) => {
+          moved = true;
+          lastLatLng = L.latLng(
+            moveEvent.latlng.lat + offsetLat,
+            moveEvent.latlng.lng + offsetLng
+          );
+          syncLayerPositions(lastLatLng);
+        };
+
+        const cleanup = () => {
+          map.off("mousemove", handleMouseMove);
+          window.removeEventListener("mouseup", handleMouseUp);
+          container.style.cursor = prevCursor;
+          map.dragging.enable();
+          isDraggingRef.current = false;
+          circleDragCleanupRef.current = null;
+        };
+
+        const handleMouseUp = () => {
+          cleanup();
+          onSelectObstacle?.(obs.id);
+          if (moved) {
+            onUpdateObstacle?.(obs.id, { lat: lastLatLng.lat, lng: lastLatLng.lng });
+          }
+        };
+
+        circleDragCleanupRef.current = cleanup;
+        map.on("mousemove", handleMouseMove);
+        window.addEventListener("mouseup", handleMouseUp);
       },
     }),
-    [obs.id, isPlacingObstacle, onMapClick, onSelectObstacle]
+    [obs.id, obs.lat, obs.lng, isDrawing, isPlacingObstacle, onMapClick, onSelectObstacle, onUpdateObstacle, map, syncLayerPositions]
   );
-
-  const safeName = String(obs.name || "Obstáculo")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
   return (
     <>
@@ -1157,6 +1274,7 @@ function DraggableObstacleItem({
         center={[obs.lat, obs.lng]}
         radius={safeRadius}
         interactive={!isDrawing}
+        bubblingMouseEvents={false}
         eventHandlers={circleInteractionHandlers}
         pathOptions={{
           color: isSelected ? "#00d8b8" : "#f59e0b",
@@ -1164,6 +1282,7 @@ function DraggableObstacleItem({
           fillOpacity: isSelected ? 0.14 : 0.09,
           weight: isSelected ? 2 : 1.5,
           dashArray: "6 5",
+          className: !isDrawing && !isPlacingObstacle ? "cursor-grab" : "",
         }}
       />
       {/* Perímetro físico do obstáculo (núcleo CAD escuro de alto contraste) */}
@@ -1172,56 +1291,23 @@ function DraggableObstacleItem({
         center={[obs.lat, obs.lng]}
         radius={radiusM}
         interactive={!isDrawing}
+        bubblingMouseEvents={false}
         eventHandlers={circleInteractionHandlers}
         pathOptions={{
           color: isSelected ? "#00d8b8" : "#f97316",
           fillColor: isSelected ? "#0f172a" : "#1e293b",
           fillOpacity: isSelected ? 0.42 : 0.34,
           weight: isSelected ? 2.5 : 2,
+          className: !isDrawing && !isPlacingObstacle ? "cursor-grab" : "",
         }}
       />
       <Marker
         ref={markerRef}
         position={[obs.lat, obs.lng]}
         draggable={!isDrawing && !isPlacingObstacle}
+        bubblingMouseEvents={false}
         eventHandlers={eventHandlers}
-        icon={L.divIcon({
-          className: "solar-obstacle-marker-wrapper",
-          html: `
-            <div class="relative flex flex-col items-center select-none group pointer-events-auto -translate-x-1/2 -translate-y-1/2" style="cursor: grab;">
-              <!-- Emblema CAD Genérico de Obstáculo (Bloco Isométrico + Anel Técnico) -->
-              <div class="relative flex items-center justify-center h-9 w-9 rounded-xl shadow-xl transition-transform group-hover:scale-110 active:scale-95 ${
-                isSelected
-                  ? "bg-slate-900 border-2 border-[#00d8b8] text-[#00d8b8] ring-4 ring-[#00d8b8]/30"
-                  : "bg-slate-900/95 border-2 border-amber-400 text-amber-400 ring-2 ring-amber-400/25"
-              }" style="background-image: repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(255,255,255,0.05) 4px, rgba(255,255,255,0.05) 8px);">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
-                  <path d="m3.3 7 8.7 5 8.7-5"></path>
-                  <path d="M12 22V12"></path>
-                </svg>
-              </div>
-
-              <!-- Pill Técnico com Nome e Raio -->
-              <div class="mt-1.5 flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-bold shadow-lg whitespace-nowrap backdrop-blur-sm transition-all ${
-                isSelected
-                  ? "bg-slate-900/95 border-[#00d8b8] text-[#00d8b8]"
-                  : "bg-slate-900/90 border-amber-400/70 text-slate-100 group-hover:border-amber-300"
-              }">
-                <span class="h-1.5 w-1.5 rounded-full shrink-0 ${
-                  isSelected ? "bg-[#00d8b8]" : "bg-amber-400"
-                }"></span>
-                <span class="truncate max-w-[120px]">${safeName}</span>
-                <span class="opacity-40">·</span>
-                <span class="font-mono text-[9px] px-1 rounded ${
-                  isSelected ? "bg-[#00d8b8]/15 text-[#00d8b8]" : "bg-amber-400/15 text-amber-300"
-                }">${radiusM.toFixed(1)}m</span>
-              </div>
-            </div>
-          `,
-          iconSize: [0, 0],
-          iconAnchor: [0, 0],
-        })}
+        icon={frozenIconRef.current}
       />
     </>
   );

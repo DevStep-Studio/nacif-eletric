@@ -36,48 +36,22 @@ const PASSIVE_VIEW_LABEL_PATTERNS = [
   /^cancelar$/i,
 ];
 
-const BLOCKED_ACTION_PATTERNS = [
-  /salvar/i,
+const REPORT_AND_BUDGET_PATTERNS = [
+  /or[cç]amento/i,
+  /relat[oó]rio/i,
+  /memorial/i,
+  /proposta/i,
+  /prancha/i,
   /exportar/i,
   /baixar/i,
   /imprimir/i,
-  /relat[oó]rio/i,
-  /prancha/i,
-  /pdf/i,
-  /svg/i,
-  /csv/i,
-  /excel/i,
-  /novo\b/i,
-  /nova\b/i,
-  /criar/i,
-  /adicionar/i,
-  /inserir/i,
-  /remover/i,
-  /excluir/i,
-  /limpar/i,
-  /duplicar/i,
-  /otimizar/i,
-  /auto\s*fv/i,
-  /auto-alinhar/i,
-  /sincronizar/i,
-  /confirmar arranjo/i,
-  /redesenhar/i,
-  /v[eé]rtices/i,
-  /obst[aá]culo/i,
-  /importar/i,
-  /trocar planta/i,
-  /desenhar do zero/i,
-  /modelo casa/i,
-  /dados do projeto/i,
-  /par[aâ]metros/i,
-  /desfazer/i,
-  /refazer/i,
-  /girar/i,
-  /aplicar/i,
-  /gerar/i,
-  /ia\b/i,
-  /scanner/i,
+  /\bpdf\b/i,
+  /\bsvg\b/i,
+  /\bcsv\b/i,
+  /\bexcel\b/i,
 ];
+
+const STRICT_BUDGET_MODULES = new Set(["budget", "memorial"]);
 
 function cleanLabelText(raw = "") {
   return String(raw || "")
@@ -106,7 +80,7 @@ function isNavigationAnchorAllowed(anchor) {
   return true;
 }
 
-function shouldAllowInteractiveElement(interactiveEl) {
+function shouldAllowInteractiveElement(interactiveEl, moduleKey = "") {
   if (!interactiveEl) return true;
 
   if (interactiveEl.closest("[data-preview-allow='true']")) return true;
@@ -120,12 +94,35 @@ function shouldAllowInteractiveElement(interactiveEl) {
     return true;
   }
 
-  // Links de navegação entre páginas (Voltar para Home, Projetos, Planos, etc.) são permitidos
+  const label = extractElementActionLabel(interactiveEl);
+  const titleAttr = cleanLabelText(interactiveEl.getAttribute("title") || "");
+  const isStrictModule = STRICT_BUDGET_MODULES.has(String(moduleKey || "").toLowerCase());
+
+  // Em módulos de montagem (Planta, Quadro, Solar, Unifilar):
+  // Bloqueio SOMENTE em cima de Relatórios/Exportações (PDF/Prancha/Memorial/CSV/Imprimir) e Orçamento.
+  if (!isStrictModule) {
+    if (interactiveEl.tagName === "A") {
+      const href = interactiveEl.getAttribute("href") || "";
+      if (href.startsWith("/budget") || href.startsWith("/memorial")) {
+        return true; // Rota destino já possui seu próprio bloqueio
+      }
+      return isNavigationAnchorAllowed(interactiveEl);
+    }
+
+    const isReportOrBudgetAction = REPORT_AND_BUDGET_PATTERNS.some(
+      (rx) => rx.test(label) || rx.test(titleAttr)
+    );
+    if (isReportOrBudgetAction) {
+      return false;
+    }
+    return true;
+  }
+
+  // Em Orçamento e Memorial Descritivo: bloqueia mutações e exportações para contas sem plano
   if (interactiveEl.tagName === "A") {
     return isNavigationAnchorAllowed(interactiveEl);
   }
 
-  // Inputs, selects, textareas, switches, sliders e uploads de arquivo são sempre mutações bloqueadas
   const tag = interactiveEl.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
     return false;
@@ -140,7 +137,6 @@ function shouldAllowInteractiveElement(interactiveEl) {
     role === "combobox" ||
     role === "menuitem"
   ) {
-    // Permitir apenas abrir seletor de projetos se marcado com data-preview-allow, caso contrário bloquear edição
     return false;
   }
 
@@ -148,37 +144,18 @@ function shouldAllowInteractiveElement(interactiveEl) {
     return false;
   }
 
-  const label = extractElementActionLabel(interactiveEl);
-  const titleAttr = cleanLabelText(interactiveEl.getAttribute("title") || "");
-
-  // Verificar primeiro se bate em ação explicitamente bloqueada
-  if (BLOCKED_ACTION_PATTERNS.some((rx) => rx.test(label) || rx.test(titleAttr))) {
+  if (REPORT_AND_BUDGET_PATTERNS.some((rx) => rx.test(label) || rx.test(titleAttr))) {
     return false;
   }
 
-  // Verificar se é controle passivo de visualização/zoom/abas
   if (PASSIVE_VIEW_LABEL_PATTERNS.some((rx) => rx.test(label) || rx.test(titleAttr))) {
     return true;
   }
 
-  // Botões de zoom +/- puros ou abas de visualização (role="tab")
   if (role === "tab") {
     return true;
   }
 
-  if (
-    /zoom/i.test(titleAttr) ||
-    /navegar/i.test(titleAttr) ||
-    /visualiza/i.test(titleAttr) ||
-    /selecionar e navegar/i.test(titleAttr) ||
-    label === "+" ||
-    label === "-" ||
-    /^\d+%$/.test(label)
-  ) {
-    return true;
-  }
-
-  // Por segurança em modo somente leitura, qualquer outro botão não marcado dispara o modal persuasivo
   if (tag === "BUTTON") {
     return false;
   }
@@ -244,6 +221,8 @@ export default function PreviewModeWrapper({
     );
   }
 
+  const isStrictModule = STRICT_BUDGET_MODULES.has(String(moduleKey || "").toLowerCase());
+
   const interceptMutationEvent = (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -256,20 +235,22 @@ export default function PreviewModeWrapper({
     );
 
     if (!interactive) return;
-    if (shouldAllowInteractiveElement(interactive)) return;
+    if (shouldAllowInteractiveElement(interactive, moduleKey)) return;
 
     event.preventDefault();
     event.stopPropagation();
 
-    const label = extractElementActionLabel(interactive) || `Editar em ${moduleTitle || moduleConfig.title}`;
+    const label =
+      extractElementActionLabel(interactive) ||
+      (isStrictModule ? `Usar ${moduleTitle || moduleConfig.title}` : "Gerar relatório ou orçamento");
     triggerUpgrade(label);
   };
 
   const handleKeyDownCapture = (event) => {
+    if (!isStrictModule) return;
     const target = event.target;
     if (target instanceof Element && target.closest("[data-preview-allow='true']")) return;
 
-    // Bloquear atalhos de deleção, salvamento ou edição por teclado
     const key = (event.key || "").toLowerCase();
     const isSaveOrUndo = (event.ctrlKey || event.metaKey) && ["s", "z", "y", "d", "v", "x"].includes(key);
     const isDeleteKey = key === "delete" || key === "backspace";
@@ -283,15 +264,14 @@ export default function PreviewModeWrapper({
       event.stopPropagation();
       triggerUpgrade(
         isSaveOrUndo && key === "s"
-          ? "Salvar projeto"
-          : isDeleteKey
-            ? "Remover elemento"
-            : `Editar em ${moduleTitle || moduleConfig.title}`
+          ? "Salvar orçamento"
+          : `Editar em ${moduleTitle || moduleConfig.title}`
       );
     }
   };
 
   const handleDropCapture = (event) => {
+    if (!isStrictModule) return;
     event.preventDefault();
     event.stopPropagation();
     triggerUpgrade(`Importar ou soltar item em ${moduleTitle || moduleConfig.title}`);
@@ -321,7 +301,15 @@ export default function PreviewModeWrapper({
               <Eye className="h-3.5 w-3.5" />
             </span>
             <p className="text-xs leading-snug font-semibold text-[#064E3B]">
-              <strong className="font-extrabold text-[#04392A]">Modo Visualização</strong> — Explore a ferramenta. Ative um plano para criar, editar e exportar projetos.
+              {isStrictModule ? (
+                <>
+                  <strong className="font-extrabold text-[#04392A]">Orçamentos e Relatórios</strong> — Ative um plano para salvar, personalizar e exportar propostas e relatórios em PDF.
+                </>
+              ) : (
+                <>
+                  <strong className="font-extrabold text-[#04392A]">Modo Montagem Livre</strong> — Monte e teste seu projeto à vontade. O bloqueio aplica-se apenas a relatórios em PDF e orçamentos.
+                </>
+              )}
             </p>
           </div>
 

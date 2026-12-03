@@ -1150,9 +1150,8 @@ export default function SolarProject() {
     });
   }, [config, getSafeExistingAreas, pushAreasHistory, toast]);
 
-  // Alteração de vértices ou translação completa da área solar
+  // Alteração de vértices ou translação completa da área solar (liberada para montagem livre; bloqueio apenas em relatórios e orçamento)
   const handleRoofGeometryChange = useCallback((positions, targetAreaId = null) => {
-    if (!requireEditAccess("Editar geometria do telhado")) return;
     const activeId = targetAreaId || selectedArea?.id;
     if (!activeId) return;
     const normalizedPositions = serializeRoofPolygon(normalizeRoofPolygon(positions));
@@ -3752,10 +3751,10 @@ export default function SolarProject() {
             selectedAreaId={selectedAreaId}
             viewMode={viewMode}
             sizing={visualSizing}
-            editorMode={isPreviewMode ? "select" : editorMode}
-            readOnly={isPreviewMode}
+            editorMode={editorMode}
+            readOnly={false}
             onBlockedAction={triggerUpgrade}
-            isPlacingObstacle={!isPreviewMode && Boolean(pendingObstaclePreset)}
+            isPlacingObstacle={Boolean(pendingObstaclePreset)}
             fitRoofRequest={fitRoofRequest}
             viewportRequest={viewportRequest}
             selectedObstacleId={selectedEntity?.type === "obstacle" ? selectedEntity.id : null}

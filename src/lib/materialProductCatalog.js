@@ -54,6 +54,11 @@ export const CATEGORY_STYLES = {
     badgeClass: "border-[#BAE6FD] bg-[#F0F9FF] text-[#0369A1]",
     color: "#0369A1",
   },
+  solar: {
+    label: "SOLAR FV",
+    badgeClass: "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]",
+    color: "#047857",
+  },
   material: {
     label: "MATERIAL",
     badgeClass: "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]",
@@ -62,6 +67,83 @@ export const CATEGORY_STYLES = {
 };
 
 export const PRODUCT_CATALOG_DEFAULTS = [
+  // 1. Sinalização e identificação primeiro (evita conflito com "cabos" ou "terminais" no nome)
+  {
+    matcher: (term) =>
+      (term.includes("placa") && (term.includes("advertencia") || term.includes("sinaliza") || term.includes("nbr 16690"))) ||
+      term.includes("advertencia solar"),
+    imageUrl: "/products/solar-warning-signs.svg",
+    brand: "Kit NBR 16690",
+    specShort: "Placas de sinalização fotovoltaica UV · NBR 16690",
+    categoryKey: "identificacao",
+  },
+  {
+    matcher: (term) => term.includes("anilha") || term.includes("etiqueta") || term.includes("identifica"),
+    imageUrl: "/products/wire-markers.jpg",
+    brand: "HellermannTyton",
+    specShort: "Marcadores anilha para cabos e bornes",
+    categoryKey: "identificacao",
+  },
+
+  // 2. Equipamentos Solares Fotovoltaicos (antes de quadro/dps/cabo/conector)
+  {
+    matcher: (term) => term.includes("string box") || term.includes("stringbox"),
+    imageUrl: "/products/solar-stringbox.svg",
+    brand: "Clamper / WEG Solar",
+    specShort: "String Box IP65 c/ DPS e Seccionadora · NBR 16690",
+    categoryKey: "solar",
+  },
+  {
+    matcher: (term) => term.includes("bateria") || term.includes("lifepo4") || /\bbess\b/.test(term),
+    imageUrl: "/products/solar-battery.svg",
+    brand: "BYD / Dyness / Pylontech",
+    specShort: "Banco de Baterias Lítio LiFePO4 ciclo profundo",
+    categoryKey: "solar",
+  },
+  {
+    matcher: (term) => term.includes("mc4") || term.includes("kit tronco"),
+    imageUrl: "/products/solar-mc4.svg",
+    brand: "Stäubli / Multi-Contact",
+    specShort: "Conectores fotovoltaicos MC4 IP68 · 1500Vcc",
+    categoryKey: "solar",
+  },
+  {
+    matcher: (term) => term.includes("microinversor") || term.includes("inversor"),
+    imageUrl: "/products/solar-inverter.svg",
+    brand: "WEG / Growatt / Fronius",
+    specShort: "Inversor solar MPPT · Portaria INMETRO / NBR 16690",
+    categoryKey: "solar",
+  },
+  {
+    matcher: (term) =>
+      (term.includes("modulo") || term.includes("painel")) &&
+      (term.includes("fotovolta") || term.includes("solar") || /\b\d{3,4}\s*wp?\b/.test(term) || /canadian|jinko|trina|longi|ja solar|risen|dah|astronergy|weg/.test(term)),
+    imageUrl: "/products/solar-module.svg",
+    brand: "Tier 1 Fotovoltaico",
+    specShort: "Módulo fotovoltaico monocristalino · INMETRO",
+    categoryKey: "solar",
+  },
+  {
+    matcher: (term) =>
+      term.includes("estrutura") && (term.includes("fixacao") || term.includes("aluminio") || term.includes("telhado") || term.includes("solar")),
+    imageUrl: "/products/solar-structure.svg",
+    brand: "SSM / Romagnole / SolarGroup",
+    specShort: "Estrutura alumínio anodizado 6005-T6 + inox 304",
+    categoryKey: "solar",
+  },
+
+  // 3. Aterramento
+  {
+    matcher: (term) =>
+      term.includes("haste") ||
+      (term.includes("aterramento") && (term.includes("conector") || term.includes("grampo") || term.includes("haste"))),
+    imageUrl: "/products/grounding-rod.svg",
+    brand: "Intelli / Termotécnica",
+    specShort: "Haste cobre alta camada / conector de aterramento",
+    categoryKey: "infraestrutura",
+  },
+
+  // 4. Proteção Elétrica (Disjuntores, IDR/DR, DPS)
   {
     matcher: (term) => term.includes("disjuntor") && (term.includes("3p") || term.includes("tripolar") || term.includes("trifas")),
     imageUrl: "/products/breaker-3p.jpg",
@@ -84,10 +166,12 @@ export const PRODUCT_CATALOG_DEFAULTS = [
     categoryKey: "protecao",
   },
   {
-    matcher: (term) => (/\b(i?dr)\b/.test(term) || term.includes("diferencial")) && (term.includes("tetrapolar") || term.includes("4p") || term.includes("trifas")),
+    matcher: (term) =>
+      (/\b(i?dr)\b/.test(term) || term.includes("diferencial")) &&
+      (term.includes("tetrapolar") || term.includes("4p") || term.includes("tripolar") || term.includes("3p") || term.includes("trifas")),
     imageUrl: "/products/idr-4p.svg",
     brand: "WEG / Schneider",
-    specShort: "IDR Tetrapolar · 4P · 30mA · Classe AC",
+    specShort: "IDR Multipolar · 4P · 30mA · Classe AC",
     categoryKey: "protecao",
   },
   {
@@ -104,6 +188,24 @@ export const PRODUCT_CATALOG_DEFAULTS = [
     specShort: "Classe II · 1P · 20kA/45kA · 275V",
     categoryKey: "protecao",
   },
+
+  // 5. Conexões de eletroduto ANTES de eletroduto genérico
+  {
+    matcher: (term) => term.includes("curva") || term.includes("luva") || term.includes("bucha e arruela"),
+    imageUrl: "/products/conduit-fittings.svg",
+    brand: "Tigre",
+    specShort: "Conexões em PVC rosqueável / soldável",
+    categoryKey: "infraestrutura",
+  },
+  {
+    matcher: (term) => term.includes("condulete"),
+    imageUrl: "/products/condulete.svg",
+    brand: "Tramontina / Wetzel",
+    specShort: "Condulete alumínio fundido c/ tampa",
+    categoryKey: "infraestrutura",
+  },
+
+  // 6. Cabos, Quadros, Trilhos, Barramentos
   {
     matcher: (term) => term.includes("cabo") || term.includes("fio") || term.includes("condutor"),
     imageUrl: "/products/cable.png",
@@ -126,19 +228,21 @@ export const PRODUCT_CATALOG_DEFAULTS = [
     categoryKey: "quadro",
   },
   {
-    matcher: (term) => term.includes("barramento") && (term.includes("fase") || term.includes("pente")),
-    imageUrl: "/products/busbar-phase.jpg",
-    brand: "Legrand / Steck",
-    specShort: "Barramento tipo pente cobre isolado 80A",
-    categoryKey: "quadro",
-  },
-  {
     matcher: (term) => term.includes("barramento") && (term.includes("neutro") || term.includes("terra")),
     imageUrl: "/products/busbar-neutral.jpg",
     brand: "Steck",
     specShort: "Barramento neutro/terra c/ base isolada",
     categoryKey: "quadro",
   },
+  {
+    matcher: (term) => term.includes("barramento"),
+    imageUrl: "/products/busbar-phase.jpg",
+    brand: "Legrand / Steck",
+    specShort: "Barramento cobre isolado / tipo pente 80A",
+    categoryKey: "quadro",
+  },
+
+  // 7. Conectores e Terminais
   {
     matcher: (term) => term.includes("wago") || term.includes("emenda"),
     imageUrl: "/products/connector-wago.svg",
@@ -167,6 +271,8 @@ export const PRODUCT_CATALOG_DEFAULTS = [
     specShort: "Terminal olhal/garfo pré-isolado M5",
     categoryKey: "conectores",
   },
+
+  // 8. Acabamentos e Iluminação
   {
     matcher: (term) => term.includes("tomada"),
     imageUrl: "/products/outlet-10a.svg",
@@ -182,31 +288,38 @@ export const PRODUCT_CATALOG_DEFAULTS = [
     categoryKey: "acabamentos",
   },
   {
-    matcher: (term) => term.includes("caixa") && (term.includes("4x2") || term.includes("4x4") || term.includes("luz")),
+    matcher: (term) =>
+      term.includes("ponto de luz") ||
+      term.includes("plafon") ||
+      term.includes("soquete") ||
+      term.includes("luminaria") ||
+      term.includes("lampada"),
+    imageUrl: "/products/lamp-plafon.svg",
+    brand: "Taschibra / Tramontina",
+    specShort: "Ponto de iluminação / plafon soquete E27 ou LED",
+    categoryKey: "acabamentos",
+  },
+
+  // 9. Infraestrutura, Caixas, Consumíveis e Telecom
+  {
+    matcher: (term) => term.includes("caixa") && (term.includes("4x2") || term.includes("4x4") || term.includes("luz") || term.includes("passagem") || term.includes("embutir")),
     imageUrl: "/products/box-4x2.svg",
     brand: "Tigre / Tramontina",
     specShort: "Caixa PVC embutir c/ orelhas reforçadas",
     categoryKey: "infraestrutura",
   },
   {
-    matcher: (term) => term.includes("eletroduto"),
+    matcher: (term) => term.includes("eletroduto") || term.includes("canaleta"),
     imageUrl: "/products/conduit-flexible.svg",
     brand: "Tigre / Kanaflex",
-    specShort: "Eletroduto corrugado flexível PVC",
+    specShort: "Eletroduto / canaleta isolante PVC antichama",
     categoryKey: "infraestrutura",
   },
   {
-    matcher: (term) => term.includes("curva") || term.includes("luva") || term.includes("bucha e arruela"),
-    imageUrl: "/products/conduit-fittings.svg",
-    brand: "Tigre",
-    specShort: "Conexões em PVC rosqueável / soldável",
-    categoryKey: "infraestrutura",
-  },
-  {
-    matcher: (term) => term.includes("parafuso") || term.includes("bucha") || term.includes("fixador"),
+    matcher: (term) => term.includes("parafuso") || term.includes("bucha") || term.includes("fixador") || term.includes("abracadeira"),
     imageUrl: "/products/fasteners-kit.svg",
     brand: "Fischer / Âncora",
-    specShort: "Kit buchas nylon S6/S8 e parafusos",
+    specShort: "Kit fixação, buchas nylon e abraçadeiras",
     categoryKey: "consumiveis",
   },
   {
@@ -215,13 +328,6 @@ export const PRODUCT_CATALOG_DEFAULTS = [
     brand: "3M Imperial",
     specShort: "Fita isolante antichama 750V 18mmx20m",
     categoryKey: "consumiveis",
-  },
-  {
-    matcher: (term) => term.includes("anilha") || term.includes("etiqueta") || term.includes("identifica"),
-    imageUrl: "/products/wire-markers.jpg",
-    brand: "HellermannTyton",
-    specShort: "Marcadores anilha para cabos e bornes",
-    categoryKey: "identificacao",
   },
   {
     matcher: (term) => term.includes("rack") || term.includes("cftv") || term.includes("telecom"),

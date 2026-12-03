@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
-  Briefcase,
-  ChevronDown,
   Eye,
   EyeOff,
   Loader2,
@@ -19,18 +17,12 @@ import { Label } from "@/components/ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import { toast } from "@/components/ui/use-toast";
-import {
-  PENDING_REGISTER_PROFESSION_KEY,
-  PROFESSIONS,
-  getDefaultAuthenticatedRoute,
-  normalizeProfession,
-} from "@/lib/professionalAccess";
+import { getDefaultAuthenticatedRoute } from "@/lib/professionalAccess";
 
 export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [profession, setProfession] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -46,11 +38,6 @@ export default function Register() {
       setError("As senhas não conferem.");
       return;
     }
-    const normalizedProfession = normalizeProfession(profession);
-    if (!normalizedProfession) {
-      setError("Selecione sua profissão para definir os acessos da conta.");
-      return;
-    }
     if (!termsAccepted) {
       setError(
         "Você deve ler e concordar com os Termos de Uso e a Política de Privacidade para criar uma conta."
@@ -59,11 +46,9 @@ export default function Register() {
     }
     setLoading(true);
     try {
-      window.localStorage.setItem(PENDING_REGISTER_PROFESSION_KEY, normalizedProfession);
       const result = await backend.auth.register({
         email,
         password,
-        profession: normalizedProfession,
         terms_accepted: true,
         terms_version: "1.2",
         terms_accepted_at: new Date().toISOString(),
@@ -72,19 +57,11 @@ export default function Register() {
         if (result?.access_token) {
           backend.auth.setToken(result.access_token);
         }
-        if (
-          isLocalAuthMode ||
-          normalizeProfession(result?.user?.profession || result?.user?.profissao) ===
-            normalizedProfession
-        ) {
-          window.localStorage.removeItem(PENDING_REGISTER_PROFESSION_KEY);
-        }
         window.location.href = getDefaultAuthenticatedRoute(result?.user);
         return;
       }
       setShowOtp(true);
     } catch (err) {
-      window.localStorage.removeItem(PENDING_REGISTER_PROFESSION_KEY);
       setError(err.message || "Não foi possível criar a conta.");
     } finally {
       setLoading(false);
@@ -231,40 +208,6 @@ export default function Register() {
               required
             />
           </div>
-        </div>
-
-        {/* Campo Profissão */}
-        <div className="space-y-1.5 text-left">
-          <Label htmlFor="profession" className="text-[13px] font-bold text-[#101828]">
-            Profissão
-          </Label>
-          <div className="relative">
-            <Briefcase
-              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#64748B]"
-              aria-hidden="true"
-            />
-            <select
-              id="profession"
-              value={profession}
-              onChange={(event) => setProfession(event.target.value)}
-              className="h-11 w-full cursor-pointer appearance-none rounded-xl border border-[#DCE4EC] bg-white pl-11 pr-10 text-sm font-medium text-[#101828] outline-none transition-colors focus:border-[#00d8b8] focus:ring-2 focus:ring-[#00d8b8]/25"
-              required
-            >
-              <option value="">Selecione sua profissão</option>
-              {PROFESSIONS.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
-              aria-hidden="true"
-            />
-          </div>
-          <p className="text-[11px] font-medium text-[#64748B]">
-            Identifica sua área de atuação técnica no painel geral e nos seus projetos.
-          </p>
         </div>
 
         {/* Campos Senha e Confirmar senha */}

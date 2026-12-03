@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import SystemPageLayout from "@/components/system/SystemPageLayout";
+import { backend } from "@/api/backendClient";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,11 +18,13 @@ import {
 
 export default function ContactPage() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const isConsultoria = searchParams.get("assunto") === "consultoria";
   const [form, setForm] = useState({
     name: user?.full_name || "",
     email: user?.email || "",
-    subject: "",
-    category: "suporte_tecnico",
+    subject: isConsultoria ? "Consultoria Nacif com Joffre" : "",
+    category: isConsultoria ? "consultoria" : "suporte_tecnico",
     message: "",
   });
   const [loading, setLoading] = useState(false);
@@ -132,6 +135,7 @@ export default function ContactPage() {
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#0F172A] outline-none"
                   >
+                    <option value="consultoria">Consultoria Técnica Nacif (Joffre)</option>
                     <option value="suporte_tecnico">Suporte Técnico / Cálculos</option>
                     <option value="duvida_planta">Dúvida no Editor de Planta</option>
                     <option value="comercial_planos">Comercial / Planos e Faturas</option>

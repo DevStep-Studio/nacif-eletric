@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  BookOpen,
   Cable,
   CheckCircle2,
   Eye,
@@ -186,14 +187,28 @@ export default function CursosPdf() {
     });
   }, [enrichedModules, activeTrack, search]);
 
+  const [downloadError, setDownloadError] = useState("");
+
   const handleDownloadModule = (item) => {
-    baixarApostila(item, item.index + 1);
-    setDownloadedIds((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
+    setDownloadError("");
+    try {
+      baixarApostila(item, item.index + 1);
+      setDownloadedIds((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
+    } catch (err) {
+      console.error("Erro ao gerar PDF da apostila:", err);
+      setDownloadError(`Não foi possível gerar o PDF de "${item?.titulo || "curso"}". Tente novamente.`);
+    }
   };
 
   const handleDownloadCompletePack = () => {
-    baixarCadernoCompleto(MODULOS);
-    setDownloadedIds(MODULOS.map((m) => m.id));
+    setDownloadError("");
+    try {
+      baixarCadernoCompleto(MODULOS);
+      setDownloadedIds(MODULOS.map((m) => m.id));
+    } catch (err) {
+      console.error("Erro ao gerar caderno completo:", err);
+      setDownloadError("Não foi possível gerar o caderno completo em PDF. Tente novamente.");
+    }
   };
 
   return (
@@ -229,6 +244,14 @@ export default function CursosPdf() {
         />
 
         {/* Barra de Filtros por Trilha + Busca Instantânea */}
+        {downloadError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-4 py-3 text-xs font-semibold text-[#912018]"
+          >
+            {downloadError}
+          </div>
+        )}
         <FilterBar
           tabs={filterTabs}
           activeTab={activeTrack}

@@ -7679,9 +7679,9 @@ export default function PlantaIA() {
               onFit={() => { setZoom(1); setSelectedElement(null); setFitRequest(value => value + 1); }}
               toolsPanelOpen={leftPanelOpen}
               onToggleToolsPanel={() => setLeftPanelOpen(value => !value)}
-              handToolActive={isPreviewMode ? true : undefined}
-              activeTool={isPreviewMode ? "" : activeTool}
-              routeToolActive={isPreviewMode ? false : routeToolActive}
+              handToolActive={undefined}
+              activeTool={activeTool}
+              routeToolActive={routeToolActive}
               routeStyle={routeMode}
               onSelectRouteTool={(mode) => {
                 if (routeToolActive && routeMode === mode) {

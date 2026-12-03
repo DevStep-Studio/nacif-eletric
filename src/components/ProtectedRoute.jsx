@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Outlet, Navigate, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import BrandLoadingScreen from '@/components/system/BrandLoadingScreen';
 
 import { normalizeSubscription } from '@/lib/subscriptionPlans';
-import { isAdminUser } from '@/lib/professionalAccess';
 
 const DefaultFallback = () => <BrandLoadingScreen fullScreen />;
 
 export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthenticatedElement }) {
-  const location = useLocation();
   const { user, isAuthenticated, isLoadingAuth, authChecked, authError, checkUserAuth } = useAuth();
   const [expiryTick, tick] = useState(0);
   useEffect(() => {
@@ -42,10 +40,7 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
     return unauthenticatedElement;
   }
 
-  const accountRoute = /^\/(subscription|settings|billing|configuracoes|account)(?:\/|$)/.test(location.pathname);
-  const previewModuleRoute = /^\/(planta-ia|panel-generator|panel|solar-project|unifilar|diagram|budget)(?:\/|$)/.test(location.pathname);
-  if (!isAdminUser(user) && !normalizeSubscription(user).hasAccess && !accountRoute && !previewModuleRoute) {
-    return <Navigate to="/subscription" replace />;
-  }
+  // Bloqueio comercial concentrado apenas sobre relatórios e orçamentos (ModuleAccessGate / PreviewModeWrapper).
+  // Usuários autenticados podem navegar e montar projetos livremente antes de assinar.
   return <Outlet />;
 }

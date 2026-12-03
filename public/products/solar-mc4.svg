@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <!-- Conector MC4 Esquerdo (Macho) -->
+  <g transform="translate(0, 6)">
+    <rect x="22" y="62" width="22" height="22" rx="4" fill="#334155"/>
+    <rect x="42" y="56" width="44" height="34" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="86" y="64" width="18" height="18" rx="2" fill="#475569"/>
+    <rect x="104" y="69" width="12" height="8" rx="1" fill="#d97706"/>
+    <text x="64" y="77" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#ef4444" text-anchor="middle">+</text>
+  </g>
+  <!-- Conector MC4 Direito (Fêmea) -->
+  <g transform="translate(0, 48)">
+    <rect x="156" y="62" width="22" height="22" rx="4" fill="#334155"/>
+    <rect x="114" y="56" width="44" height="34" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="92" y="62" width="22" height="22" rx="3" fill="#475569"/>
+    <rect x="82" y="68" width="10" height="10" rx="1" fill="#0f172a"/>
+    <text x="136" y="77" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#38bdf8" text-anchor="middle">-</text>
+  </g>
+  <text x="100" y="176" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#475569" text-anchor="middle">Conectores MC4 IP68 1500V</text>
+</svg>

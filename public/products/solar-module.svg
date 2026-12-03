@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <linearGradient id="pvGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="50%" stop-color="#0f2744"/>
+      <stop offset="100%" stop-color="#0b192c"/>
+    </linearGradient>
+    <linearGradient id="aluFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <rect x="34" y="18" width="132" height="164" rx="6" fill="url(#aluFrame)" stroke="#64748b" stroke-width="2"/>
+  <rect x="42" y="26" width="116" height="148" rx="3" fill="url(#pvGlass)"/>
+  <!-- Grade de células fotovoltaicas -->
+  <g stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2">
+    <line x1="71" y1="26" x2="71" y2="174"/>
+    <line x1="100" y1="26" x2="100" y2="174"/>
+    <line x1="129" y1="26" x2="129" y2="174"/>
+    <line x1="42" y1="51" x2="158" y2="51"/>
+    <line x1="42" y1="76" x2="158" y2="76"/>
+    <line x1="42" y1="101" x2="158" y2="101"/>
+    <line x1="42" y1="126" x2="158" y2="126"/>
+    <line x1="42" y1="151" x2="158" y2="151"/>
+  </g>
+  <!-- Reflexo sutil no vidro -->
+  <polygon points="42,26 110,26 65,174 42,174" fill="#ffffff" opacity="0.07"/>
+  <!-- Busbar central -->
+  <line x1="42" y1="100" x2="158" y2="100" stroke="#94a3b8" stroke-width="2.2"/>
+</svg>

@@ -2,6 +2,7 @@ import { authorizePlanExport } from "@/lib/planEnforcement";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { backend } from "@/api/backendClient";
+import { useAuth } from "@/lib/AuthContext";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { getDemoElectricalProject, getDemoSolarProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import {
@@ -59,10 +60,16 @@ import brandLogoEnergy from "@/assets/brand-logo-principal.png";
 const PDF_BRANDING_KEY = "nacif_budget_pdf_branding";
 const MAX_STORED_LOGO_CHARS = 1_500_000;
 
-function readPdfBranding() {
+function getPdfBrandingKey(userId) {
+  return userId ? `${PDF_BRANDING_KEY}:${userId}` : PDF_BRANDING_KEY;
+}
+
+function readPdfBranding(userId = null) {
   if (typeof window === "undefined") return {};
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(PDF_BRANDING_KEY) || "{}");
+    const scoped = userId ? window.localStorage.getItem(getPdfBrandingKey(userId)) : null;
+    const raw = scoped ?? window.localStorage.getItem(PDF_BRANDING_KEY) ?? "{}";
+    const parsed = JSON.parse(raw);
     return {
       brandColor: /^#[0-9a-f]{6}$/i.test(parsed?.brandColor || "") ? parsed.brandColor.toUpperCase() : null,
       logoUrl: /^data:image\/(png|jpe?g);/i.test(parsed?.logoUrl || "") ? parsed.logoUrl : null,
@@ -72,11 +79,11 @@ function readPdfBranding() {
   }
 }
 
-function writePdfBranding({ brandColor, logoUrl }) {
+function writePdfBranding({ brandColor, logoUrl }, userId = null) {
   if (typeof window === "undefined") return;
   try {
     const safeLogo = logoUrl && logoUrl.length <= MAX_STORED_LOGO_CHARS ? logoUrl : null;
-    window.localStorage.setItem(PDF_BRANDING_KEY, JSON.stringify({ brandColor, logoUrl: safeLogo }));
+    window.localStorage.setItem(getPdfBrandingKey(userId), JSON.stringify({ brandColor, logoUrl: safeLogo }));
   } catch {
     /* armazenamento indisponível ou cheio: segue só na sessão */
   }
@@ -85,6 +92,10 @@ function writePdfBranding({ brandColor, logoUrl }) {
 function BrandLogoUploaderDisplay({ logoUrl }) {
   const [hasError, setHasError] = useState(false);
   const isCustom = logoUrl && typeof logoUrl === "string" && logoUrl.startsWith("data:");
+
+  useEffect(() => {
+    setHasError(false);
+  }, [logoUrl]);
 
   if (isCustom && !hasError) {
     return (
@@ -120,6 +131,10 @@ function ProjectThumbBadge({ project, size = "md", customLogo = null }) {
   const [hasError, setHasError] = useState(false);
   const rawLogo = customLogo || project?.logo_url || project?.logoUrl || project?.project_logo || project?.logo;
   const isSolar = isSolarProjectType(project);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [rawLogo]);
 
   const sizeClasses = size === "lg" ? "h-14 w-14" : "h-10 w-10";
   const iconSize = size === "lg" ? "h-7 w-7" : "h-5 w-5";
@@ -182,6 +197,8 @@ const QUICK_SOLAR_SERVICE_TEMPLATES = [
 export default function BudgetPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const brandingOwnerId = user?.id || user?.email || null;
   const projectId = searchParams.get("project");
   const { isPreviewMode, requireEditAccess } = useModuleAccess("budget");
 
@@ -214,18 +231,27 @@ export default function BudgetPage() {
   const [executionTime, setExecutionTime] = useState("5 a 10 dias úteis");
   const [notes, setNotes] = useState("");
 
-  // Logo da empresa
-  const [logoUrl, setLogoUrl] = useState(() => readPdfBranding().logoUrl || DEFAULT_LOGO_URL);
+  // Logo da empresa (isolada por conta autenticada)
+  const [logoUrl, setLogoUrl] = useState(() => readPdfBranding(brandingOwnerId).logoUrl || DEFAULT_LOGO_URL);
   // Cor de destaque do PDF escolhida pelo cliente (padrão: turquesa Nacif)
-  const [pdfBrandColor, setPdfBrandColor] = useState(() => readPdfBranding().brandColor || "#2ECEAE");
+  const [pdfBrandColor, setPdfBrandColor] = useState(() => readPdfBranding(brandingOwnerId).brandColor || "#2ECEAE");
 
-  // Persiste cor e logo escolhidas para que sobrevivam a recarregamentos.
   useEffect(() => {
-    writePdfBranding({
-      brandColor: pdfBrandColor,
-      logoUrl: logoUrl && logoUrl.startsWith("data:") ? logoUrl : null,
-    });
-  }, [pdfBrandColor, logoUrl]);
+    const loaded = readPdfBranding(brandingOwnerId);
+    setLogoUrl(loaded.logoUrl || DEFAULT_LOGO_URL);
+    setPdfBrandColor(loaded.brandColor || "#2ECEAE");
+  }, [brandingOwnerId]);
+
+  // Persiste cor e logo escolhidas por conta para que sobrevivam a recarregamentos sem vazar entre clientes.
+  useEffect(() => {
+    writePdfBranding(
+      {
+        brandColor: pdfBrandColor,
+        logoUrl: logoUrl && logoUrl.startsWith("data:") ? logoUrl : null,
+      },
+      brandingOwnerId
+    );
+  }, [pdfBrandColor, logoUrl, brandingOwnerId]);
 
   // Adição de material manual com IA e classificação Solar / Elétrico
   const [manualName, setManualName] = useState("");
@@ -826,6 +852,7 @@ export default function BudgetPage() {
         documentTitle: budgetName || `Orçamento — ${project?.name || "Projeto"}`,
         subtitle: docSubtitle,
         logoUrl: logoUrl && logoUrl.startsWith("data:") ? logoUrl : DEFAULT_LOGO_URL,
+        brandColor: pdfBrandColor,
         items: scopedItems.map((m) => ({
           name: m.name,
           qty: m.qty,

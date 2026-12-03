@@ -143,10 +143,14 @@ export default function Layout() {
   const subscription = normalizeSubscription(activeUser);
 
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingInitialStep, setOnboardingInitialStep] = useState(1);
   useEffect(() => {
     if (activeUser && activeUser.onboarding_completed === false) {
       const dismissed = typeof window !== "undefined" && window.sessionStorage.getItem("onboarding_dismissed") === "true";
-      if (!dismissed) setOnboardingOpen(true);
+      if (!dismissed) {
+        setOnboardingInitialStep(1);
+        setOnboardingOpen(true);
+      }
     } else {
       setOnboardingOpen(false);
     }
@@ -157,6 +161,11 @@ export default function Layout() {
     try {
       window.sessionStorage.setItem("onboarding_dismissed", "true");
     } catch { }
+  };
+
+  const handleOpenButtonGuide = () => {
+    setOnboardingInitialStep(5);
+    setOnboardingOpen(true);
   };
 
   const breadcrumbInfo = useMemo(() => {
@@ -226,7 +235,12 @@ export default function Layout() {
         sidebarCollapsed ? "lg:pl-[72px]" : "lg:pl-[262px]"
       }`}
     >
-      <OnboardingModal user={activeUser} open={onboardingOpen} onComplete={handleCloseOnboarding} />
+      <OnboardingModal
+        user={activeUser}
+        open={onboardingOpen}
+        initialStep={onboardingInitialStep}
+        onComplete={handleCloseOnboarding}
+      />
 
       <Sidebar
         collapsed={sidebarCollapsed}
@@ -276,6 +290,7 @@ export default function Layout() {
           initials={initials}
           subscription={subscription}
           isUserSuperAdmin={isSuperAdmin(activeUser)}
+          onOpenButtonGuide={handleOpenButtonGuide}
           onLogout={() => logout()}
         />
 

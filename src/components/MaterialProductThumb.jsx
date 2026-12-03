@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import MaterialSymbol from "@/components/MaterialSymbol";
 import { getMaterialProductInfo } from "@/lib/materialProductCatalog";
 
@@ -13,6 +13,10 @@ export default function MaterialProductThumb({
   const [hasError, setHasError] = useState(false);
   const materialObj = typeof material === "object" && material !== null ? material : { name: name || material || "" };
   const info = getMaterialProductInfo(materialObj);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [info.imageUrl]);
 
   const sizeClasses = {
     tiny: "h-8 w-8 min-w-8 rounded-lg p-1",

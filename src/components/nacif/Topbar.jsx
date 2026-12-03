@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import {
   Bell,
+  Compass,
   CreditCard,
   LogOut,
   Menu,
@@ -33,6 +34,7 @@ export default function Topbar({
   initials,
   subscription,
   isUserSuperAdmin = false,
+  onOpenButtonGuide,
   onLogout,
 }) {
   const navigate = useNavigate();
@@ -196,6 +198,14 @@ export default function Topbar({
                   <CreditCard className="h-4 w-4" /> Assinatura ({subscription?.plan?.name || "Gratuito"})
                 </Link>
               </DropdownMenuItem>
+              {onOpenButtonGuide && (
+                <DropdownMenuItem
+                  onClick={onOpenButtonGuide}
+                  className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#006F51]"
+                >
+                  <Compass className="h-4 w-4" /> Apresentação dos botões
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={onLogout}

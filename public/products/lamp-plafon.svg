@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <!-- Base Plafon -->
+  <ellipse cx="100" cy="70" rx="58" ry="18" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <!-- Corpo Luminária LED / Soquete -->
+  <path d="M46 72 C46 118 70 144 100 144 C130 144 154 118 154 72 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+  <ellipse cx="100" cy="72" rx="54" ry="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Brilho interno suave -->
+  <ellipse cx="100" cy="108" rx="30" ry="18" fill="#fef3c7" opacity="0.8"/>
+  <text x="100" y="176" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#475569" text-anchor="middle">Ponto de Luz / Plafon</text>
+</svg>

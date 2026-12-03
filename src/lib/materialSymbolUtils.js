@@ -7,11 +7,13 @@ const normalize = (value = "") => (
 
 export const getMaterialKind = (name = "") => {
   const term = normalize(name);
+  if (term.includes("string box") || term.includes("stringbox")) return "panel";
   if (term.includes("dps") || term.includes("surto")) return "dps";
-  if (term.includes("dr") || term.includes("idr") || term.includes("diferencial")) return "dr";
+  if (/\b(i?dr)\b/.test(term) || term.includes("diferencial")) return "dr";
   if (term.includes("disjuntor")) return "breaker";
-  if (term.includes("cabo") || term.includes("fio")) return "cable";
-  if (term.includes("eletroduto") || term.includes("condulete") || term.includes("curva") || term.includes("luva")) return "conduit";
+  if (term.includes("anilha") || term.includes("etiqueta") || term.includes("identifica")) return "accessory";
+  if (term.includes("curva") || term.includes("luva") || term.includes("condulete") || term.includes("eletroduto")) return "conduit";
+  if (term.includes("cabo") || term.includes("fio") || term.includes("condutor")) return "cable";
   if (term.includes("quadro")) return "panel";
   if (term.includes("rack") || term.includes("cftv") || term.includes("dvr") || term.includes("nvr")) return "rack";
   if (term.includes("tomada")) return "outlet";
@@ -19,7 +21,7 @@ export const getMaterialKind = (name = "") => {
   if (term.includes("caixa")) return "box";
   if (term.includes("barramento")) return "busbar";
   if (term.includes("trilho")) return "rail";
-  if (term.includes("borne") || term.includes("terminal") || term.includes("conector")) return "connector";
+  if (term.includes("borne") || term.includes("terminal") || term.includes("conector") || term.includes("mc4")) return "connector";
   return "accessory";
 };
 

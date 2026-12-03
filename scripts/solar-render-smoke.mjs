@@ -38,7 +38,7 @@ for (const minify of [false, true]) {
       builder.onResolve({ filter: /^(react-router-dom|lucide-react)$/ }, args => ({ path: args.path, namespace: "isolated" }));
       builder.onResolve({ filter: /^@\// }, args => {
         const isolated = args.path.includes("/components/") || args.path.includes("/assets/") ||
-          ["/api/", "/lib/AuthContext", "/lib/planEnforcement", "/lib/solarAiServices", "/lib/geocodingService", "/lib/solarReportGenerator", "/lib/solarLayoutImageRenderer"]
+          ["/api/", "/hooks/useModuleAccess", "/lib/AuthContext", "/lib/planEnforcement", "/lib/solarAiServices", "/lib/geocodingService", "/lib/solarReportGenerator", "/lib/solarLayoutImageRenderer"]
             .some(part => args.path.includes(part));
         return isolated ? { path: args.path, namespace: "isolated" } : { path: path.join(root, "src", `${args.path.slice(2)}.js`) };
       });
@@ -53,6 +53,8 @@ for (const minify of [false, true]) {
           export const useCallback = fn => fn;
           export const useEffect = () => {};
           export const useRef = initial => ({ current: initial });
+          export const createContext = (def = null) => ({ _defaultValue: def });
+          export const useContext = ctx => ctx?._defaultValue ?? null;
         ` };
         if (modulePath === "jsx") return { contents: "export const jsx = (type, props) => ({ type, props }); export const jsxs = jsx; export const Fragment = 'fragment';" };
         const exports = (imports.get(modulePath) || []).map(specifier => {
@@ -60,6 +62,7 @@ for (const minify of [false, true]) {
           const name = specifier.imported.name;
           if (name === "useToast") return "export const useToast = () => ({ toast: () => {} });";
           if (name === "useAuth") return "export const useAuth = () => ({ user: { id: 'test', full_name: 'Responsável Teste', role: 'admin' } });";
+          if (name === "useModuleAccess") return "export const useModuleAccess = () => ({ isPreviewMode: false, canEdit: true, requireEditAccess: () => true, triggerUpgrade: () => {} });";
           if (name === "useSearchParams") return "export const useSearchParams = () => [new URLSearchParams(), () => {}];";
           if (name === "backend") return "export const backend = {};";
           return `export const ${name} = Stub;`;

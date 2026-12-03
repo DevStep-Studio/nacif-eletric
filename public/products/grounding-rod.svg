@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <!-- Haste de aterramento cobre -->
+  <g transform="rotate(35 100 95)">
+    <rect x="94" y="18" width="12" height="145" rx="3" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+    <polygon points="94,163 106,163 100,178" fill="#9a3412"/>
+    <!-- Conector grampo GTDU -->
+    <rect x="84" y="34" width="32" height="22" rx="4" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+    <circle cx="100" cy="45" r="4" fill="#713f12"/>
+  </g>
+  <text x="100" y="176" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#475569" text-anchor="middle">Haste &amp; Conector Aterramento</text>
+</svg>
