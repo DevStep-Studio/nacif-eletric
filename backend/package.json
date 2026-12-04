@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test:auth-register": "tsx --test test/auth-register.ts",
     "test:auth-reset": "tsx --test test/auth-password-reset.ts",
+    "test:uploads": "tsx --test test/uploads-static.ts",
     "test:integration": "tsx test/api-integration.ts",
     "db:check": "tsx scripts/check-schema.ts",
     "seed:super-admins": "tsx scripts/seed-super-admins.ts",

@@ -110,13 +110,14 @@ export const buildApp = async () => {
   await app.register(staticPlugin, {
     root: uploadDirPath,
     prefix: "/uploads/",
-    setHeaders(res) {
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      res.setHeader(
+    // @fastify/static 11 entrega o FastifyReply (não o ServerResponse cru): usar reply.header.
+    setHeaders(reply) {
+      reply.header("X-Content-Type-Options", "nosniff");
+      reply.header(
         "Content-Security-Policy",
         "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
       );
-      res.setHeader("X-Frame-Options", "SAMEORIGIN");
+      reply.header("X-Frame-Options", "SAMEORIGIN");
     },
   });
   await app.register(authPlugin);
