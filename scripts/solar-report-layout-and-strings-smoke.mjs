@@ -113,7 +113,7 @@ console.log("   ✓ Priorização e fallback transparente validados");
 // TESTE 4: Estrutura multipáginas da 'Planta de Implantação Solar' em PDF
 // =========================================================================
 console.log("\n▶ Teste 4: Geração e inspeção da 'Planta de Implantação Solar' com 2 páginas...");
-const doc = generateSitePlanReport(mockProject, mockConfig, mockSizing);
+const doc = await generateSitePlanReport(mockProject, mockConfig, mockSizing);
 assert(doc, "Documento jsPDF da Planta de Implantação deve ser gerado");
 assert.strictEqual(doc.getNumberOfPages(), 2, "A Planta de Implantação deve possuir exatamente 2 páginas estruturadas");
 
@@ -148,7 +148,7 @@ const projectWithExtras = {
     },
   ],
 };
-const docWithExtras = generateSitePlanReport(projectWithExtras, mockConfig, mockSizing);
+const docWithExtras = await generateSitePlanReport(projectWithExtras, mockConfig, mockSizing);
 assert.strictEqual(docWithExtras.getNumberOfPages(), 3, "Com imagem extra, relatório deve expandir para 3 páginas");
 const pdfWithExtrasContent = docWithExtras.output();
 assert(pdfWithExtrasContent.includes("3. Vistas Complementares e Registros Técnicos"), "Página 3 deve listar vistas complementares");

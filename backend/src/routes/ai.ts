@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { env } from "../config/env.js";
 import { invokeAI } from "../lib/openai.js";
 import { checkRateLimit } from "../lib/rateLimit.js";
 import { prisma } from "../lib/prisma.js";
@@ -13,7 +14,12 @@ import {
 } from "../lib/planGovernance.js";
 
 const safeFileUrlSchema = z.string().refine(
-  (url) => url.startsWith("data:image/") || url.startsWith("https://") || url.startsWith("http://"),
+  (url) =>
+    url.startsWith("data:image/") ||
+    url.startsWith("data:application/pdf;") ||
+    url.startsWith("/uploads/") ||
+    url.startsWith("https://") ||
+    url.startsWith("http://"),
   "URL de arquivo inválida para análise de IA.",
 );
 
@@ -34,6 +40,10 @@ export const registerAiRoutes = async (app: FastifyInstance) => {
       }
 
       const payload = aiSchema.parse(request.body);
+
+      if (!env.OPENAI_API_KEY) {
+        throw new AppError("OPENAI_API_KEY não configurada no backend.", 501);
+      }
 
       await prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM users WHERE id = ${request.authUser.id} FOR UPDATE`;

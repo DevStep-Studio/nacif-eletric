@@ -50,18 +50,34 @@ async function extractTextFromPdf(file) {
   }
 }
 
+const readFileAsDataUrl = (file) =>
+  new Promise((resolve) => {
+    if (typeof FileReader === "undefined") {
+      resolve("");
+      return;
+    }
+    try {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(file);
+    } catch {
+      resolve("");
+    }
+  });
+
 /**
  * 1. Leitura de conta de energia por IA e Processamento Inteligente
  */
 export async function analyzeEnergyBillFile(file, { onProgress } = {}) {
   if (!file) throw new Error("Nenhum arquivo informado.");
 
-  const validMimes = ["application/pdf", "image/jpeg", "image/jpg", "image/png"];
-  const validExtensions = [".pdf", ".jpg", ".jpeg", ".png"];
+  const validMimes = ["application/pdf", "image/jpeg", "image/jpg", "image/png", "image/webp"];
+  const validExtensions = [".pdf", ".jpg", ".jpeg", ".png", ".webp"];
   const fileExt = "." + (file.name.split(".").pop() || "").toLowerCase();
 
   if (!validMimes.includes(file.type) && !validExtensions.includes(fileExt)) {
-    throw new Error("Formato de arquivo não suportado. Envie arquivos em PDF, JPG ou PNG.");
+    throw new Error("Formato de arquivo não suportado. Envie arquivos em PDF, JPG, PNG ou WEBP.");
   }
   if (file.size > 20 * 1024 * 1024) {
     throw new Error("Arquivo muito grande. O limite máximo permitido é 20MB.");
@@ -75,7 +91,7 @@ export async function analyzeEnergyBillFile(file, { onProgress } = {}) {
     const uploadRes = await backend.integrations.Core.UploadFile({ file });
     fileUrl = uploadRes?.file_url || "";
   } catch {
-    fileUrl = URL.createObjectURL(file);
+    fileUrl = await readFileAsDataUrl(file);
   }
 
   // Estágio 2: Lendo documento
@@ -126,9 +142,16 @@ Analise a fatura de energia e extraia APENAS os dados reais encontrados:
   [{"month": "Jan/25", "kwh": 420, "value_brl": 386.40}, {"month": "Fev/25", "kwh": 390, "value_brl": 358.80}]
 Regra crítica: NUNCA invente números. Extraia apenas períodos existentes.`;
 
+      const canSendFileUrl =
+        fileUrl.startsWith("http://") ||
+        fileUrl.startsWith("https://") ||
+        fileUrl.startsWith("/uploads/") ||
+        fileUrl.startsWith("data:image/") ||
+        fileUrl.startsWith("data:application/pdf;");
+
       const result = await backend.integrations.Core.InvokeLLM({
-        prompt,
-        file_urls: fileUrl.startsWith("http") ? [fileUrl] : [],
+        prompt: directText ? `${prompt}\n\nTexto parcial extraído do documento:\n${directText.slice(0, 12000)}` : prompt,
+        file_urls: canSendFileUrl ? [fileUrl] : [],
         response_json_schema: {
           type: "object",
           properties: {

@@ -99,7 +99,7 @@ const mockSizing = {
   usableArea: 48.5,
 };
 
-const p1 = generateSitePlanReport(mockProject, configWithCenterObs, mockSizing);
+const p1 = await generateSitePlanReport(mockProject, configWithCenterObs, mockSizing);
 assert.ok(p1 && typeof p1.save === "function", "Planta de Implantação deve gerar jsPDF válido");
 
 const p2 = generateElectricalDiagramReport(mockProject, configWithCenterObs, mockSizing);

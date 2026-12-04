@@ -146,7 +146,7 @@ async function runMasterE2ESuite() {
     const userEng = { id: "u-eng", email: "eng@nacif.com", profession: "engenheiro", plan: "free" };
     const subEng = normalizeSubscription(userEng);
     assert.equal(subEng.planCode, "free", "Plano normalizado corretamente");
-    assert(subEng.plan.limits[FEATURE_KEYS.PROJECTS] === 3, "Limite do plano gratuito preservado");
+    assert(subEng.plan.limits[FEATURE_KEYS.PROJECTS] === 0, "Conta sem plano inicia com limite 0 (Modo Visualização / Trial)");
   });
 
   await recordTest("E2E-03", "Alteração de senha e invalidação de sessão", "ETAPA 1", async () => {

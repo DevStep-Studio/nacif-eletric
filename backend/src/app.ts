@@ -110,13 +110,13 @@ export const buildApp = async () => {
   await app.register(staticPlugin, {
     root: uploadDirPath,
     prefix: "/uploads/",
-    setHeaders(reply) {
-      reply.header("X-Content-Type-Options", "nosniff");
-      reply.header(
+    setHeaders(res) {
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader(
         "Content-Security-Policy",
         "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
       );
-      reply.header("X-Frame-Options", "SAMEORIGIN");
+      res.setHeader("X-Frame-Options", "SAMEORIGIN");
     },
   });
   await app.register(authPlugin);

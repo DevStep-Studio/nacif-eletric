@@ -1,27 +1,57 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { backend } from "@/api/backendClient";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/use-toast";
 import { ScanLine, Upload, Loader2, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import PageHeader from "@/components/PageHeader";
 
+const readFileAsDataUrl = (file) =>
+  new Promise((resolve) => {
+    try {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(file);
+    } catch {
+      resolve("");
+    }
+  });
+
 export default function Scanner() {
+  const { toast } = useToast();
   const [image, setImage] = useState(null);
   const [imageUrl, setImageUrl] = useState(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const blobUrlRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+      }
+    };
+  }, []);
 
   const handleUpload = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+    }
     const localBlob = URL.createObjectURL(file);
+    blobUrlRef.current = localBlob;
     setImage(localBlob);
+    setResult(null);
+    const dataUrlFallback = await readFileAsDataUrl(file);
     try {
       const { file_url } = await backend.integrations.Core.UploadFile({ file });
-      setImageUrl(file_url || localBlob);
+      setImageUrl(file_url || dataUrlFallback);
     } catch (err) {
-      console.warn("Upload falhou, utilizando blob local:", err);
-      setImageUrl(localBlob);
+      console.warn("Upload falhou, utilizando imagem inline local:", err);
+      setImageUrl(dataUrlFallback);
     }
   };
 
@@ -68,6 +98,11 @@ Base nas normas NBR 5410.`,
       setResult(res);
     } catch (err) {
       console.error("Falha ao analisar ambiente:", err);
+      toast({
+        variant: "destructive",
+        title: "Não foi possível analisar a imagem",
+        description: err?.message || "Verifique sua conexão ou tente novamente em instantes.",
+      });
     } finally {
       setLoading(false);
     }
