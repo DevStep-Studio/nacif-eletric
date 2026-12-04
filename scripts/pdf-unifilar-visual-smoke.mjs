@@ -89,6 +89,30 @@ const mockSizing = {
     values: [10, 20, 15],
   });
   assert.ok(barEndY >= 70);
+
+  // Rótulos e subtítulo longos (proposta comercial): nada de "Poupan"/"Energi" cortados nem título sobreposto.
+  const chartDoc = new jsPDF({ unit: "mm", format: "a4", compress: false });
+  drawVectorBarChart(chartDoc, {
+    x: 14,
+    y: 20,
+    w: 182,
+    h: 64,
+    title: "RENDIMENTO NO PRIMEIRO ANO (% a.a.) — COMPARATIVO DE INVESTIMENTOS",
+    subtitle: "Retorno percentual no Ano 1 comparando aplicações tradicionais com a usina fotovoltaica",
+    labels: ["Poupança", "Renda Fixa (CDI)", "Energia Solar (Ano 1)", "TIR Projeto (25a)"],
+    values: [6.2, 11.5, 44.8, 0.4],
+    valueFormatter: (v) => `${v}%`,
+  });
+  const chartPdf = chartDoc.output();
+  for (const label of ["Poupan", "Renda Fixa", "Energia Solar", "TIR Projeto"]) {
+    assert.ok(chartPdf.includes(label), `rótulo completo ausente: ${label}`);
+  }
+  assert.ok(!chartPdf.includes("(Energi)"), "rótulo não pode ser cortado em 6 caracteres");
+  assert.ok(chartPdf.includes("(0.4%)"), "barra pequena deve exibir o valor");
+  if (process.env.CHART_PDF_OUT) {
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(process.env.CHART_PDF_OUT, Buffer.from(chartDoc.output("arraybuffer")));
+  }
 }
 
 // 2. Test interactive node A3 vector unifilar export

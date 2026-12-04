@@ -174,10 +174,22 @@ export function drawVectorBarChart(doc, {
   doc.setTextColor(...PDF_THEME.navy);
   txt(doc, title, x + 4, y + 6);
   if (subtitle) {
+    // O subtítulo ocupa apenas o espaço livre à direita do título: reduz a fonte e, se ainda faltar, abrevia.
+    const freeW = w - 8 - doc.getTextWidth(String(title)) - 4;
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(6.8);
     doc.setTextColor(...PDF_THEME.slate500);
-    txt(doc, subtitle, x + w - 4, y + 6, { align: "right" });
+    let size = 6.8;
+    doc.setFontSize(size);
+    while (size > 5.2 && doc.getTextWidth(String(subtitle)) > freeW) {
+      size -= 0.2;
+      doc.setFontSize(size);
+    }
+    let sub = String(subtitle);
+    if (doc.getTextWidth(sub) > freeW) {
+      while (sub.length > 1 && doc.getTextWidth(`${sub}…`) > freeW) sub = sub.slice(0, -1);
+      sub = sub.length > 1 ? `${sub.trimEnd()}…` : "";
+    }
+    if (sub) txt(doc, sub, x + w - 4, y + 6, { align: "right" });
   }
 
   const plotX = x + 13;
@@ -221,7 +233,7 @@ export function drawVectorBarChart(doc, {
     } else {
       doc.setFillColor(...barColor);
       doc.rect(cx - barW / 2, plotY + plotH - barH, barW, barH, "F");
-      if (barH > 2) {
+      if (val > 0) {
         doc.setFont("helvetica", "bold");
         doc.setFontSize(5.4);
         doc.setTextColor(...PDF_THEME.navy);
@@ -232,7 +244,9 @@ export function drawVectorBarChart(doc, {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(5.8);
     doc.setTextColor(...PDF_THEME.slate700);
-    txt(doc, String(lbl).slice(0, 6), cx, plotY + plotH + 5, { align: "center" });
+    // Rótulo completo em até 2 linhas dentro da largura da coluna (antes era cortado em 6 caracteres).
+    const lblLines = doc.splitTextToSize(String(lbl), Math.max(8, slotW - 2)).slice(0, 2);
+    txt(doc, lblLines, cx, plotY + plotH + 4.2, { align: "center", lineHeightFactor: 1.05 });
   });
 
   doc.setDrawColor(...PDF_THEME.slate300);
