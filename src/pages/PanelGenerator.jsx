@@ -88,6 +88,7 @@ import {
   Scissors,
   Wand2,
   BoxSelect,
+  MousePointer2,
 } from "lucide-react";
 
 // ─── CONSTANTES DE DIMENSIONAMENTO DO PAINEL ───────────────────────────────────
@@ -11340,156 +11341,60 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
           {/* COLUNA DO EDITOR VISUAL (SVG CANVAS) */}
           <div className="xl:col-span-8 space-y-4" ref={containerRef}>
             
-            {/* TOOLBAR DO QUADRO (Alinhada em altura e estilo com as abas da direita) */}
+            {/* BARRA SUPERIOR DE STATUS E ZOOM DO QUADRO */}
             <div className="flex min-h-[52px] flex-col justify-center rounded-2xl border border-[#E5EBF1] bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
-              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <Badge
-                      variant={wiringMode ? "destructive" : "secondary"}
-                      className={`h-8 rounded-xl px-3 text-[11px] font-extrabold uppercase tracking-wide ${
-                        marqueeMode
-                          ? "bg-[#DDFCF0] text-[#006F51] border border-[#00D98A]/40"
-                          : wiringMode
-                          ? ""
-                          : "bg-[#F1F5F9] text-[#101828]"
-                      }`}
-                    >
-                      <span
-                        className={`mr-1.5 inline-block h-2 w-2 rounded-full ${
-                          marqueeMode ? "bg-[#00A86B]" : wiringMode ? "bg-white animate-ping" : "bg-[#00A86B]"
-                        }`}
-                      />
-                      {marqueeMode ? "Seleção em Massa" : wiringMode ? "Modo Conexão" : "Modo Navegação"}
-                    </Badge>
-                    <span className="truncate text-xs font-semibold text-[#64748B]">
-                      {marqueeMode
-                        ? "Arraste no quadro para selecionar múltiplos itens"
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="min-w-0 flex items-center gap-2.5">
+                  <Badge
+                    variant={wiringMode ? "destructive" : "secondary"}
+                    className={`h-8 rounded-xl px-3 text-[11px] font-extrabold uppercase tracking-wide shrink-0 ${
+                      marqueeMode
+                        ? "bg-[#DDFCF0] text-[#006F51] border border-[#00D98A]/40"
                         : wiringMode
-                        ? wiringStart
-                          ? "1º borne selecionado — clique no 2º borne"
-                          : "Clique em dois bornes para conectar"
-                        : `${activeBoardDisplayName}${activeBoardDisplayLocation ? ` · ${activeBoardDisplayLocation}` : ""}`}
-                    </span>
-                  </div>
+                        ? ""
+                        : "bg-[#F1F5F9] text-[#101828]"
+                    }`}
+                  >
+                    <span
+                      className={`mr-1.5 inline-block h-2 w-2 rounded-full ${
+                        marqueeMode ? "bg-[#00A86B]" : wiringMode ? "bg-white animate-ping" : "bg-[#00A86B]"
+                      }`}
+                    />
+                    {marqueeMode ? "Seleção em Massa" : wiringMode ? "Modo Conexão" : "Modo Navegação"}
+                  </Badge>
+                  <span className="truncate text-xs font-semibold text-[#64748B]">
+                    {marqueeMode
+                      ? "Arraste no quadro para selecionar múltiplos itens"
+                      : wiringMode
+                      ? wiringStart
+                        ? "1º borne selecionado — clique no 2º borne"
+                        : "Clique em dois bornes para conectar"
+                      : `${activeBoardDisplayName}${activeBoardDisplayLocation ? ` · ${activeBoardDisplayLocation}` : ""}`}
+                  </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-8 rounded-xl border-sky-200 bg-sky-50/70 px-3 text-xs font-bold text-sky-700 hover:bg-sky-100 hover:text-sky-800 transition-all gap-1.5 shadow-2xs disabled:opacity-60"
-                    onClick={handleOptimizeWires}
-                    disabled={optimizingWires || wires.length === 0}
-                    aria-label="Otimizar Fiação"
-                    title="Reorganizar e alinhar automaticamente todos os cabos"
-                  >
-                    {optimizingWires ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-600" />
-                    ) : (
-                      <Wand2 className="h-3.5 w-3.5 text-sky-600" />
-                    )}
-                    <span>{optimizingWires ? "Otimizando..." : "Otimizar Fiação"}</span>
-                  </Button>
-
-                  <div className="hidden sm:block h-5 w-px bg-[#E5EBF1] mx-0.5" />
-
+                <div data-preview-allow="true" className="flex items-center gap-1.5 shrink-0">
                   <div data-preview-allow="true" className="flex items-center rounded-xl border border-[#E5EBF1] bg-[#F8FAFC] p-0.5">
-                    <Button variant="ghost" size="icon" data-preview-allow="true" className="h-7 w-7 rounded-lg" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) - 0.1).toFixed(2)))} aria-label="Diminuir zoom" title="Diminuir zoom">
+                    <Button variant="ghost" size="icon" data-preview-allow="true" className="h-7 w-7 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) - 0.1).toFixed(2)))} aria-label="Diminuir zoom" title="Diminuir zoom">
                       <ZoomOut className="h-3.5 w-3.5" />
                     </Button>
                     <span className="flex h-7 min-w-12 items-center justify-center text-xs font-extrabold text-[#334155] tabular-nums">
                       {Math.round(activeScale * 100)}%
                     </span>
-                    <Button variant="ghost" size="icon" data-preview-allow="true" className="h-7 w-7 rounded-lg" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) + 0.1).toFixed(2)))} aria-label="Aumentar zoom" title="Aumentar zoom">
+                    <Button variant="ghost" size="icon" data-preview-allow="true" className="h-7 w-7 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) + 0.1).toFixed(2)))} aria-label="Aumentar zoom" title="Aumentar zoom">
                       <ZoomIn className="h-3.5 w-3.5" />
                     </Button>
                   </div>
 
-                  <Button variant="outline" size="icon" data-preview-allow="true" className="h-8 w-8 rounded-xl border-[#E5EBF1]" onClick={handleFitViewport} aria-label="Ajustar ao quadro" title="Ajustar ao quadro">
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  </Button>
-
-                  <div className="hidden sm:block h-5 w-px bg-[#E5EBF1] mx-0.5" />
-
-                  <Button
-                    variant={showLegend ? "secondary" : "outline"}
-                    size="sm"
-                    data-preview-allow="true"
-                    className={`h-8 rounded-xl font-bold text-xs gap-1.5 px-2.5 transition-colors ${
-                      showLegend
-                        ? "border border-[#00D98A]/40 bg-[#DDFCF0]/60 text-[#006F51] hover:bg-[#DDFCF0]"
-                        : "border-[#E5EBF1] text-[#64748B] hover:bg-slate-100"
-                    }`}
-                    onClick={() => setShowLegend((current) => !current)}
-                    aria-label={showLegend ? "Ocultar rótulos do quadro" : "Mostrar rótulos do quadro"}
-                    title={showLegend ? "Ocultar rótulos do quadro" : "Mostrar rótulos do quadro"}
-                  >
-                    {showLegend ? <Eye className="h-3.5 w-3.5 text-[#006F51]" /> : <EyeOff className="h-3.5 w-3.5 text-slate-500" />}
-                    <span>Rótulos</span>
-                  </Button>
-                  <Button
-                    variant={showWiringLegendCard ? "default" : "outline"}
-                    size="sm"
-                    className={`h-8 rounded-xl font-bold text-xs gap-1.5 px-2.5 transition-colors ${
-                      showWiringLegendCard
-                        ? "bg-[#031923] text-white hover:bg-[#082732]"
-                        : "border-[#E5EBF1] text-[#475569] hover:bg-slate-100"
-                    }`}
-                    onClick={() => setShowWiringLegendCard((current) => !current)}
-                    aria-label="Alternar quadro de legenda de cores"
-                    title="Exibir ou ocultar card flutuante de legenda das cores no quadro"
-                  >
-                    <Info className="h-3.5 w-3.5" />
-                    <span>Legenda</span>
-                  </Button>
-
-                  <div className="hidden sm:block h-5 w-px bg-[#E5EBF1] mx-0.5" />
-
-                  <Button
-                    variant={marqueeMode ? "default" : "secondary"}
-                    size="icon"
-                    className={`h-8 w-8 rounded-xl transition-all duration-150 ${
-                      marqueeMode
-                        ? "bg-[#00D98A] text-[#031923] hover:bg-[#00C47C] shadow-2xs ring-2 ring-[#00D98A]/35 font-bold"
-                        : "bg-[#F8FAFC] border border-[#E5EBF1] hover:bg-slate-100 text-slate-700"
-                    }`}
-                    onClick={() => {
-                      const nextMode = !marqueeMode;
-                      setMarqueeMode(nextMode);
-                      if (nextMode) {
-                        setWiringMode(false);
-                        setWiringStart("");
-                      }
-                    }}
-                    aria-label={marqueeMode ? "Desativar seleção retangular" : "Seleção retangular em massa (Marquee)"}
-                    title={marqueeMode ? "Desativar seleção retangular" : "Seleção retangular em massa (Marquee)"}
-                  >
-                    <BoxSelect className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    variant={wiringMode ? "destructive" : "secondary"}
-                    size="icon"
-                    className={`h-8 w-8 rounded-xl ${
-                      !wiringMode ? "bg-[#F8FAFC] border border-[#E5EBF1] hover:bg-slate-100 text-slate-700" : ""
-                    }`}
-                    onClick={() => {
-                      setWiringMode(!wiringMode);
-                      setWiringStart("");
-                    }}
-                    aria-label={wiringMode ? "Cancelar fiação" : "Fiação rápida"}
-                    title={wiringMode ? "Cancelar fiação" : "Fiação rápida"}
-                  >
-                    <Cable className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button variant="outline" size="icon" className="h-8 w-8 rounded-xl border-red-200 text-red-500 hover:bg-red-50" onClick={handleClearWires} aria-label="Limpar fiação" title="Limpar fiação">
-                    <Trash2 className="h-3.5 w-3.5" />
+                  <Button variant="outline" size="sm" data-preview-allow="true" className="h-8 rounded-xl border-[#E5EBF1] bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 gap-1.5" onClick={handleFitViewport} aria-label="Ajustar ao quadro" title="Ajustar visualização ao quadro">
+                    <Maximize2 className="h-3.5 w-3.5 text-slate-500" />
+                    <span className="hidden sm:inline">Ajustar</span>
                   </Button>
                 </div>
               </div>
             </div>
 
-            {/* PAINEL DE DESENHO VETORIAL */}
+            {/* PAINEL DE DESENHO VETORIAL + DOCK LATERAL DE FERRAMENTAS */}
             {/* BARRA FLUTUANTE DE EXCLUSÃO EM MASSA (BATCH DELETE) */}
             {(selectedComponentIds.length > 0 || selectedWireIds.length > 0) && (
               <div id="batch-delete-floating-bar" className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/95 px-5 py-2.5 text-white shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -11502,7 +11407,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                     {selectedComponentIds.length + selectedWireIds.length}
                   </Badge>
                   <span className="text-[11px] text-slate-400">
-                    ({selectedComponentIds.length} comp${selectedComponentIds.length !== 1 ? "s" : ""}, ${selectedWireIds.length} fio${selectedWireIds.length !== 1 ? "s" : ""})
+                    ({selectedComponentIds.length} {selectedComponentIds.length === 1 ? "comp" : "comps"}, {selectedWireIds.length} {selectedWireIds.length === 1 ? "fio" : "fios"})
                   </span>
                 </div>
 
@@ -11529,7 +11434,177 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                 </Button>
               </div>
             )}
-            <div id="print-panel-area" ref={panelViewportRef} className="print-panel-area overflow-auto rounded-2xl border border-slate-200 bg-[#eef2f6] p-6 shadow-lg min-h-[600px] flex items-center justify-center">
+
+            <div className="flex flex-col md:flex-row gap-3.5 items-stretch">
+              {/* QUADRO LATERAL DE FERRAMENTAS DO QUADRO (CAD TOOL DOCK) */}
+              <aside
+                aria-label="Ferramentas do Quadro"
+                className="print:hidden md:w-[172px] shrink-0"
+              >
+                <div className="md:sticky md:top-4 rounded-2xl border border-[#DCE5EE] bg-white p-3 shadow-[0_4px_18px_rgba(15,23,42,0.05)] space-y-3.5">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[#00A86B]" />
+                      <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">
+                        Ferramentas
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Grupo 1: Modos de Interação */}
+                  <div className="space-y-1.5">
+                    <span className="block px-1 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Interação
+                    </span>
+                    <div className="grid grid-cols-3 md:grid-cols-1 gap-1.5">
+                      <button
+                        type="button"
+                        data-preview-allow="true"
+                        onClick={() => {
+                          setMarqueeMode(false);
+                          setWiringMode(false);
+                          setWiringStart("");
+                        }}
+                        aria-label="Modo navegação"
+                        title="Mover e selecionar dispositivos individualmente"
+                        className={`flex items-center justify-center md:justify-start gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
+                          !marqueeMode && !wiringMode
+                            ? "border-[#031923] bg-[#031923] text-white shadow-sm"
+                            : "border-slate-200/80 bg-slate-50/70 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
+                        }`}
+                      >
+                        <MousePointer2 className={`h-3.5 w-3.5 shrink-0 ${!marqueeMode && !wiringMode ? "text-[#00D98A]" : "text-slate-500"}`} />
+                        <span className="truncate">Navegar</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextMode = !marqueeMode;
+                          setMarqueeMode(nextMode);
+                          if (nextMode) {
+                            setWiringMode(false);
+                            setWiringStart("");
+                          }
+                        }}
+                        aria-label={marqueeMode ? "Desativar seleção retangular" : "Seleção retangular em massa (Marquee)"}
+                        title={marqueeMode ? "Desativar seleção retangular" : "Arraste para selecionar múltiplos itens"}
+                        className={`flex items-center justify-center md:justify-start gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
+                          marqueeMode
+                            ? "border-[#00C47C] bg-[#00D98A] text-[#031923] shadow-sm ring-2 ring-[#00D98A]/30"
+                            : "border-slate-200/80 bg-slate-50/70 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
+                        }`}
+                      >
+                        <BoxSelect className={`h-3.5 w-3.5 shrink-0 ${marqueeMode ? "text-[#031923]" : "text-slate-500"}`} />
+                        <span className="truncate">Selecionar</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextWiring = !wiringMode;
+                          setWiringMode(nextWiring);
+                          setWiringStart("");
+                          if (nextWiring) setMarqueeMode(false);
+                        }}
+                        aria-label={wiringMode ? "Cancelar fiação" : "Fiação rápida"}
+                        title={wiringMode ? "Cancelar modo de conexão" : "Conectar bornes manualmente com fio"}
+                        className={`flex items-center justify-center md:justify-start gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
+                          wiringMode
+                            ? "border-rose-600 bg-rose-600 text-white shadow-sm ring-2 ring-rose-500/30"
+                            : "border-slate-200/80 bg-slate-50/70 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
+                        }`}
+                      >
+                        <Cable className={`h-3.5 w-3.5 shrink-0 ${wiringMode ? "text-white" : "text-slate-500"}`} />
+                        <span className="truncate">{wiringMode ? "Parar Fio" : "Ligar Fio"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Grupo 2: Fiação Inteligente */}
+                  <div className="space-y-1.5 border-t border-slate-100 pt-3">
+                    <span className="block px-1 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Fiação
+                    </span>
+                    <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={handleOptimizeWires}
+                        disabled={optimizingWires || wires.length === 0}
+                        aria-label="Otimizar Fiação"
+                        title="Reorganizar e alinhar automaticamente todos os cabos nas canaletas"
+                        className="flex items-center justify-center md:justify-start gap-2 rounded-xl border border-sky-200 bg-gradient-to-r from-sky-50 to-cyan-50/80 px-2.5 py-2 text-xs font-extrabold text-sky-800 hover:from-sky-100 hover:to-cyan-100 hover:border-sky-300 shadow-2xs transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {optimizingWires ? (
+                          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-sky-600" />
+                        ) : (
+                          <Wand2 className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+                        )}
+                        <span className="truncate">{optimizingWires ? "Otimizando..." : "Otimizar Fios"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleClearWires}
+                        aria-label="Limpar fiação"
+                        title="Remover todas as ligações visuais de cabos"
+                        className="flex items-center justify-center md:justify-start gap-2 rounded-xl border border-rose-200/90 bg-rose-50/40 px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 transition-all"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">Limpar Fios</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Grupo 3: Camadas e Exibição */}
+                  <div className="space-y-1.5 border-t border-slate-100 pt-3">
+                    <span className="block px-1 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Exibição
+                    </span>
+                    <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
+                      <button
+                        type="button"
+                        data-preview-allow="true"
+                        onClick={() => setShowLegend((current) => !current)}
+                        aria-label={showLegend ? "Ocultar rótulos do quadro" : "Mostrar rótulos do quadro"}
+                        title={showLegend ? "Ocultar títulos e rótulos do quadro" : "Mostrar títulos e rótulos do quadro"}
+                        className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
+                          showLegend
+                            ? "border-[#00D98A]/50 bg-[#DDFCF0]/60 text-[#006F51] hover:bg-[#DDFCF0]"
+                            : "border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          {showLegend ? <Eye className="h-3.5 w-3.5 shrink-0 text-[#006F51]" /> : <EyeOff className="h-3.5 w-3.5 shrink-0 text-slate-400" />}
+                          <span className="truncate">Rótulos</span>
+                        </span>
+                        <span className={`hidden md:inline-block h-2 w-2 rounded-full shrink-0 ${showLegend ? "bg-[#00A86B]" : "bg-slate-300"}`} />
+                      </button>
+
+                      <button
+                        type="button"
+                        data-preview-allow="true"
+                        onClick={() => setShowWiringLegendCard((current) => !current)}
+                        aria-label="Alternar quadro de legenda de cores"
+                        title="Exibir ou ocultar card flutuante de legenda das cores no quadro"
+                        className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
+                          showWiringLegendCard
+                            ? "border-[#031923] bg-[#031923] text-white hover:bg-[#082732]"
+                            : "border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <Info className={`h-3.5 w-3.5 shrink-0 ${showWiringLegendCard ? "text-[#00D98A]" : "text-slate-400"}`} />
+                          <span className="truncate">Legenda</span>
+                        </span>
+                        <span className={`hidden md:inline-block h-2 w-2 rounded-full shrink-0 ${showWiringLegendCard ? "bg-[#00D98A]" : "bg-slate-300"}`} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+
+              <div id="print-panel-area" ref={panelViewportRef} className="print-panel-area flex-1 min-w-0 overflow-auto rounded-2xl border border-slate-200 bg-[#eef2f6] p-6 shadow-lg min-h-[600px] flex items-center justify-center">
               <div
                 style={{
                   width: PANEL_W * activeScale,
@@ -12438,6 +12513,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                     })()}
                   </svg>
                 </div>
+              </div>
               </div>
             </div>
 
