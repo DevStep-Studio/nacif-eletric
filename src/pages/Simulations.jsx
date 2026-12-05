@@ -157,7 +157,7 @@ export default function Simulations() {
               setAiDialogMode("loads");
               setAiDialogOpen(true);
             }}
-            className="h-9 rounded-xl bg-[#5B4AE8] px-3.5 text-xs font-bold text-white shadow-2xs hover:bg-[#4b3bd4]"
+            className="h-9 rounded-xl bg-[#006F51] px-3.5 text-xs font-bold text-white shadow-2xs hover:bg-[#4b3bd4]"
           >
             <Sparkles className="mr-1.5 h-3.5 w-3.5" />
             Assistente Nacif IA
@@ -186,7 +186,7 @@ export default function Simulations() {
         </TabsList>
 
         <TabsContent value="electrical" className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] lg:col-span-5">
+          <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-sm lg:col-span-5">
             <div>
               <h2 className="text-sm font-extrabold text-[#101828]">Parâmetros do Circuito</h2>
               <p className="text-xs text-[#64748B]">Altere os valores para simular corrente, seção e proteção.</p>
@@ -225,7 +225,7 @@ export default function Simulations() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-sm lg:col-span-7">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -298,7 +298,7 @@ export default function Simulations() {
         </TabsContent>
 
         <TabsContent value="solar" className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] lg:col-span-5">
+          <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-sm lg:col-span-5">
             <div>
               <h2 className="text-sm font-extrabold text-[#101828]">Premissas Fotovoltaicas</h2>
               <p className="text-xs text-[#64748B]">Estimativa preliminar com Performance Ratio de 80%.</p>
@@ -320,7 +320,7 @@ export default function Simulations() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-sm lg:col-span-7">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -386,7 +386,7 @@ export default function Simulations() {
 
         <TabsContent value="project">
           {selectedProject && selectedMetrics ? (
-            <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+            <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-extrabold text-[#101828]">{selectedProject.name}</h2>
@@ -402,7 +402,7 @@ export default function Simulations() {
                       setAiDialogMode("nbr5410");
                       setAiDialogOpen(true);
                     }}
-                    className="h-8 rounded-xl bg-[#5B4AE8] px-3 text-xs font-bold text-white hover:bg-[#4b3bd4]"
+                    className="h-8 rounded-xl bg-[#006F51] px-3 text-xs font-bold text-white hover:bg-[#4b3bd4]"
                   >
                     <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
                     Auditoria NBR 5410

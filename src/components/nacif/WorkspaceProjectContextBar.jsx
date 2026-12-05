@@ -24,7 +24,7 @@ export default function WorkspaceProjectContextBar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] lg:flex-row lg:items-center lg:justify-between",
+        "flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3 shadow-sm lg:flex-row lg:items-center lg:justify-between",
         className
       )}
     >

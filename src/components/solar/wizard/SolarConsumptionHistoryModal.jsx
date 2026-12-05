@@ -114,7 +114,7 @@ export default function SolarConsumptionHistoryModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-xl">
+      <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm">
         <DialogHeader className="space-y-1">
           <div className="flex items-center justify-between">
             <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-black text-slate-900">

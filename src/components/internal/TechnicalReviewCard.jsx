@@ -26,7 +26,7 @@ export default function TechnicalReviewCard({
       : "border-[#BEEAD2] bg-[#E5FBF2] text-[#006B50]";
 
   return (
-    <section className="flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+    <section className="flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-sm">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-start gap-2.5">

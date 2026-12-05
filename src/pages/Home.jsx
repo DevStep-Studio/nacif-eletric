@@ -234,7 +234,7 @@ export default function Home() {
                   <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="rounded-xl border-[#E5EBF1] bg-white p-1 shadow-xl text-xs font-semibold">
+              <DropdownMenuContent align="end" className="rounded-xl border-[#E5EBF1] bg-white p-1 shadow-sm text-xs font-semibold">
                 {Object.entries(PERIOD_LABELS).map(([key, label]) => (
                   <DropdownMenuItem
                     key={key}
@@ -264,7 +264,7 @@ export default function Home() {
 
             <Button
               asChild
-              className="h-9 rounded-xl bg-gradient-to-r from-[#00D98A] to-[#00C87F] px-3.5 text-xs font-extrabold text-white shadow-[0_4px_14px_rgba(0,217,138,0.28)] hover:brightness-105 transition"
+              className="h-9 rounded-xl bg-[#031923] px-3.5 text-xs font-semibold text-white hover:bg-[#0b2a38] transition-colors"
             >
               <Link to="/projects/new" data-tour="new-project">
                 <Plus className="mr-1 h-3.5 w-3.5" />
@@ -421,7 +421,7 @@ export default function Home() {
         open={Boolean(projectToDeleteHome)}
         onOpenChange={(open) => !open && setProjectToDeleteHome(null)}
       >
-        <AlertDialogContent className="rounded-2xl border-[#E5EBF1] bg-white p-6 shadow-2xl">
+        <AlertDialogContent className="rounded-2xl border-[#E5EBF1] bg-white p-6 shadow-sm">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-extrabold text-[#101828]">
               Excluir o projeto "{projectToDeleteHome?.name}"?

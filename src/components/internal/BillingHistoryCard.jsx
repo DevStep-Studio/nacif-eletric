@@ -30,7 +30,7 @@ export default function BillingHistoryCard({
   const record = billingData?.subscription || null;
 
   return (
-    <section className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+    <section className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm">
       <div className="flex flex-col gap-2 border-b border-[#E5EBF1] pb-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E5FBF2] text-[#006B50]">

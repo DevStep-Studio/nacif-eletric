@@ -22,7 +22,7 @@ export default function QuickActionsCard({ activeProjectId = null }) {
       icon: Calculator,
       bg: "bg-[#F4F0FF] hover:bg-[#ECE6FE]",
       border: "border-[#E1D8FE]",
-      iconBg: "bg-[#6D4AE8]/16 text-[#5B4AE8]",
+      iconBg: "bg-[#6D4AE8]/16 text-[#006F51]",
     },
     {
       title: "Diagrama unifilar",
@@ -45,7 +45,7 @@ export default function QuickActionsCard({ activeProjectId = null }) {
   ];
 
   return (
-    <div className="flex h-full w-full flex-col rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+    <div className="flex h-full w-full flex-col rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm">
       <div className="flex items-center gap-2">
         <Zap className="h-4 w-4 text-[#00A86B]" />
         <h3 className="text-[14px] font-bold text-[#101828]">Ações rápidas</h3>

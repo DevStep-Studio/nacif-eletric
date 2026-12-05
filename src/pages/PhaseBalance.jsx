@@ -24,7 +24,7 @@ function BalanceTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const item = payload[0]?.payload;
   return (
-    <div className="rounded-[12px] border border-[#CDEFE8] bg-white px-3 py-2 text-sm shadow-[0_14px_40px_rgba(0,100,166,0.14)]">
+    <div className="rounded-[12px] border border-[#CDEFE8] bg-white px-3 py-2 text-sm shadow-sm">
       <p className="font-extrabold text-[#0f1728]">{item.name}</p>
       <p className="mt-1 font-semibold text-[#687386]">Corrente: <span className="text-[#0f1728]">{formatAmp(item.corrente)}</span></p>
       <p className="font-semibold text-[#687386]">Potência: <span className="text-[#0f1728]">{formatKw(item.potencia)}</span></p>
@@ -147,7 +147,7 @@ export default function PhaseBalance() {
         <>
           <WorkspaceProjectContextBar project={project} activeTool="overview" />
           <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="overflow-hidden rounded-2xl border border-[#E5EBF1] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <div className="overflow-hidden rounded-2xl border border-[#E5EBF1] bg-white shadow-sm">
               <div className="border-b border-[#E5EBF1] bg-[#F6F9FC] px-5 py-4">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#006F51]">
                   Resumo técnico
@@ -190,7 +190,7 @@ export default function PhaseBalance() {
                     { label: "Neutro estimado", value: formatAmp(m.neutral_a) },
                     { label: "Proteção geral", value: `DJ ${m.generalBreaker}A · IDR ${m.generalDr}A` },
                   ].map((item) => (
-                    <div key={item.label} className="rounded-[14px] border border-[#CDEFE8] bg-[#F7FBFE] p-4 shadow-[0_10px_24px_rgba(0,100,166,0.035)]">
+                    <div key={item.label} className="rounded-[14px] border border-[#CDEFE8] bg-[#F7FBFE] p-4 shadow-sm">
                       <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#667085]">{item.label}</p>
                       <p className="mt-2 text-[22px] font-extrabold leading-tight text-[#101828]">{item.value}</p>
                     </div>
@@ -200,7 +200,7 @@ export default function PhaseBalance() {
               </div>
             </div>
 
-            <div className="rounded-[18px] border border-[#BCEEE5] bg-[#E8FCF8] p-5 shadow-[0_18px_45px_rgba(0,100,166,0.08)]">
+            <div className="rounded-[18px] border border-[#BCEEE5] bg-[#E8FCF8] p-5 shadow-sm">
               <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#00d8b8]">Carga total</p>
               <p className="mt-3 text-[34px] font-extrabold leading-none text-[#101828]">{formatKw((m.totalPower || 0) / 1000)}</p>
               <p className="mt-3 text-sm font-bold text-[#667085]">Média por fase: {formatAmp(avgI)}</p>
@@ -222,7 +222,7 @@ export default function PhaseBalance() {
               const pct = maxI > 0 ? (I / maxI) * 100 : 0;
               const kw = I * (project?.voltage || 220) / 1000;
               return (
-                <div key={ph} className="relative overflow-hidden rounded-[18px] border border-[#CDEFE8] bg-white p-5 shadow-[0_18px_45px_rgba(0,100,166,0.05)] transition hover:-translate-y-0.5 hover:border-[#BCEEE5] hover:shadow-[0_20px_48px_rgba(0,100,166,0.08)]">
+                <div key={ph} className="relative overflow-hidden rounded-[18px] border border-[#CDEFE8] bg-white p-5 shadow-sm transition hover:border-[#BCEEE5] ">
                   <span className="absolute inset-y-5 left-0 w-1 rounded-r-full" style={{ backgroundColor: PH_COLOR[ph] }} />
                   <div className="flex items-start justify-between gap-3">
                     <div className={`rounded-[12px] border px-3 py-2 ${PH_BG[ph]}`}>
@@ -259,7 +259,7 @@ export default function PhaseBalance() {
           </div>
 
           {/* Gráfico */}
-          <div className="overflow-hidden rounded-[18px] border border-[#BCEEE5] bg-white shadow-[0_18px_45px_rgba(0,100,166,0.06)]">
+          <div className="overflow-hidden rounded-[18px] border border-[#BCEEE5] bg-white shadow-sm">
             <div className="border-b border-[#CDEFE8] bg-[#F7FBFE] px-5 py-4">
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -296,7 +296,7 @@ export default function PhaseBalance() {
 
           {/* Alertas NBR */}
           {m.validations?.length > 0 && (
-            <div className="rounded-[18px] border border-[#BCEEE5] bg-white p-5 shadow-[0_18px_45px_rgba(0,100,166,0.05)]">
+            <div className="rounded-[18px] border border-[#BCEEE5] bg-white p-5 shadow-sm">
               <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#667085]">Validações NBR 5410</p>
               <div className="mt-3 space-y-2">
               {m.validations.map((v, i) => (
@@ -309,7 +309,7 @@ export default function PhaseBalance() {
           )}
 
           {/* Circuitos por fase */}
-          <div className="rounded-[18px] border border-[#BCEEE5] bg-[#F7FBFE] p-5 shadow-[0_18px_45px_rgba(0,100,166,0.055)]">
+          <div className="rounded-[18px] border border-[#BCEEE5] bg-[#F7FBFE] p-5 shadow-sm">
             <div className="mb-4">
               <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#00d8b8]">Distribuição detalhada</p>
               <h2 className="mt-1 text-[22px] font-extrabold text-[#101828]">Circuitos por fase</h2>

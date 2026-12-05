@@ -77,7 +77,7 @@ export default function GlobalSearch({
             <span>Diagrama Unifilar</span>
           </CommandItem>
           <CommandItem onSelect={() => goTo("/simulations")}>
-            <Sparkles className="mr-2 h-4 w-4 text-[#5B4AE8]" />
+            <Sparkles className="mr-2 h-4 w-4 text-[#006F51]" />
             <span>Simulações e Nacif IA</span>
           </CommandItem>
           <CommandItem onSelect={() => goTo("/calculator")}>

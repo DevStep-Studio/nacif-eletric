@@ -53,7 +53,7 @@ export default function RecentProjectsTable({
   }, [projects, sortBy, maxRows]);
 
   return (
-    <div className="flex h-full w-full flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+    <div className="flex h-full w-full flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm">
       <div>
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[14px] font-bold text-[#101828]">Últimos projetos</h3>
@@ -182,7 +182,7 @@ export default function RecentProjectsTable({
                                 <MoreHorizontal className="h-3.5 w-3.5" />
                               </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#E5EBF1] bg-white p-1 shadow-xl text-xs font-semibold">
+                            <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#E5EBF1] bg-white p-1 shadow-sm text-xs font-semibold">
                               <DropdownMenuItem onClick={() => navigate(`/projects/${project.id}`)}>
                                 <Eye className="mr-2 h-3.5 w-3.5 text-[#64748B]" /> Abrir projeto
                               </DropdownMenuItem>

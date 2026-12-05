@@ -204,9 +204,9 @@ export default function NacifAIAssistantDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border-[#E5EBF1] bg-white p-0 shadow-2xl">
+      <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border-[#E5EBF1] bg-white p-0 shadow-sm">
         {/* Header roxo-azul exclusivo da identidade Nacif IA */}
-        <div className="bg-gradient-to-r from-[#5B4AE8] via-[#4F5CEB] to-[#3B82F6] px-6 py-5 text-white">
+        <div className="bg-[#031923] px-6 py-5 text-white">
           <DialogHeader>
             <div className="flex items-center gap-2 text-xs font-bold text-white/85">
               <Sparkles className="h-4 w-4 text-[#00F0A0]" />
@@ -414,7 +414,7 @@ export default function NacifAIAssistantDialog({
                     size="sm"
                     onClick={handleRunLLMExplanation}
                     disabled={aiLoading}
-                    className="h-8 rounded-xl bg-[#5B4AE8] px-3 text-xs font-bold text-white hover:bg-[#4b3bd4]"
+                    className="h-8 rounded-xl bg-[#006F51] px-3 text-xs font-bold text-white hover:bg-[#4b3bd4]"
                   >
                     {aiLoading ? (
                       <>
@@ -444,7 +444,7 @@ export default function NacifAIAssistantDialog({
               )}
 
               {aiNote && (
-                <div className="rounded-xl border border-[#5B4AE8]/25 bg-[#5B4AE8]/5 p-4 text-xs leading-relaxed text-[#101828] whitespace-pre-line">
+                <div className="rounded-xl border border-[#006F51]/25 bg-[#006F51]/5 p-4 text-xs leading-relaxed text-[#101828] whitespace-pre-line">
                   {aiNote}
                 </div>
               )}

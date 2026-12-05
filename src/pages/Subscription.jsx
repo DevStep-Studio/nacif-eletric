@@ -307,7 +307,7 @@ export default function Subscription() {
           onOpenAcademicModal={() => setIsAcademicModalOpen(true)}
         />
 
-        <article className="min-w-0 rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+        <article className="min-w-0 rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-2 border-b border-[#E5EBF1] pb-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-extrabold text-[#101828]">Uso do seu plano</h2>
@@ -337,7 +337,7 @@ export default function Subscription() {
       {/* Escolha seu plano */}
       <section
         id="compare-plans"
-        className="scroll-mt-8 rounded-2xl border border-[#E5EBF1] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)]"
+        className="scroll-mt-8 rounded-2xl border border-[#E5EBF1] bg-white p-5 sm:p-6 shadow-sm"
       >
         <div className="flex flex-col gap-3 border-b border-[#E5EBF1] pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -440,7 +440,7 @@ export default function Subscription() {
       />
 
       {/* Política de Retenção de Projetos */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] md:flex-row md:items-center md:justify-between">
+      <section className="flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E5FBF2] text-[#006B50]">
             <ShieldCheck className="h-[18px] w-[18px] stroke-[2.1]" />

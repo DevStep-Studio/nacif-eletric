@@ -171,7 +171,7 @@ export default function NBRLibrary() {
             return (
               <article
                 key={item.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-[#00D98A]/60"
+                className="flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm transition hover:border-[#00D98A]/60"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">

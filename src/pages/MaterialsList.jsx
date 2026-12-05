@@ -211,7 +211,7 @@ function MaterialProductCard({ material }) {
 
   if (!expanded) {
     return (
-      <article className="rounded-[16px] border border-[#e2e8f0] bg-white p-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.03)] transition duration-150 hover:border-primary/40 hover:shadow-[0_8px_20px_rgba(15,23,42,0.05)] sm:p-4">
+      <article className="rounded-[16px] border border-[#e2e8f0] bg-white p-3.5 shadow-sm transition duration-150 hover:border-primary/40  sm:p-4">
         <div className="grid min-w-0 gap-3.5 lg:grid-cols-[72px_minmax(0,1.45fr)_92px_104px_128px_128px_96px] lg:items-center">
           <a
             href={googleUrl}
@@ -274,7 +274,7 @@ function MaterialProductCard({ material }) {
   }
 
   return (
-    <article className="overflow-hidden rounded-[18px] border border-[#cbd5e1] bg-white shadow-[0_12px_34px_rgba(15,23,42,0.045)]">
+    <article className="overflow-hidden rounded-[18px] border border-[#cbd5e1] bg-white shadow-sm">
       <div className="grid min-w-0 xl:grid-cols-[minmax(0,1fr)_260px]">
         <div className="min-w-0 p-4 sm:p-5">
           <div className="grid min-w-0 gap-4 sm:grid-cols-[118px_minmax(0,1fr)]">
@@ -371,7 +371,7 @@ function MaterialProductCard({ material }) {
             href={bestOffer.url}
             target="_blank"
             rel="noreferrer"
-            className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:brightness-105"
+            className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-extrabold text-primary-foreground shadow-sm transition"
           >
             Comprar
             <ExternalLink className="h-4 w-4" />
@@ -614,12 +614,12 @@ Melhor compra consolidada: ${localInsight.bestSingleSupplier.name} ${formatCurre
               { label: "Economia IA", value: formatCurrency(recommendation.mixedSaving), icon: TrendingDown },
               { label: "Fornecedor destaque", value: bestSupplierName, icon: Store },
             ].map((item) => (
-              <div key={item.label} className="min-w-0 rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5">
+              <div key={item.label} className="min-w-0 rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-sm sm:p-5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#DDFCF0] text-[#006F51]">
                     <item.icon className="h-4.5 w-4.5" />
                   </span>
-                  <span className="rounded-full bg-[#5B4AE8]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#5B4AE8]">IA</span>
+                  <span className="rounded-full bg-[#006F51]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#006F51]">IA</span>
                 </div>
                 <p className="mt-4 truncate text-2xl font-extrabold text-[#101828]">{item.value}</p>
                 <p className="mt-1 text-xs font-semibold text-[#64748B]">{item.label}</p>
@@ -629,7 +629,7 @@ Melhor compra consolidada: ${localInsight.bestSingleSupplier.name} ${formatCurre
 
           <div className="grid min-w-0 gap-5 2xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-4">
-              <div className="min-w-0 rounded-[18px] border border-[#CDEFE8] bg-white p-3 shadow-[0_16px_42px_rgba(15,23,42,0.045)] sm:rounded-[20px] sm:p-4">
+              <div className="min-w-0 rounded-[18px] border border-[#CDEFE8] bg-white p-3 shadow-sm sm:rounded-[20px] sm:p-4">
                 <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(260px,1fr)_auto] xl:items-center">
                   <div className="relative min-w-0">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#6b7280] sm:left-4" />
@@ -671,7 +671,7 @@ Melhor compra consolidada: ${localInsight.bestSingleSupplier.name} ${formatCurre
 
               <div className="space-y-4">
                 {filtered.length === 0 ? (
-                  <div className="rounded-[22px] border border-[#CDEFE8] bg-white p-10 text-center text-sm font-semibold text-[#687386] shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+                  <div className="rounded-[22px] border border-[#CDEFE8] bg-white p-10 text-center text-sm font-semibold text-[#687386] shadow-sm">
                     Nenhum material encontrado.
                   </div>
                 ) : (
@@ -706,7 +706,7 @@ Melhor compra consolidada: ${localInsight.bestSingleSupplier.name} ${formatCurre
             </div>
 
             <aside className="min-w-0 space-y-4">
-              <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+              <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
                 <div className="flex items-start gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] bg-primary/15 text-primary">
                     <Bot className="h-5 w-5" />
@@ -743,7 +743,7 @@ Melhor compra consolidada: ${localInsight.bestSingleSupplier.name} ${formatCurre
                 </Button>
               </section>
 
-              <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+              <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
                 <h3 className="flex items-center gap-2 text-base font-extrabold text-[#0f1728]">
                   <Store className="h-4 w-4 text-primary" />
                   Ranking de fornecedores
@@ -763,7 +763,7 @@ Melhor compra consolidada: ${localInsight.bestSingleSupplier.name} ${formatCurre
                 </div>
               </section>
 
-              <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+              <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
                 <h3 className="flex items-center gap-2 text-base font-extrabold text-[#0f1728]">
                   <TrendingDown className="h-4 w-4 text-primary" />
                   Maiores economias
@@ -781,7 +781,7 @@ Melhor compra consolidada: ${localInsight.bestSingleSupplier.name} ${formatCurre
                 </div>
               </section>
 
-              <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+              <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
                 <h3 className="flex items-center gap-2 text-base font-extrabold text-[#0f1728]">
                   <ShieldCheck className="h-4 w-4 text-primary" />
                   Checklist técnico
@@ -799,7 +799,7 @@ Melhor compra consolidada: ${localInsight.bestSingleSupplier.name} ${formatCurre
           </div>
         </>
       ) : (
-        <div className="rounded-[24px] border border-[#CDEFE8] bg-white p-16 text-center shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+        <div className="rounded-[24px] border border-[#CDEFE8] bg-white p-16 text-center shadow-sm">
           <Package className="mx-auto mb-3 h-12 w-12 text-primary/30" />
           <p className="text-sm font-semibold text-[#687386]">Selecione um projeto para gerar a lista de materiais com cotação IA.</p>
         </div>

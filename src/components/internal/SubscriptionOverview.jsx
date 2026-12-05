@@ -57,7 +57,7 @@ export default function SubscriptionOverview({
     : null;
 
   return (
-    <article className="min-w-0 flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+    <article className="min-w-0 flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div>

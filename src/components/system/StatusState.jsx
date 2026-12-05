@@ -170,7 +170,7 @@ export default function StatusState({
       {/* Discrete Code Badge */}
       {config.code && (
         <div className="mb-3">
-          <span className="inline-block rounded-md border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-[#64748B] shadow-xs">
+          <span className="inline-block text-xs font-medium text-slate-500">
             {config.code}
           </span>
         </div>

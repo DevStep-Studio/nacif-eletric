@@ -145,26 +145,26 @@ export default function SupportWhatsAppWidget() {
         {isOpen && (
           <motion.div
             key="support-whatsapp-card"
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 14, scale: 0.96 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
             role="dialog"
             aria-label="Suporte Nacif Energy via WhatsApp"
-            className="mb-3.5 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#e2e8f0] bg-[#ffffff] text-[#0f172a] shadow-2xl"
+            className="mb-3.5 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#e2e8f0] bg-[#ffffff] text-[#0f172a] shadow-sm"
           >
             {/* Cabeçalho Institucional */}
             <div className="relative overflow-hidden bg-[#031923] px-4 py-3.5 text-white">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-[#00D98A]/20 blur-xl"
+                className="hidden"
               />
               <div className="relative flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#25D366]/20 text-[#25D366] ring-1 ring-[#25D366]/40">
                     <WhatsAppIcon className="h-5 w-5" />
                     <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00F0A0] opacity-75" />
+                      
                       <span className="relative inline-flex h-2.5 w-2.5 rounded-full border-2 border-[#031923] bg-[#00D98A]" />
                     </span>
                   </div>
@@ -173,7 +173,7 @@ export default function SupportWhatsAppWidget() {
                       Suporte Nacif Energy
                     </h3>
                     <p className="flex items-center gap-1.5 truncate text-[11px] font-medium text-slate-300">
-                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#00F0A0]" />
+                      
                       Online • {supportPhoneDisplay}
                     </p>
                   </div>
@@ -264,7 +264,7 @@ export default function SupportWhatsAppWidget() {
               {/* Botão de Ação Principal */}
               <button
                 type="submit"
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-xs sm:text-sm font-extrabold text-white shadow-md shadow-[#25D366]/25 transition-all hover:bg-[#20BD5A] active:scale-[0.99]"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-xs sm:text-sm font-extrabold text-white shadow-md shadow-sm/25 transition-all hover:bg-[#20BD5A] active:scale-[0.99]"
               >
                 <WhatsAppIcon className="h-5 w-5 shrink-0" />
                 <span>Iniciar conversa no WhatsApp</span>
@@ -281,14 +281,12 @@ export default function SupportWhatsAppWidget() {
         aria-expanded={isOpen}
         aria-label="Suporte Nacif via WhatsApp"
         title="Suporte Nacif via WhatsApp"
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.95 }}
-        className="group relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-[#25D366]/40 transition-all duration-300 hover:bg-[#20BD5A] hover:shadow-2xl hover:shadow-[#25D366]/55"
+        className="group relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-colors duration-150 hover:bg-[#20BD5A]"
       >
         {isOpen ? (
           <X className="h-7 w-7 sm:h-8 sm:w-8 stroke-[2.5]" />
         ) : (
-          <WhatsAppIcon className="h-8 w-8 sm:h-9 sm:w-9 text-white transition-transform duration-200 group-hover:scale-105" />
+          <WhatsAppIcon className="h-8 w-8 sm:h-9 sm:w-9 text-white" />
         )}
       </motion.button>
     </div>

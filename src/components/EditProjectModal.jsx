@@ -82,7 +82,7 @@ export default function EditProjectModal({ isOpen, onClose, project, onSuccess }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg rounded-2xl p-6 bg-white border border-[#E5EBF1] shadow-xl">
+      <DialogContent className="max-w-lg rounded-2xl p-6 bg-white border border-[#E5EBF1] shadow-sm">
         <DialogHeader className="space-y-1">
           <div className="flex items-center gap-2 text-[#006F51] font-bold">
             <Edit3 className="h-5 w-5 text-[#00D98A]" />

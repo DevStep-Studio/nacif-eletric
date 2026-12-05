@@ -292,7 +292,7 @@ export default function PreviewModeWrapper({
           data-html2canvas-ignore="true"
           role="region"
           aria-label="Aviso de Modo Visualização"
-          className={`z-[600] flex shrink-0 flex-col gap-2 border-b border-[#9CE5CB] bg-gradient-to-r from-[#E6FBF3] via-[#F2FDF9] to-[#E6FBF3] px-3.5 py-2 text-[#064E3B] shadow-[0_1px_3px_rgba(0,111,81,0.08)] sm:flex-row sm:items-center sm:justify-between ${
+          className={`z-[600] flex shrink-0 flex-col gap-2 border-b border-[#9CE5CB] bg-[#E6FBF3] px-3.5 py-2 text-[#064E3B] shadow-sm sm:flex-row sm:items-center sm:justify-between ${
             immersive ? "" : "sticky top-0 rounded-xl border"
           }`}
         >

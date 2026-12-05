@@ -286,7 +286,7 @@ export default function ReportIssueModal({ open, onOpenChange, onIssueCreated, i
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-2xl">
+      <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-sm">
         {createdIssue ? (
           // Tela de confirmação e sucesso
           <div className="py-8 text-center space-y-4">

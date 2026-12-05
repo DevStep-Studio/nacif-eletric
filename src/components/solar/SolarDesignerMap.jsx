@@ -1923,7 +1923,7 @@ export default function SolarDesignerMap({
       </MapContainer>
 
       {/* Miniaturas / Seletor de Camadas Compacto (Bottom-Left) */}
-      <div className="absolute bottom-4 left-4 z-[500] flex h-9 items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200/90 shadow-md whitespace-nowrap">
+      <div className="absolute bottom-[4.75rem] left-3 md:bottom-4 md:left-4 z-[500] flex h-9 items-center gap-1 bg-white p-1 rounded-xl border border-slate-200/90 shadow-md whitespace-nowrap">
         <button
           type="button"
           onClick={() => onViewModeChange?.("map")}

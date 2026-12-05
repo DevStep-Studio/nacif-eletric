@@ -31,7 +31,7 @@ function CustomBarTooltip({ active, payload, unit }) {
   const item = payload[0].payload;
   const val = unit === "kva" ? item.powerKva : item.powerKw;
   return (
-    <div className="rounded-xl border border-white/10 bg-[#031923] px-3.5 py-2.5 text-xs text-white shadow-xl">
+    <div className="rounded-xl border border-white/10 bg-[#031923] px-3.5 py-2.5 text-xs text-white shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <p className="font-extrabold text-[#00F0A0] text-sm">
           {Number(val || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}{" "}
@@ -54,7 +54,7 @@ function CustomAreaTooltip({ active, payload, metric }) {
   const item = payload[0].payload;
   const val = metric === "cost" ? item.budget : item.demandKw;
   return (
-    <div className="rounded-xl border border-white/10 bg-[#031923] px-3.5 py-2.5 text-xs text-white shadow-xl">
+    <div className="rounded-xl border border-white/10 bg-[#031923] px-3.5 py-2.5 text-xs text-white shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <p className="font-extrabold text-[#00F0A0] text-sm">
           {metric === "cost"
@@ -113,7 +113,7 @@ export function LoadsBarChartCard({ charts, unit = "kva", onUnitChange }) {
   };
 
   return (
-    <div className="flex h-full w-full flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+    <div className="flex h-full w-full flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
@@ -142,7 +142,7 @@ export function LoadsBarChartCard({ charts, unit = "kva", onUnitChange }) {
             onClick={() => onUnitChange?.("kva")}
             className={`rounded-full px-2.5 py-0.5 transition ${
               unit === "kva"
-                ? "bg-[#00D98A] text-[#031923] shadow-[0_2px_6px_rgba(0,217,138,0.28)]"
+                ? "bg-[#00D98A] text-[#031923] shadow-sm"
                 : "text-[#64748B] hover:text-[#101828]"
             }`}
           >
@@ -153,7 +153,7 @@ export function LoadsBarChartCard({ charts, unit = "kva", onUnitChange }) {
             onClick={() => onUnitChange?.("kw")}
             className={`rounded-full px-2.5 py-0.5 transition ${
               unit === "kw"
-                ? "bg-[#00D98A] text-[#031923] shadow-[0_2px_6px_rgba(0,217,138,0.28)]"
+                ? "bg-[#00D98A] text-[#031923] shadow-sm"
                 : "text-[#64748B] hover:text-[#101828]"
             }`}
           >
@@ -262,7 +262,7 @@ export function AverageDemandAreaChartCard({ charts, metric = "demand", onMetric
   };
 
   return (
-    <div className="flex h-full w-full flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+    <div className="flex h-full w-full flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 whitespace-nowrap">
@@ -293,7 +293,7 @@ export function AverageDemandAreaChartCard({ charts, metric = "demand", onMetric
             onClick={() => onMetricChange?.("demand")}
             className={`rounded-full px-2.5 py-0.5 transition ${
               activeMetric === "demand"
-                ? "bg-[#00D98A] text-[#031923] shadow-[0_2px_6px_rgba(0,217,138,0.28)]"
+                ? "bg-[#00D98A] text-[#031923] shadow-sm"
                 : "text-[#64748B] hover:text-[#101828]"
             }`}
           >
@@ -306,7 +306,7 @@ export function AverageDemandAreaChartCard({ charts, metric = "demand", onMetric
             onClick={() => canToggleBudget && onMetricChange?.("cost")}
             className={`rounded-full px-2.5 py-0.5 transition ${
               activeMetric === "cost"
-                ? "bg-[#00D98A] text-[#031923] shadow-[0_2px_6px_rgba(0,217,138,0.28)]"
+                ? "bg-[#00D98A] text-[#031923] shadow-sm"
                 : canToggleBudget
                 ? "text-[#64748B] hover:text-[#101828]"
                 : "cursor-not-allowed opacity-45 text-[#94A3B8]"

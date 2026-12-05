@@ -875,7 +875,7 @@ export default function MemorialDescritivo() {
               { icon: BookOpen,      label: "Circuitos",         value: `${(metrics?.circuits || []).length}` },
               { icon: FileText,      label: "Material (est.)",   value: `R$ ${Number(totalBOM || 0).toFixed(0)}` },
             ].map(k => (
-              <div key={k.label} className="bg-white border border-[#E5EBF1] rounded-2xl p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+              <div key={k.label} className="bg-white border border-[#E5EBF1] rounded-2xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
                   <k.icon className="w-4 h-4 text-[#006F51]" />
                   <span className="text-xs font-semibold text-[#64748B]">{k.label}</span>
@@ -885,7 +885,7 @@ export default function MemorialDescritivo() {
             ))}
           </div>
 
-          <div className="grid gap-4 rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] lg:grid-cols-[220px_minmax(0,1fr)]">
+          <div className="grid gap-4 rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-sm lg:grid-cols-[220px_minmax(0,1fr)]">
             <div className="flex min-h-[112px] items-center justify-center rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-4">
               {logoUrl ? (
                 <img

@@ -97,7 +97,7 @@ export default function SystemPageLayout({
                 )}
                 <div className="space-y-1">
                   {badge && (
-                    <div className="inline-block rounded-full bg-[#DDFCF0] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#006F51]">
+                    <div className="inline-block text-xs font-medium text-slate-500">
                       {badge}
                     </div>
                   )}

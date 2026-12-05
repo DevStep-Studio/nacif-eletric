@@ -70,7 +70,6 @@ import {
   Cable,
   RefreshCw,
   X,
-  PanelTop,
   ChevronLeft,
   ChevronRight,
   Save,
@@ -80,6 +79,11 @@ import {
   AlertTriangle,
   Copy,
   RotateCcw,
+  Undo2,
+  Redo2,
+  PanelRightClose,
+  PanelRightOpen,
+  Pencil,
   Eye,
   EyeOff,
   Activity,
@@ -1656,6 +1660,11 @@ export default function PanelGenerator() {
   const [boardLocationInput, setBoardLocationInput] = useState("");
   const [savingLayout, setSavingLayout] = useState(false);
   const [savedLayout, setSavedLayout] = useState(false);
+  // Estado de persistência exibido no cabeçalho: saved | dirty | saving | error
+  const [saveStatus, setSaveStatus] = useState("saved");
+  const [showBoardDetails, setShowBoardDetails] = useState(false);
+  const [showSidePanel, setShowSidePanel] = useState(true);
+  const [confirmDialog, setConfirmDialog] = useState(null);
   const [scale, setScale] = useState(null);
   const [fitScale, setFitScale] = useState(0.85);
   const [showLegend, setShowLegend] = useState(true);
@@ -1778,7 +1787,7 @@ export default function PanelGenerator() {
     setShowClearWiresModal(false);
     toast({
       title: "Fiação limpa com sucesso",
-      description: "As ligações visuais foram removidas. Componentes, trilhos e parâmetros elétricos foram 100% preservados.",
+      description: "Componentes, trilhos e parâmetros elétricos preservados. Use Desfazer (Ctrl+Z) para restaurar.",
     });
   };
 
@@ -2269,6 +2278,7 @@ export default function PanelGenerator() {
     const targetProjectId = projectId || latestSelectedIdRef.current;
     if (!targetProjectId || isPreviewMode || isDemoPreviewProjectId(targetProjectId)) return false;
     if (!silent) setSavingLayout(true);
+    setSaveStatus("saving");
     const targetBoard = nextBoards.find((board) => board.id === activeId) || nextBoards[0];
     const activeLayout = targetBoard?.layout || { rails: [], wires: [], infrastructure: [] };
     const currentProj = latestProjectRef.current || project;
@@ -2299,9 +2309,11 @@ export default function PanelGenerator() {
     try {
       await backend.entities.Project.update(targetProjectId, updates);
       if (!silent) markPanelLayoutSaved();
+      setSaveStatus(pendingSavePayloadRef.current || nameSaveDebounceTimerRef.current ? "dirty" : "saved");
       return true;
     } catch (err) {
       console.error("Erro ao salvar quadros:", err);
+      setSaveStatus("error");
       return false;
     } finally {
       if (!silent) setSavingLayout(false);
@@ -2472,6 +2484,7 @@ export default function PanelGenerator() {
       await persistPanelBoards(nextBoards, targetBoardId);
     } else {
       pendingSavePayloadRef.current = { boards: nextBoards, activeId: targetBoardId };
+      setSaveStatus("dirty");
       if (autoSaveDebounceTimerRef.current) clearTimeout(autoSaveDebounceTimerRef.current);
       autoSaveDebounceTimerRef.current = setTimeout(async () => {
         if (pendingSavePayloadRef.current) {
@@ -3002,6 +3015,7 @@ export default function PanelGenerator() {
 
   const scheduleNamingPersistence = () => {
     hasDirtyNameSaveRef.current = true;
+    setSaveStatus("dirty");
     if (nameSaveDebounceTimerRef.current) {
       clearTimeout(nameSaveDebounceTimerRef.current);
     }
@@ -3108,11 +3122,19 @@ export default function PanelGenerator() {
     });
   };
 
-  const handleDeleteActiveBoard = () => {
+  const handleDeleteActiveBoard = (options = {}) => {
     if (panelBoards.length <= 1) return;
     const targetBoard = panelBoards.find((board) => board.id === activeBoardId);
     const targetDisplayName = cleanDisplayText(boardNameInput) || cleanDisplayText(targetBoard?.name || "") || "selecionado";
-    if (!window.confirm(`Excluir o quadro "${targetDisplayName}"?`)) return;
+    if (!options.confirmed) {
+      setConfirmDialog({
+        title: `Excluir o quadro "${targetDisplayName}"?`,
+        description: "O quadro, seus trilhos, componentes e fiação serão removidos deste projeto. Esta ação não pode ser desfeita pelo Ctrl+Z.",
+        confirmLabel: "Excluir quadro",
+        onConfirm: () => handleDeleteActiveBoard({ confirmed: true }),
+      });
+      return;
+    }
 
     if (nameSaveDebounceTimerRef.current) {
       clearTimeout(nameSaveDebounceTimerRef.current);
@@ -6925,8 +6947,16 @@ export default function PanelGenerator() {
     }
   };
 
-  const handleResetLayout = () => {
-    if (!window.confirm("Deseja realmente redefinir o quadro elétrico? Isso apagará todas as customizações.")) return;
+  const handleResetLayout = (options = {}) => {
+    if (!options.confirmed) {
+      setConfirmDialog({
+        title: "Redefinir o quadro elétrico?",
+        description: "Trilhos, componentes e fiação voltam ao layout gerado a partir dos circuitos do projeto. Customizações manuais deste quadro serão substituídas (Ctrl+Z desfaz).",
+        confirmLabel: "Redefinir quadro",
+        onConfirm: () => handleResetLayout({ confirmed: true }),
+      });
+      return;
+    }
     const rawLayout = generateDefaultPanelLayout(project, { forceDistribution: true });
     const def = isPrincipalBoard ? mergeSolarLayoutIntoPrincipal(project, rawLayout, { forceRegenerate: true }) : rawLayout;
     setRails(def.rails || []);
@@ -11037,30 +11067,28 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
 
   return (
     <div className="flex h-screen w-screen min-h-screen flex-col overflow-y-auto bg-[#F6F9FC]">
-      {/* ── Studio Top Bar (Dark Emerald Nacif Energy) ── */}
-      <div className="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#031923] px-3 text-white shadow-sm">
-        {/* Esquerda: Botão Voltar para a Home & Seletor de Projeto */}
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              flushPendingPanelSave();
-              navigate("/");
-            }}
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-white/15 bg-[#082732] px-2.5 text-xs font-bold text-white transition hover:border-[#00D98A] hover:bg-[#00D98A] hover:text-[#031923]"
-            title="Voltar para a Home"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Voltar para a Home</span>
-          </Button>
+      {/* ── Cabeçalho compacto do editor (uma linha) ── */}
+      <div className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b border-white/10 bg-[#031923] px-2 sm:px-3 text-white">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => {
+            flushPendingPanelSave();
+            navigate("/");
+          }}
+          className="h-8 w-8 shrink-0 rounded-lg text-white/80 hover:bg-white/10 hover:text-white"
+          title="Voltar para a Home"
+          aria-label="Voltar para a Home"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
 
-          <div className="h-5 w-px bg-white/15 mx-1" />
-
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <Select value={selectedId} onValueChange={handleSelectProject}>
             <SelectTrigger
-              className="h-8 min-w-[180px] max-w-[280px] sm:max-w-[360px] md:max-w-[420px] rounded-lg border-white/15 bg-[#082732] text-xs font-bold text-white shadow-none"
+              className="h-8 w-auto min-w-0 max-w-[38vw] lg:max-w-[300px] rounded-lg border-transparent bg-transparent px-2 text-sm font-semibold text-white shadow-none hover:bg-white/10 focus:ring-1 focus:ring-[#00D98A]/60 [&>span]:truncate"
               title={activeProjectDisplayName}
+              aria-label="Projeto"
             >
               <SelectValue placeholder="Selecionar projeto..." />
             </SelectTrigger>
@@ -11074,181 +11102,127 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
           </Select>
 
           {project && (
-            <span
-              className="hidden items-center gap-1.5 rounded-full border border-[#00D98A]/35 bg-[#082732] px-2.5 py-0.5 text-[11px] font-bold text-[#00F0A0] lg:flex"
-              title={activeBoardDisplayLocation ? `${activeBoardDisplayName} · ${activeBoardDisplayLocation}` : activeBoardDisplayName}
-            >
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00F0A0]" />
-              <span className="truncate max-w-[200px]">
-                {activeBoardDisplayName}
-                {activeBoardDisplayLocation ? ` · ${activeBoardDisplayLocation}` : ""}
+            <>
+              <span className="text-white/30" aria-hidden="true">/</span>
+              {panelBoards.length > 1 ? (
+                <Select value={activeBoardId} onValueChange={handleSelectBoard}>
+                  <SelectTrigger
+                    className="h-8 w-auto min-w-0 max-w-[30vw] lg:max-w-[240px] rounded-lg border-transparent bg-transparent px-2 text-sm font-medium text-white/90 shadow-none hover:bg-white/10 focus:ring-1 focus:ring-[#00D98A]/60 [&>span]:truncate"
+                    aria-label="Quadro em edição"
+                    title="Trocar quadro em edição"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {panelBoards.map((board, boardIndex) => {
+                      const isActive = board.id === activeBoardId;
+                      const label = (isActive ? activeBoardDisplayName : cleanDisplayText(board.name || "")) || getDefaultBoardName(boardIndex);
+                      return (
+                        <SelectItem key={board.id} value={board.id}>
+                          {label}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <span className="truncate px-1 text-sm font-medium text-white/90" title="Quadro em edição">
+                  {activeBoardDisplayName}
+                </span>
+              )}
+              <span className="hidden truncate text-xs text-white/55 lg:inline">
+                {activeBoardDisplayLocation ? `${activeBoardDisplayLocation} · ` : ""}
+                {activeSupplyType} · {project?.voltage || 220} V · {panelBoards.length} {panelBoards.length === 1 ? "quadro" : "quadros"}
               </span>
-            </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowBoardDetails((v) => !v)}
+                className={`h-7 w-7 shrink-0 rounded-lg hover:bg-white/10 hover:text-white ${showBoardDetails ? "bg-white/10 text-white" : "text-white/60"}`}
+                aria-expanded={showBoardDetails}
+                aria-label="Editar dados do projeto e quadros"
+                title="Editar nomes, local e quadros"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </Button>
+            </>
           )}
         </div>
 
-        {/* Direita: Ações Rápidas do Quadro */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
+          {project && (
+            <span className="hidden items-center gap-1.5 text-xs sm:flex" role="status" aria-live="polite">
+              {saveStatus === "saving" || savingLayout ? (
+                <span className="flex items-center gap-1 text-white/70"><Loader2 className="h-3 w-3 animate-spin" />Salvando…</span>
+              ) : saveStatus === "error" ? (
+                <>
+                  <span className="text-rose-300">Erro ao salvar</span>
+                  <button
+                    type="button"
+                    onClick={handleSavePanelLayout}
+                    className="rounded px-1 font-semibold text-white underline underline-offset-2 hover:text-[#00F0A0]"
+                  >
+                    Tentar de novo
+                  </button>
+                </>
+              ) : saveStatus === "dirty" ? (
+                <span className="text-amber-200/90">Não salvo</span>
+              ) : (
+                <span className="text-white/55">Salvo</span>
+              )}
+            </span>
+          )}
+
           <Button
             size="sm"
-            className="h-8 rounded-lg bg-[#00D98A] px-3 text-xs font-extrabold text-[#031923] hover:bg-[#00F0A0] shadow-xs"
+            className="h-8 rounded-lg bg-[#00D98A] px-3 text-xs font-bold text-[#031923] hover:bg-[#00F0A0]"
             onClick={handleSavePanelLayout}
             disabled={!selectedId || savingLayout}
             title="Salvar alterações no projeto"
           >
-            {savingLayout ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : savedLayout ? <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> : <Save className="mr-1 h-3.5 w-3.5" />}
-            <span>{savingLayout ? "Salvando..." : savedLayout ? "Salvo" : "Salvar"}</span>
+            {savingLayout ? <Loader2 className="h-3.5 w-3.5 animate-spin sm:mr-1" /> : savedLayout ? <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" /> : <Save className="h-3.5 w-3.5 sm:mr-1" />}
+            <span className="hidden sm:inline">Salvar</span>
           </Button>
 
           <Button
             variant="outline"
             size="sm"
-            className="h-8 rounded-lg border-white/15 bg-[#082732] px-2.5 text-xs font-bold text-white hover:bg-white/15 hover:text-white"
+            className="h-8 rounded-lg border-white/15 bg-transparent px-2.5 text-xs font-semibold text-white hover:bg-white/10 hover:text-white"
             onClick={handleExportSvg}
-            title="Exportar Imagem do Quadro"
+            title="Exportar imagem do quadro"
           >
-            <Download className="mr-1 h-3.5 w-3.5 text-[#00F0A0]" />
+            <Download className="h-3.5 w-3.5 sm:mr-1" />
             <span className="hidden sm:inline">Exportar</span>
           </Button>
 
           <Button
-            size="sm"
-            variant="outline"
-            className="h-8 rounded-lg border-white/15 bg-[#082732] px-2.5 text-xs font-bold text-white hover:bg-white/15 hover:text-white"
+            size="icon"
+            variant="ghost"
+            className="hidden h-8 w-8 rounded-lg text-white/70 hover:bg-white/10 hover:text-white md:inline-flex"
             onClick={() => navigate(selectedId ? `/planta-ia?project=${selectedId}` : "/planta-ia")}
             title="Abrir Planta Elétrica"
+            aria-label="Abrir Planta Elétrica"
           >
-            <LayoutGrid className="mr-1 h-3.5 w-3.5 text-[#00F0A0]" />
-            <span className="hidden md:inline">Planta IA</span>
+            <LayoutGrid className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      <div className="flex-1 p-3 md:p-4 space-y-4">
+      <div className="flex-1 p-2 md:p-3 space-y-3">
 
       {project && (
-        <section className="overflow-hidden rounded-2xl border border-[#E5EBF1] bg-white p-4 sm:p-5 shadow-[0_2px_8px_rgba(16,24,40,0.04)]">
-          {/* Linha Superior: Destaque Principal do Projeto Ativo + Resumo Técnico + Ações de Quadro */}
-          <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex min-w-0 items-center gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#BCEFE0] bg-gradient-to-br from-[#DDFCF0] to-[#C2F7E2] text-[#006F51] shadow-2xs">
-                <PanelTop className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#031923] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#00F0A0]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#00F0A0]" />
-                    Projeto Ativo
-                  </span>
-                  <span className="rounded-md border border-[#E5EBF1] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-bold text-[#475569]">
-                    {activeSupplyType} · {project?.voltage || 220}V
-                  </span>
-                  <span className="rounded-md border border-[#BCEFE0] bg-[#DDFCF0]/60 px-2 py-0.5 text-[10px] font-extrabold text-[#006F51]">
-                    {panelBoards.length} {panelBoards.length === 1 ? "quadro cadastrado" : "quadros cadastrados"}
-                  </span>
-                </div>
-                <h1
-                  className="mt-1 truncate text-lg sm:text-[21px] font-extrabold tracking-tight text-[#101828] leading-tight"
-                  title={activeProjectDisplayName}
-                >
-                  {activeProjectDisplayName}
-                </h1>
-              </div>
-            </div>
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 md:hidden">
+          Edição completa do quadro precisa de uma tela maior. Aqui você pode visualizar e exportar.
+        </div>
+      )}
 
-            {/* Indicadores do Quadro Ativo + Botões de Gestão */}
-            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E5EBF1] bg-[#F8FAFC] p-1.5 text-xs font-bold">
-                <span className="rounded-lg bg-white px-2.5 py-1 text-[#101828] shadow-2xs tabular-nums">
-                  {rails.length} {rails.length === 1 ? "trilho" : "trilhos"}
-                </span>
-                <span className="rounded-lg bg-[#DDFCF0] px-2.5 py-1 text-[#006F51] tabular-nums">
-                  {getBoardUsedModules(activeBoard)} / {rails.length * 18} DIN
-                </span>
-                <span className="rounded-lg bg-white px-2.5 py-1 text-[#475569] shadow-2xs tabular-nums">
-                  {visibleWires.length} {visibleWires.length === 1 ? "cabo" : "cabos"}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-9 rounded-xl border-[#00D98A]/50 bg-[#DDFCF0]/40 px-3 text-xs font-extrabold text-[#006F51] hover:bg-[#DDFCF0] hover:border-[#00D98A]"
-                  onClick={handleAddBoard}
-                >
-                  <Plus className="mr-1.5 h-3.5 w-3.5" />
-                  Novo Quadro
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-9 rounded-xl border-red-200 px-3 text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-45"
-                  onClick={handleDeleteActiveBoard}
-                  disabled={panelBoards.length <= 1}
-                  title={panelBoards.length <= 1 ? "O projeto deve possuir pelo menos 1 quadro" : "Excluir quadro ativo"}
-                >
-                  <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                  Excluir
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* Linha Inferior: Seletor de Quadros (Esquerda) + Campos Rotulados de Edição (Direita) */}
-          <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#E5EBF1] pt-4 lg:grid-cols-12 lg:items-end">
-            {/* Coluna 1 (4 cols): Seletor de Quadros do Projeto */}
-            <div className="space-y-1.5 lg:col-span-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#64748B]">
-                  Quadro em Edição
-                </span>
-                <span className="text-[10.5px] font-bold text-[#00A86B]">
-                  {activeBoardDisplayName}
-                </span>
-              </div>
-              <div className="flex gap-2 overflow-x-auto pb-0.5">
-                {panelBoards.map((board, boardIndex) => {
-                  const isActive = board.id === activeBoardId;
-                  const usedModules = getBoardUsedModules(board);
-                  const railsCount = isActive ? rails.length : (board.layout?.rails?.length || 0);
-                  const boardTitle = (isActive ? activeBoardDisplayName : cleanDisplayText(board.name || "")) || getDefaultBoardName(boardIndex);
-                  const boardSector = isActive ? activeBoardDisplayLocation : cleanDisplayText(board.location || "");
-                  return (
-                    <button
-                      key={board.id}
-                      type="button"
-                      onClick={() => handleSelectBoard(board.id)}
-                      title={boardSector ? `${boardTitle} — ${boardSector}` : boardTitle}
-                      className={`flex min-w-[175px] flex-1 items-center justify-between gap-2.5 rounded-xl border px-3 py-2 text-left transition ${
-                        isActive
-                          ? "border-[#00D98A] bg-[#DDFCF0]/55 text-[#031923] shadow-2xs ring-1 ring-[#00D98A]/30"
-                          : "border-[#E5EBF1] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:bg-white"
-                      }`}
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-xs font-extrabold text-[#101828]">{boardTitle}</span>
-                        <span className="mt-0.5 block truncate text-[10.5px] font-semibold text-[#64748B]">
-                          {boardSector ? `${boardSector} · ` : ""}{railsCount} trilhos · {usedModules} DIN
-                        </span>
-                      </span>
-                      <span
-                        className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                          isActive ? "bg-[#00A86B] ring-4 ring-[#00D98A]/20" : "bg-slate-300"
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Coluna 2 (8 cols): 3 Campos Rotulados (Nome do Projeto, Nome do Quadro, Local / Setor) */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-8">
-              <div className="space-y-1.5">
+      {project && showBoardDetails && (
+        <section className="rounded-xl border border-[#E5EBF1] bg-white p-3" aria-label="Dados do projeto e do quadro">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="space-y-1">
                 <Label
                   htmlFor="panel-project-name-input"
-                  className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#64748B]"
+                  className="text-[11px] font-semibold text-[#64748B]"
                 >
                   Nome do Projeto
                 </Label>
@@ -11267,15 +11241,15 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                   autoComplete="off"
                   spellCheck={false}
                   maxLength={120}
-                  className="h-10 rounded-xl border-[#E5EBF1] bg-[#F8FAFC] px-3 text-xs sm:text-[13px] font-extrabold text-[#101828] focus:bg-white"
+                  className="h-8 rounded-lg border-[#E5EBF1] bg-[#F8FAFC] px-3 text-xs sm:text-[13px] font-extrabold text-[#101828] focus:bg-white"
                   placeholder="Nome do projeto"
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Label
                   htmlFor="panel-board-name-input"
-                  className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#64748B]"
+                  className="text-[11px] font-semibold text-[#64748B]"
                 >
                   Nome do Quadro
                 </Label>
@@ -11294,15 +11268,15 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                   autoComplete="off"
                   spellCheck={false}
                   maxLength={80}
-                  className="h-10 rounded-xl border-[#E5EBF1] bg-[#F8FAFC] px-3 text-xs sm:text-[13px] font-extrabold text-[#101828] focus:bg-white"
+                  className="h-8 rounded-lg border-[#E5EBF1] bg-[#F8FAFC] px-3 text-xs sm:text-[13px] font-extrabold text-[#101828] focus:bg-white"
                   placeholder="Ex: QD-01 Principal"
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Label
                   htmlFor="panel-board-location-input"
-                  className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#64748B]"
+                  className="text-[11px] font-semibold text-[#64748B]"
                 >
                   Local / Setor
                 </Label>
@@ -11321,10 +11295,31 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
                   autoComplete="off"
                   spellCheck={false}
                   maxLength={80}
-                  className="h-10 rounded-xl border-[#E5EBF1] bg-[#F8FAFC] px-3 text-xs sm:text-[13px] font-semibold text-[#334155] focus:bg-white"
+                  className="h-8 rounded-lg border-[#E5EBF1] bg-[#F8FAFC] px-3 text-xs sm:text-[13px] font-semibold text-[#334155] focus:bg-white"
                   placeholder="Ex: Entrada / Distribuição"
                 />
               </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF2F6] pt-3 text-xs text-[#64748B]">
+            <span className="tabular-nums">
+              {rails.length} {rails.length === 1 ? "trilho" : "trilhos"} · {getBoardUsedModules(activeBoard)} / {rails.length * 18} DIN · {visibleWires.length} {visibleWires.length === 1 ? "cabo" : "cabos"}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold" onClick={handleAddBoard}>
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                Novo quadro
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700"
+                onClick={handleDeleteActiveBoard}
+                disabled={panelBoards.length <= 1}
+                title={panelBoards.length <= 1 ? "O projeto deve possuir pelo menos 1 quadro" : "Excluir quadro ativo"}
+              >
+                <Trash2 className="mr-1 h-3.5 w-3.5" />
+                Excluir quadro
+              </Button>
             </div>
           </div>
         </section>
@@ -11337,61 +11332,109 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
           <p className="text-slate-500 text-sm mt-1 max-w-md mx-auto">Selecione um projeto no topo para carregar o editor visual do quadro de distribuição elétrico.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
           {/* COLUNA DO EDITOR VISUAL (SVG CANVAS) */}
-          <div className="xl:col-span-8 space-y-4" ref={containerRef}>
+          <div className={`${showSidePanel ? "lg:col-span-8 xl:col-span-9" : "lg:col-span-12"} min-w-0 space-y-3`} ref={containerRef}>
             
-            {/* BARRA SUPERIOR DE STATUS E ZOOM DO QUADRO */}
-            <div className="flex min-h-[52px] flex-col justify-center rounded-2xl border border-[#E5EBF1] bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="min-w-0 flex items-center gap-2.5">
-                  <Badge
-                    variant={wiringMode ? "destructive" : "secondary"}
-                    className={`h-8 rounded-xl px-3 text-[11px] font-extrabold uppercase tracking-wide shrink-0 ${
-                      marqueeMode
-                        ? "bg-[#DDFCF0] text-[#006F51] border border-[#00D98A]/40"
-                        : wiringMode
-                        ? ""
-                        : "bg-[#F1F5F9] text-[#101828]"
+            {/* BARRA DE FERRAMENTAS COMPACTA DO QUADRO */}
+            <div data-preview-allow="true" className="print:hidden flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-[#E5EBF1] bg-white px-2 py-1.5">
+              <div role="radiogroup" aria-label="Modo de interação" className="flex items-center rounded-lg bg-[#F1F5F9] p-0.5">
+                {[
+                  { id: "nav", label: "Navegar", icon: MousePointer2, active: !marqueeMode && !wiringMode, title: "Mover e selecionar dispositivos" },
+                  { id: "select", label: "Selecionar", icon: BoxSelect, active: marqueeMode, title: "Arraste para selecionar vários itens" },
+                  { id: "wire", label: "Ligar fio", icon: Cable, active: wiringMode, title: "Conectar dois bornes com um fio" },
+                ].map(({ id, label, icon: Icon, active, title }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    data-preview-allow={id === "nav" ? "true" : undefined}
+                    title={title}
+                    onClick={() => {
+                      setMarqueeMode(id === "select");
+                      setWiringMode(id === "wire");
+                      setWiringStart("");
+                    }}
+                    className={`flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                      active ? "bg-white text-[#031923] shadow-sm ring-1 ring-[#CBD5E1]" : "text-[#64748B] hover:text-[#101828]"
                     }`}
                   >
-                    <span
-                      className={`mr-1.5 inline-block h-2 w-2 rounded-full ${
-                        marqueeMode ? "bg-[#00A86B]" : wiringMode ? "bg-white animate-ping" : "bg-[#00A86B]"
-                      }`}
-                    />
-                    {marqueeMode ? "Seleção em Massa" : wiringMode ? "Modo Conexão" : "Modo Navegação"}
-                  </Badge>
-                  <span className="truncate text-xs font-semibold text-[#64748B]">
-                    {marqueeMode
-                      ? "Arraste no quadro para selecionar múltiplos itens"
-                      : wiringMode
-                      ? wiringStart
-                        ? "1º borne selecionado — clique no 2º borne"
-                        : "Clique em dois bornes para conectar"
-                      : `${activeBoardDisplayName}${activeBoardDisplayLocation ? ` · ${activeBoardDisplayLocation}` : ""}`}
-                  </span>
-                </div>
-
-                <div data-preview-allow="true" className="flex items-center gap-1.5 shrink-0">
-                  <div data-preview-allow="true" className="flex items-center rounded-xl border border-[#E5EBF1] bg-[#F8FAFC] p-0.5">
-                    <Button variant="ghost" size="icon" data-preview-allow="true" className="h-7 w-7 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) - 0.1).toFixed(2)))} aria-label="Diminuir zoom" title="Diminuir zoom">
-                      <ZoomOut className="h-3.5 w-3.5" />
-                    </Button>
-                    <span className="flex h-7 min-w-12 items-center justify-center text-xs font-extrabold text-[#334155] tabular-nums">
-                      {Math.round(activeScale * 100)}%
-                    </span>
-                    <Button variant="ghost" size="icon" data-preview-allow="true" className="h-7 w-7 rounded-lg text-slate-600 hover:bg-white hover:text-slate-900" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) + 0.1).toFixed(2)))} aria-label="Aumentar zoom" title="Aumentar zoom">
-                      <ZoomIn className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-
-                  <Button variant="outline" size="sm" data-preview-allow="true" className="h-8 rounded-xl border-[#E5EBF1] bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 gap-1.5" onClick={handleFitViewport} aria-label="Ajustar ao quadro" title="Ajustar visualização ao quadro">
-                    <Maximize2 className="h-3.5 w-3.5 text-slate-500" />
-                    <span className="hidden sm:inline">Ajustar</span>
-                  </Button>
-                </div>
+                    <Icon className={`h-3.5 w-3.5 ${active ? (id === "wire" ? "text-rose-600" : "text-[#00A86B]") : ""}`} />
+                    <span className="hidden sm:inline">{label}</span>
+                  </button>
+                ))}
               </div>
+
+              <div className="flex items-center">
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-slate-600" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"
+                  onClick={() => { if (!undoLayout()) toast({ title: "Nada para desfazer" }); }}>
+                  <Undo2 className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-slate-600" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer"
+                  onClick={() => { if (!redoLayout()) toast({ title: "Nada para refazer" }); }}>
+                  <Redo2 className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <span className="hidden h-5 w-px bg-[#E5EBF1] sm:block" aria-hidden="true" />
+
+              <div className="flex items-center gap-0.5">
+                <Button variant="ghost" size="sm" className="h-8 rounded-lg px-2 text-xs font-semibold text-slate-700" onClick={handleOptimizeWires}
+                  disabled={optimizingWires || wires.length === 0} title="Reorganizar os percursos dos cabos nas canaletas (Ctrl+Z desfaz)">
+                  {optimizingWires ? <Loader2 className="h-3.5 w-3.5 animate-spin lg:mr-1" /> : <Wand2 className="h-3.5 w-3.5 lg:mr-1" />}
+                  <span className="hidden lg:inline">Organizar fios</span>
+                </Button>
+                <Button variant="ghost" size="sm" className="h-8 rounded-lg px-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700" onClick={handleClearWires}
+                  disabled={wires.length === 0} title="Remover todas as ligações visuais (pede confirmação)">
+                  <Trash2 className="h-3.5 w-3.5 lg:mr-1" />
+                  <span className="hidden lg:inline">Limpar fios</span>
+                </Button>
+              </div>
+
+              <span className="hidden h-5 w-px bg-[#E5EBF1] sm:block" aria-hidden="true" />
+
+              <div className="flex items-center gap-0.5">
+                <Button variant="ghost" size="sm" data-preview-allow="true" aria-pressed={showLegend}
+                  className={`h-8 rounded-lg px-2 text-xs font-semibold ${showLegend ? "text-[#006F51]" : "text-slate-500"}`}
+                  onClick={() => setShowLegend((c) => !c)} title={showLegend ? "Ocultar rótulos" : "Mostrar rótulos"}>
+                  {showLegend ? <Eye className="h-3.5 w-3.5 lg:mr-1" /> : <EyeOff className="h-3.5 w-3.5 lg:mr-1" />}
+                  <span className="hidden lg:inline">Rótulos</span>
+                </Button>
+                <Button variant="ghost" size="sm" data-preview-allow="true" aria-pressed={showWiringLegendCard}
+                  className={`h-8 rounded-lg px-2 text-xs font-semibold ${showWiringLegendCard ? "bg-[#F1F5F9] text-[#031923]" : "text-slate-500"}`}
+                  onClick={() => setShowWiringLegendCard((c) => !c)} title="Legenda de cores (arraste para mover)">
+                  <Info className="h-3.5 w-3.5 lg:mr-1" />
+                  <span className="hidden lg:inline">Legenda</span>
+                </Button>
+              </div>
+
+              <div data-preview-allow="true" className="ml-auto flex items-center gap-0.5">
+                <Button variant="ghost" size="icon" data-preview-allow="true" className="h-8 w-8 rounded-lg text-slate-600" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) - 0.1).toFixed(2)))} aria-label="Diminuir zoom" title="Diminuir zoom">
+                  <ZoomOut className="h-4 w-4" />
+                </Button>
+                <span className="w-11 text-center text-xs font-semibold tabular-nums text-[#334155]">{Math.round(activeScale * 100)}%</span>
+                <Button variant="ghost" size="icon" data-preview-allow="true" className="h-8 w-8 rounded-lg text-slate-600" onClick={() => setScale(s => clampPanelScale(+((s ?? fitScale) + 0.1).toFixed(2)))} aria-label="Aumentar zoom" title="Aumentar zoom">
+                  <ZoomIn className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" data-preview-allow="true" className="h-8 w-8 rounded-lg text-slate-600" onClick={handleFitViewport} aria-label="Ajustar à tela" title="Ajustar à tela">
+                  <Maximize2 className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" data-preview-allow="true" className="hidden h-8 w-8 rounded-lg text-slate-600 lg:inline-flex" onClick={() => setShowSidePanel((v) => !v)}
+                  aria-label={showSidePanel ? "Recolher painel lateral" : "Mostrar painel lateral"} title={showSidePanel ? "Recolher painel" : "Mostrar painel"}>
+                  {showSidePanel ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
+                </Button>
+              </div>
+
+              {(wiringMode || marqueeMode) && (
+                <p className="w-full px-1 text-xs text-[#64748B]" role="status">
+                  {marqueeMode
+                    ? "Arraste no quadro para selecionar vários itens. Esc cancela."
+                    : wiringStart
+                    ? "1º borne escolhido. Clique no 2º borne para criar o fio. Esc cancela."
+                    : "Clique em dois bornes para criar um fio. Esc cancela."}
+                </p>
+              )}
             </div>
 
             {/* PAINEL DE DESENHO VETORIAL + DOCK LATERAL DE FERRAMENTAS */}
@@ -11436,176 +11479,10 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
             )}
 
             <div className="flex flex-col md:flex-row gap-3.5 items-stretch">
-              {/* QUADRO LATERAL DE FERRAMENTAS DO QUADRO (CAD TOOL DOCK) */}
-              <aside
-                aria-label="Ferramentas do Quadro"
-                className="print:hidden md:w-[172px] shrink-0"
-              >
-                <div className="md:sticky md:top-4 rounded-2xl border border-[#DCE5EE] bg-white p-3 shadow-[0_4px_18px_rgba(15,23,42,0.05)] space-y-3.5">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-[#00A86B]" />
-                      <span className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">
-                        Ferramentas
-                      </span>
-                    </div>
-                  </div>
 
-                  {/* Grupo 1: Modos de Interação */}
-                  <div className="space-y-1.5">
-                    <span className="block px-1 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
-                      Interação
-                    </span>
-                    <div className="grid grid-cols-3 md:grid-cols-1 gap-1.5">
-                      <button
-                        type="button"
-                        data-preview-allow="true"
-                        onClick={() => {
-                          setMarqueeMode(false);
-                          setWiringMode(false);
-                          setWiringStart("");
-                        }}
-                        aria-label="Modo navegação"
-                        title="Mover e selecionar dispositivos individualmente"
-                        className={`flex items-center justify-center md:justify-start gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
-                          !marqueeMode && !wiringMode
-                            ? "border-[#031923] bg-[#031923] text-white shadow-sm"
-                            : "border-slate-200/80 bg-slate-50/70 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
-                        }`}
-                      >
-                        <MousePointer2 className={`h-3.5 w-3.5 shrink-0 ${!marqueeMode && !wiringMode ? "text-[#00D98A]" : "text-slate-500"}`} />
-                        <span className="truncate">Navegar</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nextMode = !marqueeMode;
-                          setMarqueeMode(nextMode);
-                          if (nextMode) {
-                            setWiringMode(false);
-                            setWiringStart("");
-                          }
-                        }}
-                        aria-label={marqueeMode ? "Desativar seleção retangular" : "Seleção retangular em massa (Marquee)"}
-                        title={marqueeMode ? "Desativar seleção retangular" : "Arraste para selecionar múltiplos itens"}
-                        className={`flex items-center justify-center md:justify-start gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
-                          marqueeMode
-                            ? "border-[#00C47C] bg-[#00D98A] text-[#031923] shadow-sm ring-2 ring-[#00D98A]/30"
-                            : "border-slate-200/80 bg-slate-50/70 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
-                        }`}
-                      >
-                        <BoxSelect className={`h-3.5 w-3.5 shrink-0 ${marqueeMode ? "text-[#031923]" : "text-slate-500"}`} />
-                        <span className="truncate">Selecionar</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nextWiring = !wiringMode;
-                          setWiringMode(nextWiring);
-                          setWiringStart("");
-                          if (nextWiring) setMarqueeMode(false);
-                        }}
-                        aria-label={wiringMode ? "Cancelar fiação" : "Fiação rápida"}
-                        title={wiringMode ? "Cancelar modo de conexão" : "Conectar bornes manualmente com fio"}
-                        className={`flex items-center justify-center md:justify-start gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
-                          wiringMode
-                            ? "border-rose-600 bg-rose-600 text-white shadow-sm ring-2 ring-rose-500/30"
-                            : "border-slate-200/80 bg-slate-50/70 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
-                        }`}
-                      >
-                        <Cable className={`h-3.5 w-3.5 shrink-0 ${wiringMode ? "text-white" : "text-slate-500"}`} />
-                        <span className="truncate">{wiringMode ? "Parar Fio" : "Ligar Fio"}</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Grupo 2: Fiação Inteligente */}
-                  <div className="space-y-1.5 border-t border-slate-100 pt-3">
-                    <span className="block px-1 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
-                      Fiação
-                    </span>
-                    <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={handleOptimizeWires}
-                        disabled={optimizingWires || wires.length === 0}
-                        aria-label="Otimizar Fiação"
-                        title="Reorganizar e alinhar automaticamente todos os cabos nas canaletas"
-                        className="flex items-center justify-center md:justify-start gap-2 rounded-xl border border-sky-200 bg-gradient-to-r from-sky-50 to-cyan-50/80 px-2.5 py-2 text-xs font-extrabold text-sky-800 hover:from-sky-100 hover:to-cyan-100 hover:border-sky-300 shadow-2xs transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        {optimizingWires ? (
-                          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-sky-600" />
-                        ) : (
-                          <Wand2 className="h-3.5 w-3.5 shrink-0 text-sky-600" />
-                        )}
-                        <span className="truncate">{optimizingWires ? "Otimizando..." : "Otimizar Fios"}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleClearWires}
-                        aria-label="Limpar fiação"
-                        title="Remover todas as ligações visuais de cabos"
-                        className="flex items-center justify-center md:justify-start gap-2 rounded-xl border border-rose-200/90 bg-rose-50/40 px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 transition-all"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">Limpar Fios</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Grupo 3: Camadas e Exibição */}
-                  <div className="space-y-1.5 border-t border-slate-100 pt-3">
-                    <span className="block px-1 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
-                      Exibição
-                    </span>
-                    <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
-                      <button
-                        type="button"
-                        data-preview-allow="true"
-                        onClick={() => setShowLegend((current) => !current)}
-                        aria-label={showLegend ? "Ocultar rótulos do quadro" : "Mostrar rótulos do quadro"}
-                        title={showLegend ? "Ocultar títulos e rótulos do quadro" : "Mostrar títulos e rótulos do quadro"}
-                        className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
-                          showLegend
-                            ? "border-[#00D98A]/50 bg-[#DDFCF0]/60 text-[#006F51] hover:bg-[#DDFCF0]"
-                            : "border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          {showLegend ? <Eye className="h-3.5 w-3.5 shrink-0 text-[#006F51]" /> : <EyeOff className="h-3.5 w-3.5 shrink-0 text-slate-400" />}
-                          <span className="truncate">Rótulos</span>
-                        </span>
-                        <span className={`hidden md:inline-block h-2 w-2 rounded-full shrink-0 ${showLegend ? "bg-[#00A86B]" : "bg-slate-300"}`} />
-                      </button>
-
-                      <button
-                        type="button"
-                        data-preview-allow="true"
-                        onClick={() => setShowWiringLegendCard((current) => !current)}
-                        aria-label="Alternar quadro de legenda de cores"
-                        title="Exibir ou ocultar card flutuante de legenda das cores no quadro"
-                        className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-bold transition-all border ${
-                          showWiringLegendCard
-                            ? "border-[#031923] bg-[#031923] text-white hover:bg-[#082732]"
-                            : "border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <Info className={`h-3.5 w-3.5 shrink-0 ${showWiringLegendCard ? "text-[#00D98A]" : "text-slate-400"}`} />
-                          <span className="truncate">Legenda</span>
-                        </span>
-                        <span className={`hidden md:inline-block h-2 w-2 rounded-full shrink-0 ${showWiringLegendCard ? "bg-[#00D98A]" : "bg-slate-300"}`} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </aside>
-
-              <div id="print-panel-area" ref={panelViewportRef} className="print-panel-area flex-1 min-w-0 overflow-auto rounded-2xl border border-slate-200 bg-[#eef2f6] p-6 shadow-lg min-h-[600px] flex items-center justify-center">
+              <div id="print-panel-area" ref={panelViewportRef} className="print-panel-area flex-1 min-w-0 overflow-auto rounded-xl border border-slate-200 bg-[#eef2f6] p-3 sm:p-4 md:h-[calc(100vh-9.5rem)] md:min-h-[420px] flex items-start">
               <div
+                className="mx-auto shrink-0"
                 style={{
                   width: PANEL_W * activeScale,
                   height: panelHeight * activeScale,
@@ -12559,24 +12436,36 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
           </div>
 
           {/* COLUNA DO SIDEBAR DE CONTROLES */}
-          <div className="xl:col-span-4 space-y-4">
-            
-            {/* TABS DE ALTERNÂNCIA (Alinhadas em altura e estilo com a toolbar do quadro) */}
-            <div data-preview-allow="true" className="grid min-h-[52px] grid-cols-4 items-center gap-1 rounded-2xl border border-[#E5EBF1] bg-white p-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+          <div className={`${showSidePanel ? "" : "lg:hidden"} lg:col-span-4 xl:col-span-3 min-w-0 space-y-3 lg:sticky lg:top-14 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto`}>
+            <button
+              type="button"
+              data-preview-allow="true"
+              onClick={() => setShowSidePanel((v) => !v)}
+              aria-expanded={showSidePanel}
+              className="flex w-full items-center justify-between rounded-lg border border-[#E5EBF1] bg-white px-3 py-2 text-xs font-semibold text-[#334155] lg:hidden"
+            >
+              {showSidePanel ? "Recolher painel de edição" : "Mostrar painel de edição"}
+              {showSidePanel ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
+            </button>
+            {/* TABS DE ALTERNÂNCIA */}
+            <div data-preview-allow="true" role="tablist" className={`${showSidePanel ? "grid" : "hidden"} grid-cols-[1.45fr_1fr_1fr_1.2fr] items-center gap-0.5 rounded-lg bg-[#F1F5F9] p-0.5`}>
               {[
                 { id: "components", label: "Componentes" },
-                { id: "wiring", label: "Fiação / Cabos" },
-                { id: "text", label: "Textos / Obs." },
+                { id: "wiring", label: "Fiação" },
+                { id: "text", label: "Textos" },
                 { id: "settings", label: "Estrutura" }
               ].map(tab => (
                 <button
                   key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   data-preview-allow="true"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`h-9 rounded-xl text-xs font-extrabold transition-all ${
+                  className={`h-7 truncate rounded-md px-1 text-xs font-semibold transition-colors ${
                     activeTab === tab.id
-                      ? "bg-[#DDFCF0] text-[#006F51] shadow-2xs ring-1 ring-[#00D98A]/40"
-                      : "text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#101828]"
+                      ? "bg-white text-[#031923] shadow-sm"
+                      : "text-[#64748B] hover:text-[#101828]"
                   }`}
                 >
                   {tab.label}
@@ -12585,7 +12474,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
             </div>
 
             {/* CONTEÚDO TAB: COMPONENTES */}
-            {activeTab === "components" && (
+            {showSidePanel && activeTab === "components" && (
               <div className="space-y-4">
                 
                 {/* COMPONENTE SELECIONADO ATUAL */}
@@ -13236,7 +13125,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
             )}
 
             {/* CONTEÚDO TAB: CABOS / FIAÇÃO INTELIGENTE */}
-            {activeTab === "wiring" && (
+            {showSidePanel && activeTab === "wiring" && (
               <div className="space-y-4">
                 
                 {/* SELEÇÃO DO CABO ATUAL */}
@@ -13709,7 +13598,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
             )}
 
             {/* CONTEÚDO TAB: TEXTOS */}
-            {activeTab === "text" && (() => {
+            {showSidePanel && activeTab === "text" && (() => {
               const selectedAnnotation = textAnnotations.find((item) => item.id === selectedAnnotationId);
               const selectedWireText = selectedTextWireId
                 ? wires.find((w) => w.id === selectedTextWireId) || getEditableWire(selectedTextWireId)
@@ -13975,7 +13864,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
             })()}
 
             {/* CONTEÚDO TAB: ESTRUTURA E CONFIGURAÇÕES */}
-            {activeTab === "infra" && selectedInfrastructureId && (() => {
+            {showSidePanel && activeTab === "infra" && selectedInfrastructureId && (() => {
               const infraId = selectedInfrastructureId;
               const infraItem = infrastructure.find((i) => i.id === infraId) || {};
               const isGroundBus = isGroundBusId(infraId);
@@ -14749,7 +14638,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
               );
             })()}
 
-            {activeTab === "settings" && (
+            {showSidePanel && activeTab === "settings" && (
               <div className="space-y-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
                   <h3 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Quadro Ativo</h3>
@@ -15174,6 +15063,39 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
         </div>
       )}
 
+      {/* MODAL DE CONFIRMAÇÃO GENÉRICO (substitui window.confirm) */}
+      {confirmDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="panel-confirm-title"
+          onKeyDown={(e) => { if (e.key === "Escape") setConfirmDialog(null); }}
+        >
+          <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
+            <h3 id="panel-confirm-title" className="text-sm font-semibold text-slate-900">{confirmDialog.title}</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-600">{confirmDialog.description}</p>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button type="button" variant="outline" size="sm" className="rounded-lg text-xs" autoFocus onClick={() => setConfirmDialog(null)}>
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
+                onClick={() => {
+                  const action = confirmDialog.onConfirm;
+                  setConfirmDialog(null);
+                  action?.();
+                }}
+              >
+                {confirmDialog.confirmLabel || "Confirmar"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* MODAL DE CONFIRMAÇÃO: LIMPAR FIAÇÃO DO QUADRO */}
       {showClearWiresModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in">
@@ -15185,7 +15107,7 @@ const getGroundBusPoint = (descriptor = {}, infrastructure = [], panelHeight = 8
               <div>
                 <h3 className="text-base font-black text-slate-900">Limpar fiação do quadro?</h3>
                 <p className="mt-2 text-xs text-slate-600 leading-relaxed font-medium">
-                  As ligações visuais serão removidas. Os componentes, circuitos e configurações elétricas serão preservados.
+                  Todas as {wires.length} ligações visuais deste quadro serão removidas. Componentes, circuitos e configurações elétricas são preservados. Ctrl+Z desfaz.
                 </p>
               </div>
             </div>

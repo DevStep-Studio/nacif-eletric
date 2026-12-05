@@ -265,7 +265,7 @@ export default function SolarProjectParametersModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto bg-white border-slate-200 text-slate-900 p-6 shadow-2xl rounded-3xl">
+      <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto bg-white border-slate-200 text-slate-900 p-6 shadow-sm rounded-3xl">
         <DialogHeader className="border-b border-slate-100 pb-4">
           <div className="flex items-center justify-between gap-4">
             <div>

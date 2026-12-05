@@ -138,7 +138,7 @@ export default function ComponentsLibrary() {
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Buscar por nome, modelo ou código WEG..."
-            className="h-12 rounded-[14px] border-[#BCEEE5] bg-white pl-11 text-sm font-semibold shadow-[0_10px_30px_rgba(15,23,42,0.04)]"
+            className="h-12 rounded-[14px] border-[#BCEEE5] bg-white pl-11 text-sm font-semibold shadow-sm"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -156,7 +156,7 @@ export default function ComponentsLibrary() {
           <div className="text-center py-12 text-[#64748B] text-sm">Nenhum componente encontrado</div>
         )}
         {filtered.map((c, i) => (
-          <div key={i} className="p-4 rounded-2xl bg-white border border-[#E5EBF1] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-[#00D98A]/60 transition-colors">
+          <div key={i} className="p-4 rounded-2xl bg-white border border-[#E5EBF1] shadow-sm hover:border-[#00D98A]/60 transition-colors">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">

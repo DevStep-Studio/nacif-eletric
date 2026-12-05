@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, FileText, GitBranch, Plus, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, ChevronDown, Plus } from "lucide-react";
 import { FEATURED_PROJECT_ASSETS, resolveFeaturedProjectBanner } from "@/lib/dashboardAssets";
 import { computeProjectMetricsSafe, isProjectCompleted } from "@/lib/projectAnalytics";
 import {
@@ -26,13 +26,11 @@ export default function FeaturedProjectCard({
   const computed = featuredItem || (project ? computeProjectMetricsSafe(project) : null);
   const banner = resolveFeaturedProjectBanner(project);
 
-  const badgeLabel = !project
-    ? "PLATAFORMA NACIF ENERGY"
+  const statusText = !project
+    ? "Nacif Energy"
     : isProjectCompleted(project)
-    ? "PROJETO CONCLUÍDO"
-    : project.status
-    ? String(project.status).toUpperCase()
-    : "PROJETO EM ANDAMENTO";
+    ? "Projeto concluído"
+    : "Projeto atual";
 
   const isSolar = Boolean(computed?.isSolar);
   const progressPct = computed?.progress?.percent ?? 0;
@@ -87,74 +85,39 @@ export default function FeaturedProjectCard({
     ? formatBrl(computed.budgetTotal)
     : "Não calculado";
 
+  const metaLine = project
+    ? [computed.installationTypeLabel, computed.voltageLabel, `${circuitsDisplay} ${String(circuitsLabel).toLowerCase()}`]
+        .filter((part) => part && !String(part).startsWith("undefined"))
+        .join(" · ")
+    : "";
+
   return (
-    <div className="relative flex w-full min-h-[248px] lg:h-[256px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#012224] via-[#013B30] to-[#054A42] p-5 text-white shadow-[0_12px_30px_rgba(2,38,42,0.16)]">
-      {/* Glow sutil de fundo verde-esmeralda na base esquerda */}
-      <div className="pointer-events-none absolute -bottom-20 left-4 h-52 w-72 rounded-full bg-[#00F0A0]/18 blur-3xl" />
-
-      {/* Camada 3: Residência 3D Iluminada à Direita — transição orgânica multi-borda sem linha reta */}
-      <div
-        className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[61%] lg:w-[60%] xl:w-[61%] overflow-hidden"
-        style={{
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.03) 4%, rgba(0,0,0,0.22) 11%, rgba(0,0,0,0.68) 20%, rgba(0,0,0,0.95) 28%, black 36%, black 100%)",
-          maskImage:
-            "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.03) 4%, rgba(0,0,0,0.22) 11%, rgba(0,0,0,0.68) 20%, rgba(0,0,0,0.95) 28%, black 36%, black 100%)",
-        }}
-      >
-        {loading ? (
-          <div className="h-full w-full animate-pulse bg-[#063A32]/60" />
-        ) : (
-          <picture className="block h-full w-full">
-            <source media="(max-width: 767px)" srcSet={banner.mobileSrc} />
-            <img
-              src={banner.desktopSrc}
-              alt={banner.alt}
-              style={{ objectPosition: banner.objectPosition || FEATURED_PROJECT_ASSETS.defaultObjectPosition }}
-              className="h-full w-full object-cover md:object-contain md:object-right opacity-100 brightness-[1.06] contrast-[1.04] saturate-[1.08]"
-              onError={(e) => {
-                if (e.currentTarget.src !== banner.fallbackSrc) {
-                  e.currentTarget.src = banner.fallbackSrc;
-                }
-              }}
-            />
-          </picture>
-        )}
-
-        {/* Proteção para legibilidade em telas estreitas onde texto e foto se sobrepõem */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#012224]/92 via-[#012C29]/75 to-[#013D31]/35 md:hidden" />
-      </div>
-      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[46%] bg-gradient-to-r from-[#012224]/95 via-[#012A27]/68 to-transparent md:block" />
-
-      {/* Camada 4: Conteúdo HTML Real à Esquerda */}
-      <div className="relative z-10 flex h-full w-full max-w-[430px] flex-col justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-md border border-[#00F0A0]/35 bg-[#053830]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-            <span>{badgeLabel}</span>
-          </span>
-
+    <div className="relative flex w-full min-h-[232px] overflow-hidden rounded-xl border border-[#E5EBF1] bg-[#031923] text-white">
+      <div className="relative z-10 flex w-full flex-col justify-between gap-4 p-5 md:max-w-[52%]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
+          <span>{statusText}</span>
           {allProjects.length > 1 && onSelectProject && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-2 py-1 text-[10px] font-semibold text-white/90 hover:bg-white/20 transition backdrop-blur-sm"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-md px-1.5 text-xs font-medium text-white underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00D98A]"
                 >
-                  <span>Trocar</span>
-                  <ChevronDown className="h-3 w-3 opacity-80" />
+                  Trocar projeto
+                  <ChevronDown className="h-3 w-3" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64 max-h-64 overflow-y-auto rounded-xl border-[#E5EBF1] bg-white p-1.5 shadow-xl">
+              <DropdownMenuContent align="start" className="w-64 max-h-64 overflow-y-auto rounded-lg border-[#E5EBF1] bg-white p-1">
                 {allProjects.map((p) => (
                   <DropdownMenuItem
                     key={p.id}
                     onClick={() => onSelectProject(p.id)}
-                    className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                      p.id === project?.id ? "bg-[#DDFCF0] text-[#006F51]" : "text-[#101828]"
+                    className={`flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs cursor-pointer ${
+                      p.id === project?.id ? "font-semibold text-[#006F51]" : "text-[#101828]"
                     }`}
                   >
                     <span className="truncate">{p.name}</span>
-                    <span className="ml-2 text-[10px] text-[#64748B] shrink-0 font-normal">
+                    <span className="ml-2 text-[11px] text-[#64748B] shrink-0">
                       {p.project_type || (p.circuits?.length > 0 ? `${p.circuits.length} ckt` : "Projeto")}
                     </span>
                   </DropdownMenuItem>
@@ -166,105 +129,76 @@ export default function FeaturedProjectCard({
 
         {project ? (
           <>
+            <div className="min-w-0">
+              <h2 className="truncate text-2xl font-semibold tracking-tight text-white">{project.name}</h2>
+              {metaLine && <p className="mt-1 text-sm text-slate-300">{metaLine}</p>}
+            </div>
+
+            <div className="flex max-w-[320px] items-center gap-3">
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
+                <div className="h-full rounded-full bg-[#00D98A]" style={{ width: `${Math.max(2, progressPct)}%` }} />
+              </div>
+              <span className="shrink-0 text-xs text-slate-300 tabular-nums">{progressPct}% concluído</span>
+            </div>
+
+            <dl className="grid grid-cols-2 gap-4 text-sm sm:max-w-[360px]">
+              <div className="min-w-0">
+                <dt className="text-xs text-slate-400">{demandLabel}</dt>
+                <dd className="truncate font-semibold tabular-nums">{demandDisplay}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs text-slate-400">Orçamento</dt>
+                <dd className="truncate font-semibold tabular-nums">{budgetDisplay}</dd>
+              </div>
+            </dl>
+
             <div>
-              <h2 className="truncate text-[22px] sm:text-[26px] font-extrabold tracking-tight text-white leading-tight">
-                {project.name}
-              </h2>
-              <p className="mt-0.5 text-xs font-medium text-emerald-100/80">
-                {computed.installationTypeLabel} • {computed.voltageLabel}
-              </p>
-            </div>
-
-            {/* Barra de Progresso Fina e Brilhante */}
-            <div className="flex max-w-[330px] items-center gap-3">
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/30">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#00D98A] to-[#00F0A0] transition-all duration-500 shadow-[0_0_8px_rgba(0,240,160,0.5)]"
-                  style={{ width: `${Math.max(4, progressPct)}%` }}
-                />
-              </div>
-              <span className="shrink-0 text-[11px] font-semibold text-emerald-50/90 tabular-nums">
-                {progressPct}% concluído
-              </span>
-            </div>
-
-            {/* Indicadores Internos Limpos — Grade Alinhada em 3 Colunas */}
-            <div className="grid grid-cols-3 gap-2.5 py-0.5">
-              <div className="flex min-w-0 items-center gap-2" title={`Métrica do projeto ${project.name}`}>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#00F0A0]/16 text-[#00F0A0]">
-                  <Zap className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-extrabold text-white leading-tight tabular-nums">{demandDisplay}</p>
-                  <p className="truncate text-[10px] font-medium text-emerald-100/75 leading-tight">{demandLabel}</p>
-                </div>
-              </div>
-
-              <div className="flex min-w-0 items-center gap-2" title={`Circuitos ou arranjos de ${project.name}`}>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#00F0A0]/16 text-[#00F0A0]">
-                  <GitBranch className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-extrabold text-white leading-tight tabular-nums">{circuitsDisplay}</p>
-                  <p className="truncate text-[10px] font-medium text-emerald-100/75 leading-tight">{circuitsLabel}</p>
-                </div>
-              </div>
-
-              <div className="flex min-w-0 items-center gap-2" title={`Orçamento estimado de ${project.name}`}>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#00F0A0]/16 text-[#00F0A0]">
-                  <FileText className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-extrabold text-white leading-tight tabular-nums">{budgetDisplay}</p>
-                  <p className="truncate text-[10px] font-medium text-emerald-100/75 leading-tight">Orçamento</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-0.5">
-              <Button
-                asChild
-                className="h-9 rounded-xl bg-gradient-to-r from-[#00D98A] to-[#00F0A0] px-4 text-xs font-extrabold text-[#031923] shadow-[0_6px_16px_rgba(0,240,160,0.34)] hover:brightness-105 transition"
-              >
+              <Button asChild className="h-9 rounded-lg bg-[#00D98A] px-4 text-sm font-semibold text-[#031923] hover:bg-[#00c27b]">
                 <Link to={`/projects/${project.id}`}>
-                  <span>Abrir projeto</span>
-                  <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                  Abrir projeto
+                  <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Link>
               </Button>
             </div>
           </>
         ) : (
-          <div className="space-y-3 py-2">
+          <div className="space-y-4">
             <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-white">
-                Inicie seu primeiro projeto elétrico
-              </h2>
-              <p className="mt-1 text-xs font-medium text-emerald-100/80 max-w-md">
-                Dimensione circuitos conforme NBR 5410, monte quadros DIN e acompanhe cargas em tempo real.
+              <h2 className="text-2xl font-semibold tracking-tight text-white">Inicie seu primeiro projeto elétrico</h2>
+              <p className="mt-1 max-w-md text-sm text-slate-300">
+                Dimensione circuitos conforme NBR 5410, monte quadros DIN e acompanhe cargas.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Button
-                asChild
-                className="h-9 rounded-full bg-gradient-to-r from-[#00D98A] to-[#00F0A0] px-5 text-xs font-extrabold text-[#031923] shadow-[0_6px_16px_rgba(0,240,160,0.34)] hover:brightness-105"
-              >
+            <div className="flex flex-wrap items-center gap-2">
+              <Button asChild className="h-9 rounded-lg bg-[#00D98A] px-4 text-sm font-semibold text-[#031923] hover:bg-[#00c27b]">
                 <Link to="/projects/new">
                   <Plus className="mr-1.5 h-4 w-4" />
-                  <span>Novo projeto</span>
+                  Novo projeto
                 </Link>
               </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="h-9 rounded-full border-white/25 bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/20"
-              >
-                <Link to="/calculator">
-                  <Sparkles className="mr-1.5 h-3.5 w-3.5 text-[#00F0A0]" />
-                  <span>Abrir calculadora</span>
-                </Link>
+              <Button asChild variant="outline" className="h-9 rounded-lg border-white/25 bg-transparent px-4 text-sm text-white hover:bg-white/10 hover:text-white">
+                <Link to="/calculator">Abrir calculadora</Link>
               </Button>
             </div>
           </div>
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] md:block">
+        {loading ? (
+          <div className="h-full w-full bg-[#0b2a38]" />
+        ) : (
+          <img
+            src={banner.desktopSrc}
+            alt={banner.alt}
+            style={{ objectPosition: banner.objectPosition || FEATURED_PROJECT_ASSETS.defaultObjectPosition }}
+            className="h-full w-full object-cover"
+            onError={(e) => {
+              if (e.currentTarget.src !== banner.fallbackSrc) {
+                e.currentTarget.src = banner.fallbackSrc;
+              }
+            }}
+          />
         )}
       </div>
     </div>

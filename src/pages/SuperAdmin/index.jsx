@@ -311,7 +311,7 @@ export default function SuperAdminPage() {
               <span className="font-extrabold text-sm tracking-tight text-white">
                 PAINEL SUPER ADMINISTRADOR
               </span>
-              <span className="rounded-full bg-[#00D98A]/15 text-[#00F0A0] border border-[#00D98A]/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+              <span className="text-xs font-medium text-slate-500">
                 Nível 1 • Autoridade Máxima
               </span>
             </div>
@@ -706,7 +706,7 @@ export default function SuperAdminPage() {
                                   <MoreVertical className="h-4 w-4 text-[#64748B]" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#E2E8F0] shadow-xl text-xs">
+                              <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#E2E8F0] shadow-sm text-xs">
                                 <DropdownMenuLabel className="text-[10px] font-bold text-[#94A3B8] uppercase">
                                   Gerenciar Conta
                                 </DropdownMenuLabel>
@@ -1128,7 +1128,7 @@ export default function SuperAdminPage() {
         open={confirmDialog.open}
         onOpenChange={(isOpen) => !isOpen && setConfirmDialog({ ...confirmDialog, open: false })}
       >
-        <AlertDialogContent className="max-w-md rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-2xl">
+        <AlertDialogContent className="max-w-md rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-sm">
           <AlertDialogHeader className="text-left space-y-2">
             <AlertDialogTitle className="text-base font-extrabold text-[#0F172A] flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-amber-500" />

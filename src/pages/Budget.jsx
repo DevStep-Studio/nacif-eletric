@@ -1186,7 +1186,7 @@ export default function BudgetPage() {
       <div className="grid w-full gap-4 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start">
         {/* Painel lateral: Projetos separados entre Elétricos e Solares */}
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+          <div className="rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h3 className="text-sm font-extrabold text-[#101828]">Projetos</h3>
               <FolderOpen className="h-4 w-4 text-[#006F51]" />

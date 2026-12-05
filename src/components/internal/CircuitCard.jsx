@@ -75,7 +75,7 @@ export default function CircuitCard({
     <article
       id={`circuit-card-${index}`}
       className={cn(
-        "rounded-2xl border bg-white transition-all shadow-[0_1px_2px_rgba(16,24,40,0.03)]",
+        "rounded-2xl border bg-white transition-all shadow-sm",
         highlighted
           ? "border-[#00D98A] ring-2 ring-[#00D98A]/30"
           : ok
@@ -165,7 +165,7 @@ export default function CircuitCard({
                   <MoreHorizontal className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44 rounded-xl border-[#E5EBF1] bg-white p-1 shadow-xl text-xs font-semibold">
+              <DropdownMenuContent align="end" className="w-44 rounded-xl border-[#E5EBF1] bg-white p-1 shadow-sm text-xs font-semibold">
                 <DropdownMenuItem onClick={onToggleExpand} className="cursor-pointer rounded-lg">
                   {expanded ? "Ocultar detalhes técnicos" : "Expandir detalhes técnicos"}
                 </DropdownMenuItem>

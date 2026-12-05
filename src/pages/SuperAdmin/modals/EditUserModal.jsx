@@ -79,7 +79,7 @@ export default function EditUserModal({ open, onOpenChange, user, onUserUpdated 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-2xl">
+      <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-sm">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="text-lg font-black text-[#0F172A] flex items-center gap-2">
             <Edit className="h-5 w-5 text-[#00d8b8]" />

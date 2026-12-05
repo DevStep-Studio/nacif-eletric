@@ -2006,7 +2006,7 @@ export default function SolarProject() {
   if (!project) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] text-slate-900 p-6">
-        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-xl text-center space-y-4">
+        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm text-center space-y-4">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-200">
             <Sun className="h-7 w-7 text-amber-500" />
           </div>
@@ -3495,7 +3495,7 @@ export default function SolarProject() {
             </form>
 
             {showSuggestions && addressSuggestions.length > 0 && (
-              <div className="absolute left-0 top-full mt-1.5 w-[360px] max-w-[85vw] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-[700] py-1">
+              <div className="absolute left-0 top-full mt-1.5 w-[360px] max-w-[85vw] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm z-[700] py-1">
                 {addressSuggestions.map((sug, idx) => (
                   <button
                     key={`${sug.lat}-${sug.lng}-${idx}`}
@@ -3532,7 +3532,7 @@ export default function SolarProject() {
           <div
             role="toolbar"
             aria-label="Ferramentas do mapa"
-            className="absolute top-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-3 sm:translate-x-0 z-[500] flex max-w-[calc(100%-1.5rem)] items-center gap-0.5 overflow-x-auto rounded-xl border border-[#E5EBF1] bg-white p-1 text-[#031923] shadow-[0_4px_16px_rgba(3,25,35,0.10)]"
+            className="absolute top-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-3 sm:translate-x-0 z-[500] flex max-w-[calc(100%-1.5rem)] items-center gap-0.5 overflow-x-auto rounded-xl border border-[#E5EBF1] bg-white p-1 text-[#031923] shadow-sm"
           >
             <MapToolButton label="Selecionar" shortcut="V" active={editorMode === "select"} onClick={() => setEditorMode("select")}>
               <MousePointer className="h-4 w-4" />
@@ -3822,7 +3822,7 @@ export default function SolarProject() {
             )}
 
             {/* FAIXA DE RESUMO */}
-            <div className="flex items-stretch rounded-xl border border-[#E5EBF1] bg-white text-[#031923] shadow-[0_4px_16px_rgba(3,25,35,0.10)] overflow-x-auto max-w-full">
+            <div className="flex items-stretch rounded-xl border border-[#E5EBF1] bg-white text-[#031923] shadow-sm overflow-x-auto max-w-full">
               {[
                 { label: "Módulos", value: `${visualSizing.panelCount}`, unit: "un", show: "" },
                 { label: "Potência", value: visualSizing.dcPowerKw.toFixed(1), unit: "kWp", show: "", accent: true },

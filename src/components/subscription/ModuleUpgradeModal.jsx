@@ -37,10 +37,10 @@ export default function ModuleUpgradeModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-preview-allow="true"
-        className="max-w-[500px] overflow-hidden rounded-2xl border border-[#BCEFE0] bg-white p-0 shadow-[0_24px_64px_rgba(6,78,59,0.18)]"
+        className="max-w-[500px] overflow-hidden rounded-2xl border border-[#BCEFE0] bg-white p-0 shadow-sm"
       >
         {/* Top Accent Header */}
-        <div className="border-b border-[#D1F5E8] bg-gradient-to-br from-[#E6FBF3] via-[#F2FDF9] to-white px-6 pt-6 pb-5">
+        <div className="border-b border-[#D1F5E8] bg-[#E6FBF3] px-6 pt-6 pb-5">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9CE5CB] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#006F51] shadow-2xs">
               <Lock className="h-3 w-3 text-[#009B72]" />

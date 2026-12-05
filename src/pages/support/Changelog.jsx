@@ -71,7 +71,7 @@ export default function ChangelogPage() {
                 </span>
               </div>
               {idx === 0 && (
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                <span className="text-xs font-medium text-slate-500">
                   Versão Atual
                 </span>
               )}

@@ -90,7 +90,7 @@ const MODULE_META = {
     readingMinutes: 11,
     level: "Intermediário",
     icon: GitBranch,
-    iconBox: "bg-[#F4F0FF] text-[#5B4AE8] border-[#E1D8FE]",
+    iconBox: "bg-[#F4F0FF] text-[#006F51] border-[#E1D8FE]",
     normBadge: "bg-[#F5F3FF] text-[#5B21B6] border-[#DDD6FE]",
     toolLabel: "Abrir Diagrama Unifilar",
     toolPath: "/unifilar",
@@ -292,7 +292,7 @@ export default function CursosPdf() {
               return (
                 <article
                   key={item.id}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-all duration-200 hover:border-[#CBEAD9] hover:shadow-[0_8px_24px_rgba(3,25,35,0.06)]"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm transition-all duration-200 hover:border-[#CBEAD9] "
                 >
                   <div className="space-y-3.5">
                     {/* Topo Minimalista do Card */}
@@ -378,12 +378,12 @@ export default function CursosPdf() {
 
       {/* Modal de Prévia Rápida da Apostila */}
       <Dialog open={Boolean(previewEntry)} onOpenChange={(open) => !open && setPreviewEntry(null)}>
-        <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto rounded-2xl border-[#E5EBF1] bg-white p-6 shadow-2xl">
+        <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto rounded-2xl border-[#E5EBF1] bg-white p-6 shadow-sm">
           {previewEntry && (
             <>
               <DialogHeader className="space-y-2 text-left">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md border border-[#BCEFE0] bg-[#DDFCF0] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#006F51]">
+                  <span className="text-xs font-medium text-slate-500">
                     {previewEntry.meta.code}
                   </span>
                   <span

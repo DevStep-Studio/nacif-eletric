@@ -164,7 +164,7 @@ export default function IssueDetailModal({ open, onOpenChange, issue, onIssueUpd
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-2xl">
+        <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-sm">
           {/* Cabeçalho */}
           <div className="space-y-3 border-b border-[#F1F5F9] pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

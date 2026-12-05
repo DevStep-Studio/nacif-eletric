@@ -248,7 +248,7 @@ export default function GuidedTour({ open, onClose, steps = TOUR_STEPS }) {
           animate={{ opacity: 1, x: 0, y: 0 }}
           exit={{ opacity: 0 }}
           transition={fade}
-          className="absolute rounded-2xl border border-[#E5EBF1] bg-white p-4 text-[#101828] shadow-[0_8px_24px_rgba(3,25,35,0.14)]"
+          className="absolute rounded-2xl border border-[#E5EBF1] bg-white p-4 text-[#101828] shadow-sm"
           style={{ top: cardPos.top, left: cardPos.left, width: cardPos.width }}
         >
           <div className="flex items-start justify-between gap-3">

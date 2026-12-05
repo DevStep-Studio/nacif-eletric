@@ -80,7 +80,7 @@ export default function CookieConsentBanner() {
       {/* Floating Bottom Banner if no consent given yet */}
       {!consent && (
         <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-4xl animate-in fade-in slide-in-from-bottom-5 duration-300">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-2xl">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-sm">
             <div className="flex items-start gap-3.5 min-w-0">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8FCF8] text-[#00d8b8]">
                 <Cookie className="h-5 w-5" />
@@ -132,7 +132,7 @@ export default function CookieConsentBanner() {
 
       {/* Preferences Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0] p-6 shadow-2xl">
+        <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0] p-6 shadow-sm">
           <DialogHeader className="space-y-2 text-left">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8FCF8] text-[#00d8b8]">
               <Shield className="h-5 w-5" />

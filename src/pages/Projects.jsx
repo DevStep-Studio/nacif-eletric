@@ -329,7 +329,7 @@ export default function Projects() {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             asChild
-            className="h-9 rounded-xl bg-gradient-to-r from-[#00D98A] to-[#00C87F] px-3.5 text-xs font-extrabold text-white shadow-[0_4px_14px_rgba(0,217,138,0.28)] hover:brightness-105 transition"
+            className="h-9 rounded-xl bg-[#00D98A] px-3.5 text-xs font-extrabold text-white shadow-sm transition"
           >
             <Link to="/projects/new">
               <Plus className="mr-1 h-3.5 w-3.5" />
@@ -376,7 +376,7 @@ export default function Projects() {
       })()}
 
       {/* Barra de Busca, Filtro de Status, Seletor de Divisão e Ações */}
-      <section className="rounded-2xl border border-[#E5EBF1] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+      <section className="rounded-2xl border border-[#E5EBF1] bg-white shadow-sm">
         <div className="flex flex-col gap-2.5 border-b border-[#E5EBF1] px-4 py-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex min-w-0 flex-1 flex-col gap-2.5 md:flex-row md:items-center">
             <label className="relative min-w-0 flex-1 md:max-w-xs">
@@ -585,12 +585,8 @@ export default function Projects() {
                 <FilteredEmpty query={query} />
               </div>
             ) : (
-              visibleProjectsForSingleView.map((project, idx) => (
-                <div
-                  key={project.id}
-                  className="crud-card-enter"
-                  style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }}
-                >
+              visibleProjectsForSingleView.map((project) => (
+                <div key={project.id}>
                   <ProjectCard
                     project={project}
                     selected={selectedIds.includes(project.id)}
@@ -637,7 +633,7 @@ export default function Projects() {
       />
 
       <AlertDialog open={Boolean(projectToDelete)} onOpenChange={(open) => !open && setProjectToDelete(null)}>
-        <AlertDialogContent className="rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-2xl">
+        <AlertDialogContent className="rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-sm">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-black text-[#0F172A]">
               {projectToDelete?.isBulk
@@ -1103,7 +1099,7 @@ function ProjectActions({ project, onEdit, onDuplicate, onDelete, compact = fals
             <MoreVertical className="h-3.5 w-3.5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align={align} className="w-52 rounded-xl border-[#E5EBF1] bg-white p-1 shadow-xl text-xs font-semibold">
+        <DropdownMenuContent align={align} className="w-52 rounded-xl border-[#E5EBF1] bg-white p-1 shadow-sm text-xs font-semibold">
           {overflowActions.map((action) => {
             const ActionIcon = action.icon;
             return (

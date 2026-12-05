@@ -117,7 +117,7 @@ Base nas normas NBR 5410.`,
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-6">
-      <div className="p-6 rounded-2xl bg-white border border-[#E5EBF1] shadow-[0_1px_2px_rgba(16,24,40,0.04)] text-center space-y-4">
+      <div className="p-6 rounded-2xl bg-white border border-[#E5EBF1] shadow-sm text-center space-y-4">
         {image ? (
           <img src={image} alt="Ambiente" className="rounded-xl max-h-64 mx-auto object-cover" />
         ) : (
@@ -131,7 +131,7 @@ Base nas normas NBR 5410.`,
             <label className="cursor-pointer"><Upload className="w-4 h-4 mr-2 text-[#006F51]" />Enviar Foto<input type="file" accept="image/*" className="hidden" onChange={handleUpload} /></label>
           </Button>
           {imageUrl && (
-            <Button onClick={analyze} disabled={loading} className="rounded-xl bg-[#5B4AE8] text-white font-bold hover:bg-[#4b3bd4]">
+            <Button onClick={analyze} disabled={loading} className="rounded-xl bg-[#006F51] text-white font-bold hover:bg-[#4b3bd4]">
               {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Analisando...</> : <><Zap className="w-4 h-4 mr-2" />Analisar com IA</>}
             </Button>
           )}
@@ -139,7 +139,7 @@ Base nas normas NBR 5410.`,
       </div>
 
       {result && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+        <motion.div initial={{ opacity: 0, y: 6 }} transition={{ duration: 0.18 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
           <p className="text-sm font-medium text-[#64748B]">{result.summary}</p>
           {result.equipments?.map((eq, i) => (
             <div key={i} className="p-4 rounded-2xl bg-white border border-[#E5EBF1] shadow-xs">

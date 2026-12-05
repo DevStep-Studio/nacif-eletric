@@ -81,24 +81,30 @@ export function getProjectStatusConfig(status) {
   };
 }
 
+const TEXT_TONE = {
+  warn: "text-[#B45309]",
+  muted: "text-slate-500",
+  default: "text-slate-600",
+};
+
 export default function ProjectStatusBadge({
   status,
   size = "md",
   className = "",
 }) {
   const config = getProjectStatusConfig(status);
+  const norm = normalizeText(status);
+  const tone = /espera|pendent|analise/.test(norm)
+    ? TEXT_TONE.warn
+    : /arquivad|cancelad/.test(norm)
+      ? TEXT_TONE.muted
+      : TEXT_TONE.default;
+  const sizeStyles = size === "sm" ? "text-[11px]" : "text-xs";
 
-  const sizeStyles = {
-    sm: "px-2 py-1 text-[11px] rounded-md",
-    md: "px-2.5 py-1 text-xs rounded-lg",
-    lg: "px-3 py-1.5 text-xs rounded-lg",
-  }[size] || "px-2.5 py-1 text-xs rounded-lg";
-
+  // Status como texto simples: sem pílula, sem fundo, cor apenas quando há atenção.
   return (
-    <span
-      className={`inline-flex items-center font-semibold tracking-tight border select-none transition-all ${config.badgeStyle} ${sizeStyles} ${className}`}
-    >
-      <span className="leading-none whitespace-nowrap">{config.label}</span>
+    <span className={`inline-flex items-center font-medium whitespace-nowrap ${tone} ${sizeStyles} ${className}`}>
+      {config.label}
     </span>
   );
 }

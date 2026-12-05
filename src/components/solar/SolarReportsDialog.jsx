@@ -196,7 +196,7 @@ export default function SolarReportsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-component="solar-reports"
-        className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white border-slate-300 text-slate-900 p-6 shadow-2xl rounded-none report-modal"
+        className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white border-slate-300 text-slate-900 p-6 shadow-sm rounded-none report-modal"
       >
         <DialogHeader>
           <div className="flex items-center justify-between gap-4">

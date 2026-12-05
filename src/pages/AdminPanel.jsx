@@ -59,7 +59,7 @@ function PreviewLogo({ value, label, fallbackIcon: FallbackIcon = Zap }) {
 
 function LogoUpload({ id, label, description, value, onChange, onClear }) {
   return (
-    <div className="flex flex-col gap-4 rounded-[18px] border border-[#CDEFE8] bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.05)] sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-4 rounded-[18px] border border-[#CDEFE8] bg-white p-4 shadow-sm sm:flex-row sm:items-center">
       <PreviewLogo value={value} label={label} fallbackIcon={Image} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-extrabold text-[#0f1728]">{label}</p>
@@ -234,7 +234,7 @@ export default function AdminPanel() {
           { label: "Profissional", value: planCounts.profissional, icon: CreditCard },
           { label: "Notificações", value: unreadCount, icon: BellRing },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+          <div key={s.label} className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#DDFCF0] text-[#006F51]">
                 <s.icon className="h-4.5 w-4.5" />
@@ -257,7 +257,7 @@ export default function AdminPanel() {
         </TabsList>
 
         <TabsContent value="subscriptions" className="space-y-5">
-          <div className="rounded-[22px] border border-[#CDEFE8] bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+          <div className="rounded-[22px] border border-[#CDEFE8] bg-white p-6 shadow-sm">
             <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1728] mb-1">
               <CreditCard className="h-5 w-5 text-primary" />
               Gestão Comercial de Assinaturas & Planos
@@ -271,7 +271,7 @@ export default function AdminPanel() {
 
         <TabsContent value="appearance" className="space-y-5">
           <div className="grid gap-5 xl:grid-cols-[1.45fr_0.95fr]">
-            <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+            <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1728]">
@@ -315,7 +315,7 @@ export default function AdminPanel() {
                       key={preset.id}
                       type="button"
                       onClick={() => setBrandingForm(applyPreset(preset.id))}
-                      className="flex items-center gap-3 rounded-[16px] border border-[#CDEFE8] bg-white p-3 text-left transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[0_18px_42px_rgba(15,23,42,0.08)]"
+                      className="flex items-center gap-3 rounded-[16px] border border-[#CDEFE8] bg-white p-3 text-left transition hover:border-primary "
                     >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: preset.secondaryColor }}>
                         <span className="h-5 w-5 rounded-full" style={{ background: preset.primaryColor }} />
@@ -356,7 +356,7 @@ export default function AdminPanel() {
                 ))}
               </div>
 
-              <div className="mt-6 rounded-[20px] border border-[#CDEFE8] bg-white p-5 shadow-[0_16px_42px_rgba(15,23,42,0.045)]">
+              <div className="mt-6 rounded-[20px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="max-w-xl">
                     <p className="text-base font-extrabold text-[#0f1728]">Logo do dashboard e login</p>
@@ -423,7 +423,7 @@ export default function AdminPanel() {
                       <div className="mt-4 rounded-[16px] border border-[#CDEFE8] bg-white p-4">
                         <div className="flex min-h-[78px] items-center gap-4">
                           <span
-                            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] shadow-[0_14px_28px_rgba(15,23,42,0.08)] p-2.5"
+                            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] shadow-sm p-2.5"
                             style={{ background: brandingForm[item.bgField], color: brandingForm[item.iconField] }}
                           >
                             <img src={brandMarkEnergy} alt="NACIF Energy" className="h-full w-full object-contain" />
@@ -509,7 +509,7 @@ export default function AdminPanel() {
               </div>
             </section>
 
-            <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+            <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1728]">
                 <UserCircle className="h-5 w-5 text-primary" />
                 Perfil administrador
@@ -593,7 +593,7 @@ export default function AdminPanel() {
 
         <TabsContent value="notifications" className="space-y-5">
           <div className="grid gap-5 xl:grid-cols-[0.9fr_1.1fr]">
-            <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+            <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1728]">
                 <BellRing className="h-5 w-5 text-primary" />
                 Nova notificação
@@ -656,7 +656,7 @@ export default function AdminPanel() {
               </Button>
             </section>
 
-            <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.06)]">
+            <section className="rounded-[22px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-xl font-extrabold text-[#0f1728]">Central de notificações</h2>
@@ -683,7 +683,7 @@ export default function AdminPanel() {
                   </div>
                 ) : (
                   notifications.map((item) => (
-                    <div key={item.id} className="rounded-[18px] border border-[#CDEFE8] bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+                    <div key={item.id} className="rounded-[18px] border border-[#CDEFE8] bg-white p-4 shadow-sm">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
@@ -707,7 +707,7 @@ export default function AdminPanel() {
 
         <TabsContent value="users" className="space-y-3">
           {users.map((u) => (
-            <div key={u.id} className="flex flex-col gap-4 rounded-[18px] border border-[#CDEFE8] bg-white p-4 shadow-[0_14px_38px_rgba(15,23,42,0.05)] md:flex-row md:items-center md:justify-between">
+            <div key={u.id} className="flex flex-col gap-4 rounded-[18px] border border-[#CDEFE8] bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
               <div className="min-w-0">
                 <p className="truncate font-extrabold text-[#0f1728]">{u.full_name || u.email}</p>
                 <p className="mt-1 truncate text-sm font-medium text-[#647084]">{u.email}</p>
@@ -747,7 +747,7 @@ export default function AdminPanel() {
 
         <TabsContent value="projects" className="space-y-3">
           {projects.map((p) => (
-            <div key={p.id} className="flex flex-col gap-4 rounded-[18px] border border-[#CDEFE8] bg-white p-4 shadow-[0_14px_38px_rgba(15,23,42,0.05)] md:flex-row md:items-center md:justify-between">
+            <div key={p.id} className="flex flex-col gap-4 rounded-[18px] border border-[#CDEFE8] bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
               <div className="min-w-0">
                 <p className="truncate font-extrabold text-[#0f1728]">{p.name}</p>
                 <p className="mt-1 truncate text-sm font-medium text-[#647084]">

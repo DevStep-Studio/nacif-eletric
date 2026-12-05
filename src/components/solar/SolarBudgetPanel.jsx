@@ -54,7 +54,7 @@ function BudgetItemsTable({
   const money = (v) => (isTrialLimited ? <MaskedValue /> : brl(v));
   return (
     <div
-      className={`overflow-hidden rounded-2xl border border-[#E5EBF1] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-opacity ${
+      className={`overflow-hidden rounded-2xl border border-[#E5EBF1] bg-white shadow-sm transition-opacity ${
         disabled ? "opacity-55 pointer-events-none" : ""
       }`}
     >
@@ -295,7 +295,7 @@ export default function SolarBudgetPanel({
     <div className="flex-1 h-full overflow-y-auto bg-[#F6F9FC] p-4 sm:p-5 lg:p-6">
       <div className="mx-auto max-w-[1440px] space-y-4">
         {/* Cabeçalho Operacional no Estilo da Home */}
-        <header className="flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] sm:flex-row sm:items-center sm:justify-between">
+        <header className="flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E1FCEF] text-[#00A86B]">
               <Calculator className="h-5 w-5 stroke-[2.1]" />
@@ -305,7 +305,7 @@ export default function SolarBudgetPanel({
                 <h2 className="text-[19px] font-extrabold tracking-tight text-[#101828] leading-tight">
                   Orçamento Solar Detalhado
                 </h2>
-                <span className="rounded-md border border-[#BEEAD2] bg-[#E1FCEF] px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[#006F51]">
+                <span className="text-xs font-medium text-slate-500">
                   {budget.dcPowerKw.toFixed(2)} kWp · {budget.panelCount} módulos
                 </span>
               </div>
@@ -357,7 +357,7 @@ export default function SolarBudgetPanel({
               size="sm"
               disabled={generatingPdf}
               onClick={handleExportProposalPdf}
-              className="h-9 rounded-xl bg-[#00D98A] px-4 text-xs font-extrabold text-[#031923] shadow-[0_4px_14px_rgba(0,217,138,0.28)] hover:bg-[#00C87F] transition"
+              className="h-9 rounded-xl bg-[#00D98A] px-4 text-xs font-extrabold text-[#031923] shadow-sm hover:bg-[#00C87F] transition"
             >
               {generatingPdf ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -371,7 +371,7 @@ export default function SolarBudgetPanel({
 
         {/* Faixa de 4 Indicadores no Padrão da Home */}
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="flex items-center gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+          <div className="flex items-center gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3.5 shadow-sm">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E1FCEF] text-[#00A86B]">
               <Package className="h-4.5 w-4.5 stroke-[2.1]" />
             </div>
@@ -390,7 +390,7 @@ export default function SolarBudgetPanel({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+          <div className="flex items-center gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3.5 shadow-sm">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E1FCEF] text-[#00A86B]">
               <Wrench className="h-4.5 w-4.5 stroke-[2.1]" />
             </div>
@@ -407,7 +407,7 @@ export default function SolarBudgetPanel({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-[#BEEAD2] bg-[#F2FCF7] px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+          <div className="flex items-center gap-3 rounded-2xl border border-[#BEEAD2] bg-[#F2FCF7] px-4 py-3.5 shadow-sm">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00D98A]/20 text-[#006F51]">
               <Percent className="h-4.5 w-4.5 stroke-[2.1]" />
             </div>
@@ -424,7 +424,7 @@ export default function SolarBudgetPanel({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-[18px] border border-[#00D98A]/25 bg-[#022A25] px-4 py-3.5 text-white shadow-[0_10px_24px_rgba(2,38,42,0.14)]">
+          <div className="flex items-center gap-3 rounded-[18px] border border-[#00D98A]/25 bg-[#022A25] px-4 py-3.5 text-white shadow-sm">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00F0A0]/16 text-[#00F0A0]">
               <TrendingUp className="h-4.5 w-4.5 stroke-[2.1]" />
             </div>
@@ -447,7 +447,7 @@ export default function SolarBudgetPanel({
           {/* Esquerda: Equipamentos + Infra CA + Serviços */}
           <div className="xl:col-span-7 space-y-4">
             {/* Controle rápido de Preço do Equipamento (Kit Fechado vs Itemizado) */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-5 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-5 py-3.5 shadow-sm">
               <div className="flex items-center gap-2.5 min-w-0 sm:flex-1">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E1FCEF] text-[#00A86B]">
                   <DollarSign className="h-4 w-4 stroke-[2.1]" />
@@ -569,7 +569,7 @@ export default function SolarBudgetPanel({
           {/* Direita: Margem Solicitada, Desconto, Resumo e Condições */}
           <div className="xl:col-span-5 space-y-4">
             {/* Margem que a pessoa pede */}
-            <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+            <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-4 shadow-sm">
               <div className="flex items-center justify-between gap-2 border-b border-[#E5EBF1] pb-3.5">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E1FCEF] text-[#00A86B]">
@@ -640,7 +640,7 @@ export default function SolarBudgetPanel({
               <div className="space-y-2 pt-2 border-t border-[#E5EBF1]">
                 <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
                   <div style={{ width: `${budget.equipmentSharePct}%`, backgroundColor: "#031923" }} />
-                  <div style={{ width: `${budget.caAndServicesSharePct}%`, backgroundColor: "#5B4AE8" }} />
+                  <div style={{ width: `${budget.caAndServicesSharePct}%`, backgroundColor: "#006F51" }} />
                   <div style={{ width: `${budget.marginSharePct}%`, backgroundColor: "#00D98A" }} />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-semibold text-[#64748B] tabular-nums">
@@ -648,7 +648,7 @@ export default function SolarBudgetPanel({
                     <span className="h-2 w-2 rounded-xs bg-[#031923] inline-block" /> Equipamentos ({budget.equipmentSharePct}%)
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-xs bg-[#5B4AE8] inline-block" /> CA + Serviços ({budget.caAndServicesSharePct}%)
+                    <span className="h-2 w-2 rounded-xs bg-[#006F51] inline-block" /> CA + Serviços ({budget.caAndServicesSharePct}%)
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-xs bg-[#00D98A] inline-block" /> Margem ({budget.marginSharePct}%)
@@ -679,7 +679,7 @@ export default function SolarBudgetPanel({
             </div>
 
             {/* Indicadores Financeiros & Financiamento (Alimentam a Proposta de 9 páginas) */}
-            <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+            <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-3.5 shadow-sm">
               <div className="flex items-center gap-2.5 border-b border-[#E5EBF1] pb-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E1FCEF] text-[#00A86B]">
                   <FileText className="h-4 w-4 stroke-[2.1]" />
@@ -758,7 +758,7 @@ export default function SolarBudgetPanel({
             </div>
 
             {/* Dados Comerciais do Aceite / Contato */}
-            <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-3 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+            <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 space-y-3 shadow-sm">
               <h3 className="text-[13.5px] font-bold text-[#101828] border-b border-[#E5EBF1] pb-2.5">
                 Dados Comerciais & Assinatura da Proposta
               </h3>

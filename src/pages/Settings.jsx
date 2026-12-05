@@ -220,7 +220,7 @@ export default function SettingsPage() {
       />
 
       {/* Perfil Cadastral */}
-      <section className="mx-auto w-full max-w-5xl rounded-2xl border border-[#E5EBF1] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+      <section className="mx-auto w-full max-w-5xl rounded-2xl border border-[#E5EBF1] bg-white p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#00D98A]/35 bg-[#DDFCF0] text-xl font-extrabold text-[#006F51]">
@@ -305,7 +305,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Alteração de Senha & Segurança */}
-      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#CDEFE8] bg-white p-5 shadow-[0_16px_45px_rgba(15,23,42,0.04)] space-y-4">
+      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#CDEFE8] bg-white p-5 shadow-sm space-y-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1728]">
             <Lock className="h-5 w-5 text-primary" />
@@ -380,7 +380,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Preferências do Sistema & Notificações */}
-      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#CDEFE8] bg-white p-5 shadow-[0_16px_45px_rgba(15,23,42,0.04)] space-y-4">
+      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#CDEFE8] bg-white p-5 shadow-sm space-y-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1728]">
             <Sliders className="h-5 w-5 text-primary" />
@@ -453,7 +453,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Equipe e Membros da Organização */}
-      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#E2E8F0] bg-white p-5 shadow-[0_16px_45px_rgba(15,23,42,0.04)] space-y-4">
+      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#E2E8F0] bg-white p-5 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1728]">
@@ -556,7 +556,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Assinatura e Uso */}
-      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#CDEFE8] bg-white p-5 shadow-[0_16px_45px_rgba(15,23,42,0.04)]">
+      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#CDEFE8] bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1728]">
@@ -574,7 +574,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Privacidade & LGPD */}
-      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#E2E8F0] bg-white p-5 shadow-[0_16px_45px_rgba(15,23,42,0.04)] space-y-4">
+      <section className="mx-auto w-full max-w-5xl rounded-[16px] border border-[#E2E8F0] bg-white p-5 shadow-sm space-y-4">
         <div>
           <h2 className="text-xl font-extrabold text-[#0f1728]">
             Privacidade & Dados (LGPD)

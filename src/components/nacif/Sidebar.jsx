@@ -166,7 +166,7 @@ export default function Sidebar({
         isCompact ? "mx-auto h-9 w-9 justify-center p-0" : "h-8 w-full justify-between px-2.5"
       } ${
         active
-          ? "bg-[#073B33] text-white font-semibold shadow-[inset_2px_0_0_#00D98A]"
+          ? "bg-[#073B33] text-white font-semibold shadow-sm"
           : "text-slate-300/90 hover:bg-[#082732] hover:text-white"
       }`;
 
@@ -306,7 +306,7 @@ export default function Sidebar({
               to="/subscription"
               onClick={isMobile ? onCloseMobile : undefined}
               title={isCompact ? subscription?.plan?.name || "Planos e Assinaturas" : undefined}
-              className={`group flex items-center rounded-xl border border-[#00D98A]/45 bg-[#053029] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:border-[#00F0A0] hover:bg-[#073C33] ${
+              className={`group flex items-center rounded-xl border border-[#00D98A]/45 bg-[#053029] shadow-sm transition hover:border-[#00F0A0] hover:bg-[#073C33] ${
                 isCompact ? "mx-auto h-9 w-9 justify-center p-0" : "justify-between gap-2 px-2.5 py-2"
               }`}
             >
@@ -382,7 +382,7 @@ export default function Sidebar({
               <DropdownMenuContent
                 align="start"
                 side={isCompact ? "right" : "top"}
-                className="w-60 rounded-2xl border-[#E5EBF1] bg-white p-1.5 shadow-2xl"
+                className="w-60 rounded-2xl border-[#E5EBF1] bg-white p-1.5 shadow-sm"
               >
                 <div className="border-b border-[#E5EBF1] p-2">
                   <p className="truncate text-xs font-bold text-[#101828]">{displayName}</p>
@@ -454,7 +454,7 @@ export default function Sidebar({
             className="fixed inset-0 bg-[#031923]/65 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
-          <div className="relative z-10 w-72 max-w-[85vw] shadow-2xl">
+          <div className="relative z-10 w-72 max-w-[85vw] shadow-sm">
             {renderSidebarBody(true)}
           </div>
         </div>

@@ -54,7 +54,7 @@ export default function ResetPasswordModal({ open, onOpenChange, user }) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-2xl">
+      <DialogContent className="max-w-md rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-sm">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="text-lg font-black text-[#0F172A] flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-[#00d8b8]" />

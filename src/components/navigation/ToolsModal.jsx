@@ -60,7 +60,7 @@ export default function ToolsModal({ open, onOpenChange, mode = "tools" }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl overflow-hidden rounded-2xl border-[#E5EBF1] bg-white p-6 shadow-2xl">
+      <DialogContent className="max-w-2xl overflow-hidden rounded-2xl border-[#E5EBF1] bg-white p-6 shadow-sm">
         <DialogHeader>
           <DialogTitle className="text-lg font-extrabold text-[#101828] flex items-center gap-2">
             {isLibrary ? <BookOpen className="h-5 w-5 text-[#00D98A]" /> : <Calculator className="h-5 w-5 text-[#00D98A]" />}

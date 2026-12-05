@@ -49,7 +49,7 @@ export default function AuthLayout({
       {/* Gradiente sutil para harmonizar o contraste do card flutuante à direita */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-transparent via-transparent to-[#031923]/45 lg:block"
+        className="pointer-events-none absolute inset-0 hidden bg-transparent lg:block"
       />
 
       {/* Alternativa acessível para leitores de tela referente à arte de fundo */}
@@ -63,7 +63,7 @@ export default function AuthLayout({
       <main className="relative z-10 flex min-h-[100dvh] w-full items-center justify-center px-4 py-6 sm:px-8 sm:py-8 lg:justify-end lg:px-8 lg:py-8 xl:pr-14 2xl:pr-20">
         <section
           aria-labelledby={title ? headingId : undefined}
-          className="flex w-full max-w-[440px] flex-col justify-between rounded-[28px] bg-white p-6 shadow-[0_24px_64px_rgba(3,25,35,0.24)] ring-1 ring-black/[0.06] sm:max-w-[460px] sm:rounded-[32px] sm:p-9 lg:w-[420px] lg:max-w-[420px] lg:p-8 xl:w-[460px] xl:max-w-[460px] xl:rounded-[34px] xl:p-9 2xl:w-[480px] 2xl:max-w-[480px] 2xl:rounded-[36px] 2xl:px-10 2xl:py-9"
+          className="flex w-full max-w-[440px] flex-col justify-between rounded-[28px] bg-white p-6 shadow-sm ring-1 ring-black/[0.06] sm:max-w-[460px] sm:rounded-[32px] sm:p-9 lg:w-[420px] lg:max-w-[420px] lg:p-8 xl:w-[460px] xl:max-w-[460px] xl:rounded-[34px] xl:p-9 2xl:w-[480px] 2xl:max-w-[480px] 2xl:rounded-[36px] 2xl:px-10 2xl:py-9"
         >
           <div>
             {(title || subtitle) && (

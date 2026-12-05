@@ -95,7 +95,7 @@ const MODULE_META = {
     trackLabel: "Infraestrutura TN-S",
     durationMin: 12,
     icon: GitBranch,
-    iconBox: "bg-[#F4F0FF] text-[#5B4AE8] border-[#E1D8FE]",
+    iconBox: "bg-[#F4F0FF] text-[#006F51] border-[#E1D8FE]",
     normBadge: "bg-[#F5F3FF] text-[#5B21B6] border-[#DDD6FE]",
     toolLabel: "Ver no Diagrama Unifilar",
     toolPath: "/unifilar",
@@ -177,7 +177,7 @@ function Quiz({ modulo, onConcluir, onNextModule, hasNextModule }) {
     const aprovado = nota >= 7;
 
     return (
-      <div className="rounded-2xl border border-[#E5EBF1] bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+      <div className="rounded-2xl border border-[#E5EBF1] bg-white p-6 shadow-sm">
         <div className="flex flex-col items-center text-center">
           <div
             className={`flex h-14 w-14 items-center justify-center rounded-2xl border ${
@@ -238,7 +238,7 @@ function Quiz({ modulo, onConcluir, onNextModule, hasNextModule }) {
   }
 
   return (
-    <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)] space-y-5">
+    <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 sm:p-6 shadow-sm space-y-5">
       {/* Cabeçalho do Simulado + Trilha de Questões */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#F1F5F9] pb-4">
         <div>
@@ -613,7 +613,7 @@ export default function Treinamentos() {
                           abrirModulo(m.id);
                         }
                       }}
-                      className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-all duration-200 hover:border-[#00A86B]/50 hover:shadow-[0_8px_24px_rgba(3,25,35,0.06)] focus:outline-none focus:ring-2 focus:ring-[#00D98A]"
+                      className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm transition-all duration-200 hover:border-[#00A86B]/50  focus:outline-none focus:ring-2 focus:ring-[#00D98A]"
                     >
                       <div className="space-y-3.5">
                         {/* Cabeçalho Minimalista do Card */}
@@ -772,11 +772,11 @@ export default function Treinamentos() {
             </div>
 
             {/* Banner do Módulo Ativo */}
-            <div className="relative overflow-hidden rounded-2xl border border-[#BCEAD1] bg-gradient-to-r from-[#F3FDF8] via-[#ECFBF3] to-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+            <div className="relative overflow-hidden rounded-2xl border border-[#BCEAD1] bg-[#F3FDF8] p-5 sm:p-6 shadow-sm">
               <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="space-y-1.5 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md border border-[#BCEFE0] bg-[#DDFCF0] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#006F51]">
+                    <span className="text-xs font-medium text-slate-500">
                       {ativo.meta.code}
                     </span>
                     <span className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[10.5px] font-bold text-[#101828]">
@@ -820,7 +820,7 @@ export default function Treinamentos() {
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
               <div className="space-y-5 lg:col-span-8">
                 {/* Bloco de Aulas Estruturadas */}
-                <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)] space-y-4">
+                <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3.5">
                     <div className="flex items-center gap-2">
                       <BookOpen className="h-4 w-4 text-[#00A86B]" />
@@ -905,7 +905,7 @@ export default function Treinamentos() {
               {/* Coluna Lateral: Aplicação Prática, Anotações e Navegação da Trilha */}
               <div className="space-y-4 lg:col-span-4">
                 {/* Aplicação Prática na Plataforma */}
-                <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] space-y-3">
+                <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm space-y-3">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-extrabold uppercase tracking-wider text-[#101828]">
                       Seu Desempenho
@@ -946,7 +946,7 @@ export default function Treinamentos() {
                 </div>
 
                 {/* Caderno de Anotações Pessoais */}
-                <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] space-y-3">
+                <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <NotebookPen className="h-4 w-4 text-[#00A86B]" />
@@ -967,7 +967,7 @@ export default function Treinamentos() {
                 </div>
 
                 {/* Índice Rápido da Trilha */}
-                <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] space-y-2.5">
+                <div className="rounded-2xl border border-[#E5EBF1] bg-white p-5 shadow-sm space-y-2.5">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-[#101828]">
                     Módulos da Trilha
                   </p>

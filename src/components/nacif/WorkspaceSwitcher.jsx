@@ -34,7 +34,7 @@ export default function WorkspaceSwitcher({
               : "w-full justify-between gap-2.5 px-2.5 py-2"
           }`}
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#00D98A] text-xs font-extrabold text-[#031923] shadow-[0_0_12px_rgba(0,217,138,0.25)]">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#00D98A] text-xs font-extrabold text-[#031923]">
             {badgeLetter}
           </span>
 
@@ -53,7 +53,7 @@ export default function WorkspaceSwitcher({
       <DropdownMenuContent
         align="start"
         side={collapsed ? "right" : "bottom"}
-        className="w-60 rounded-2xl border-[#E5EBF1] bg-white p-1.5 shadow-2xl"
+        className="w-60 rounded-2xl border-[#E5EBF1] bg-white p-1.5 shadow-sm"
       >
         <DropdownMenuLabel className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
           Workspace & Projetos

@@ -42,7 +42,7 @@ export default function ProjectContextBar({
   const progressPct = progress?.percent ?? 0;
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.03)] xl:flex-row xl:items-center xl:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3 shadow-sm xl:flex-row xl:items-center xl:justify-between">
       {/* Esquerda: Voltar + Seletor Inline + Estado & Progresso */}
       <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
         <Link

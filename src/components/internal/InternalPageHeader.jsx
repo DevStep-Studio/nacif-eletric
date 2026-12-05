@@ -14,7 +14,7 @@ export default function InternalPageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between",
         className
       )}
     >

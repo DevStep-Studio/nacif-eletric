@@ -1616,7 +1616,7 @@ function EditorToolbar({
   return (
     <div
       data-html2canvas-ignore="true"
-      className="absolute left-3 right-3 top-2.5 z-20 flex flex-nowrap items-center gap-1.5 overflow-x-auto rounded-xl border border-[#CDEFE8] bg-white/95 p-1 shadow-[0_8px_24px_rgba(15,23,42,0.10)] backdrop-blur no-scrollbar"
+      className="absolute left-3 right-3 top-2.5 z-20 flex flex-nowrap items-center gap-1.5 overflow-x-auto rounded-xl border border-[#CDEFE8] bg-white/95 p-1 shadow-sm backdrop-blur no-scrollbar"
     >
       {/* Botão de Toggle do Painel Lateral */}
       {onToggleToolsPanel && (
@@ -3418,7 +3418,7 @@ const FloorPlanCanvas = forwardRef(function FloorPlanCanvas({
         width={stageWidth}
         height={stageHeight}
         pixelRatio={renderPixelRatio}
-        className={exporting ? "bg-white" : "bg-white shadow-[0_18px_55px_rgba(15,23,42,0.08)]"}
+        className={exporting ? "bg-white" : "bg-white shadow-sm"}
         onMouseDown={handleStagePointerDown}
         onTouchStart={handleStagePointerDown}
         onDblClick={handleStageDoubleClick}

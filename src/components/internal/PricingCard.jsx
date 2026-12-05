@@ -26,7 +26,7 @@ export default function PricingCard({
       className={cn(
         "relative flex flex-col justify-between rounded-2xl border p-5 transition-all",
         isRecommended
-          ? "border-2 border-[#00D98A] bg-white shadow-[0_6px_18px_rgba(3,25,35,0.06)]"
+          ? "border-2 border-[#00D98A] bg-white shadow-sm"
           : isCurrent
           ? "border-2 border-[#006B50] bg-[#E5FBF2]/35"
           : isPendingRelease

@@ -35,7 +35,7 @@ export default function ProjectProgress({
 
   if (variant === "card") {
     return (
-      <div className={`rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${className}`}>
+      <div className={`rounded-2xl border border-[#E5EBF1] bg-white p-4 shadow-sm ${className}`}>
         <div className="flex items-center justify-between">
           <div className="min-w-0">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Progresso do Projeto</h4>

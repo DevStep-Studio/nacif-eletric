@@ -34,7 +34,7 @@ export default function TechnicalStatCard({
   return (
     <div
       className={cn(
-        "flex h-full min-h-[82px] items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition hover:border-[#CBEAD9]",
+        "flex h-full min-h-[82px] items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-sm transition hover:border-[#CBEAD9]",
         styles.card,
         className
       )}

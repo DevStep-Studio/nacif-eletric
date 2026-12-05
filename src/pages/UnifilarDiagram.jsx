@@ -2431,7 +2431,7 @@ export default function UnifilarDiagram() {
             ].map((k) => (
               <div
                 key={k.l}
-                className={`rounded-2xl bg-white px-4 py-3 border shadow-[0_1px_2px_rgba(16,24,40,0.03)] ${
+                className={`rounded-2xl bg-white px-4 py-3 border shadow-sm ${
                   k.alert ? "border-red-200" : "border-[#E5EBF1]"
                 }`}
               >
@@ -2446,7 +2446,7 @@ export default function UnifilarDiagram() {
       })()}
 
       {project && activeTab === "unifilar" && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.03)] lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[#E5EBF1] bg-white px-4 py-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h3 className="text-sm font-extrabold text-[#101828]">Modelo do diagrama</h3>
             <p className="text-xs font-medium text-[#64748B]">
@@ -2511,7 +2511,7 @@ export default function UnifilarDiagram() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               
               {/* TOOLBOX ESQUERDA (2 Colunas LG) */}
-              <div className="lg:col-span-2 space-y-4 bg-white border border-[#CDEFE8] rounded-2xl p-4 shadow-[0_12px_32px_rgba(15,23,42,0.04)]">
+              <div className="lg:col-span-2 space-y-4 bg-white border border-[#CDEFE8] rounded-2xl p-4 shadow-sm">
                 <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                   <LayoutGrid className="w-3.5 h-3.5 text-primary" />
                   Componentes
@@ -2558,7 +2558,7 @@ export default function UnifilarDiagram() {
               {/* CANVAS CENTRAL (7 Colunas LG) */}
               <div className="lg:col-span-7 flex flex-col gap-3">
                 {/* TOOLBAR SUPERIOR DO CANVAS */}
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#CDEFE8] px-4 py-3 rounded-2xl shadow-[0_12px_32px_rgba(15,23,42,0.04)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#CDEFE8] px-4 py-3 rounded-2xl shadow-sm">
                   {/* Tema de Fundo */}
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-extrabold text-slate-700">Fundo:</span>
@@ -2716,7 +2716,7 @@ export default function UnifilarDiagram() {
                       return (
                         <div
                           key={node.id}
-                          className={`absolute node-card bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] border flex items-center gap-3 select-none hover:shadow-[0_14px_45px_rgba(0,0,0,0.1)] transition-all duration-200 cursor-grab active:cursor-grabbing ${
+                          className={`absolute node-card bg-white rounded-2xl shadow-sm border flex items-center gap-3 select-none  transition-all duration-200 cursor-grab active:cursor-grabbing ${
                             isSelected ? "ring-2 ring-primary border-primary scale-[1.03]" : "border-slate-100"
                           }`}
                           style={{
@@ -2861,7 +2861,7 @@ export default function UnifilarDiagram() {
               </div>
 
               {/* PAINEL DE CONFIGURAÇÕES DIREITA (3 Colunas LG) */}
-              <div className="lg:col-span-3 space-y-4 bg-white border border-[#CDEFE8] rounded-2xl p-4 shadow-[0_12px_32px_rgba(15,23,42,0.04)]">
+              <div className="lg:col-span-3 space-y-4 bg-white border border-[#CDEFE8] rounded-2xl p-4 shadow-sm">
                 <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5 border-b border-slate-100 pb-2">
                   <Settings className="w-3.5 h-3.5 text-primary" />
                   Propriedades do Nó
@@ -3060,7 +3060,7 @@ export default function UnifilarDiagram() {
             <div className="space-y-3">
               {/* Toolbar de Navegação de Folhas para Projetos com Múltiplas Pranchas */}
               {diagramModel !== "qgbt" && totalSheets > 1 && (
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-white border border-[#CDEFE8] rounded-2xl shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-white border border-[#CDEFE8] rounded-2xl shadow-sm">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
                       Pranchas Técnicas ({totalSheets} folhas):
@@ -3110,7 +3110,7 @@ export default function UnifilarDiagram() {
               )}
 
               <div
-                className="rounded-2xl border border-[#E5EBF1] overflow-auto relative p-4 sm:p-6 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]"
+                className="rounded-2xl border border-[#E5EBF1] overflow-auto relative p-4 sm:p-6 bg-white shadow-sm"
                 id="legacy-svg-container"
               >
                 <div className="mx-auto w-full max-w-[1189px] overflow-x-auto [&_svg]:w-full [&_svg]:h-auto [&_svg]:mx-auto [&_svg]:rounded-lg [&_svg]:shadow-sm">

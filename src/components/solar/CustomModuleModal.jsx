@@ -183,7 +183,7 @@ export default function CustomModuleModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 border border-slate-200 bg-white shadow-2xl rounded-xl">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 border border-slate-200 bg-white shadow-sm rounded-xl">
         {/* Header Elegante */}
         <DialogHeader className="p-5 pb-3 border-b border-slate-100 bg-slate-50/70">
           <div className="flex items-center justify-between">

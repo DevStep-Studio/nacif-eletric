@@ -95,7 +95,7 @@ export default function Notifications() {
               className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between transition ${
                 item.read
                   ? "border-[#E5EBF1] bg-white"
-                  : "border-[#00D98A]/45 bg-[#DDFCF0]/30 shadow-[0_2px_8px_rgba(0,217,138,0.08)]"
+                  : "border-[#00D98A]/45 bg-[#DDFCF0]/30 shadow-sm"
               }`}
             >
               <div className="flex min-w-0 items-start gap-3">

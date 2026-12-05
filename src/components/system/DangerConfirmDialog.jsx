@@ -53,7 +53,7 @@ export default function DangerConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md rounded-2xl border-[#E2E8F0] p-6 shadow-2xl">
+      <DialogContent className="max-w-md rounded-2xl border-[#E2E8F0] p-6 shadow-sm">
         <DialogHeader className="space-y-2.5 text-left">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-600 border border-red-100">
             <AlertTriangle className="h-5 w-5" />

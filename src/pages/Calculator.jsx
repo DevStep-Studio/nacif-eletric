@@ -382,7 +382,7 @@ export default function CalculatorPage() {
       />
 
       {/* Seletor de Projeto e Circuito Ativo */}
-      <div className="p-4 rounded-2xl bg-white border border-[#E5EBF1] shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-wrap items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-white border border-[#E5EBF1] shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#DDFCF0] text-[#006F51]">
             <FolderOpen className="w-5 h-5" />

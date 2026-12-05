@@ -55,7 +55,7 @@ export default function ProjectHealthCard({ project, className = "", compact = f
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[#E5EBF1] bg-white p-4 sm:p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+        "rounded-2xl border border-[#E5EBF1] bg-white p-4 sm:p-5 shadow-sm",
         className
       )}
     >

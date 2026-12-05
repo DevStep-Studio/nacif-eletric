@@ -110,7 +110,7 @@ export default function LegalPageLayout({
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-md bg-[#E8FCF8] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#0f4f49]">
+                <span className="text-xs font-medium text-slate-500">
                   Documento Oficial
                 </span>
                 <span className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-bold text-[#64748B]">

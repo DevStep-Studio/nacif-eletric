@@ -103,7 +103,7 @@ const SWITCH_POINT_TYPES = new Set(["interruptor", "inter2", "inter3", "inter3wa
 const INFRA_POINT_TYPES = new Set(["qgbt", "qe", "caixa", "rack-cftv"]);
 const SERIAL_OUTLET_POINT_TYPES = new Set(["tug"]);
 const DIRECT_QD_POINT_TYPES = new Set(["arcond", "chuveiro", "motor", "tue"]);
-const HEADER_ACTION_GROUP_CLASS = "flex min-w-0 flex-wrap items-center gap-1.5 rounded-[12px] border border-[#CDEFE8] bg-[#F8FBFD] px-2 py-1 shadow-[0_1px_0_rgba(15,23,42,0.04)]";
+const HEADER_ACTION_GROUP_CLASS = "flex min-w-0 flex-wrap items-center gap-1.5 rounded-[12px] border border-[#CDEFE8] bg-[#F8FBFD] px-2 py-1 shadow-sm";
 const HEADER_ACTION_LABEL_CLASS = "mr-1 hidden shrink-0 text-[10px] font-black uppercase tracking-[0.18em] text-[#64748B] xl:inline-flex";
 const POINT_TOOL_IDS = new Set(TOOL_TYPES.map((tool) => tool.id));
 const TOOL_DEFINITIONS_BY_ID = Object.freeze(Object.fromEntries(TOOL_TYPES.map((tool) => [String(tool.id), tool])));
@@ -5524,7 +5524,7 @@ export default function PlantaIA() {
         {/* Left sidebar — tools / AI */}
         <div
           data-html2canvas-ignore="true"
-          className={`absolute bottom-3 left-3 top-3 z-40 flex w-[340px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-md border border-[#CDEFE8] bg-[#F8FBFD] shadow-[18px_0_45px_rgba(15,23,42,0.16)] transition-transform duration-200 ease-out max-lg:w-[min(92vw,380px)] ${
+          className={`absolute bottom-3 left-3 top-3 z-40 flex w-[340px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-md border border-[#CDEFE8] bg-[#F8FBFD] shadow-sm transition-transform duration-200 ease-out max-lg:w-[min(92vw,380px)] ${
             leftPanelOpen ? "translate-x-0" : "pointer-events-none -translate-x-[calc(100%+28px)]"
           }`}
         >
@@ -5621,7 +5621,7 @@ export default function PlantaIA() {
               <div className="space-y-3">
 
                 {selectedWallDimension && (
-                  <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                  <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#FEE2E2] pb-2">
                       <div>
                         <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#B91C1C]">Cota da parede</p>
@@ -5653,7 +5653,7 @@ export default function PlantaIA() {
                 )}
 
                 {selectedDeviceDimensionPoint && (
-                  <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                  <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#FEE2E2] pb-2">
                       <div className="min-w-0">
                         <p className="truncate text-[10px] font-black uppercase tracking-[0.22em] text-[#B91C1C]">Cota de posição</p>
@@ -5704,7 +5704,7 @@ export default function PlantaIA() {
                 )}
 
                 {selectedPointTextPoint && (
-                  <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                  <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#FEE2E2] pb-2">
                       <div className="min-w-0">
                         <p className="truncate text-[10px] font-black uppercase tracking-[0.22em] text-[#B91C1C]">
@@ -5743,7 +5743,7 @@ export default function PlantaIA() {
                   const label = roomLabels.find((item) => sameId(item.id, selectedElement.id));
                   if (!label) return null;
                   return (
-                    <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                    <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                       <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                         <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">Nome do cômodo</p>
                         <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir</button>
@@ -5844,7 +5844,7 @@ export default function PlantaIA() {
 	                    });
 	                  };
 	                  return (
-                    <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                    <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                       <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                         <div>
                           <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">{wall.kind === "curve" ? "Parede curva" : "Parede"} selecionada</p>
@@ -5960,7 +5960,7 @@ export default function PlantaIA() {
                   const defaultOpeningWidthM = isWindow ? DEFAULT_WINDOW_WIDTH_M : DEFAULT_DOOR_WIDTH_M;
                   const openingWidthM = Number(opening.width || defaultOpeningWidthM * selectedScalePxPerMeter) / selectedScalePxPerMeter;
                   return (
-                    <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                    <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                       <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                         <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">{isWindow ? "Janela" : "Porta"} selecionada</p>
                         <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir</button>
@@ -5997,7 +5997,7 @@ export default function PlantaIA() {
 
                 {/* ── PAINEL DE PROPRIEDADES DO CÔMODO SELECIONADO ── */}
                 {selectedElement?.type === "room" && (
-                  <div className="rounded-md border border-[#C9E0EF] bg-white p-3 space-y-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                  <div className="rounded-md border border-[#C9E0EF] bg-white p-3 space-y-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                       <div className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-[#00d8b8]" />
@@ -6211,7 +6211,7 @@ export default function PlantaIA() {
                 )}
 
                 {selectedRoute && (
-                  <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                  <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                       <div className="min-w-0">
                         <p className="truncate text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">
@@ -6501,7 +6501,7 @@ export default function PlantaIA() {
                 )}
 
                 {selectedPoint && (
-                  <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                  <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                       <div className="min-w-0">
                         <p className="truncate text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">
@@ -7008,13 +7008,13 @@ export default function PlantaIA() {
                           ) : (
                             <>
                               <div className="grid grid-cols-3 gap-1.5 text-center">
-                                <span className="rounded-md bg-[#F0FAF7] px-1 py-1.5 text-[9px] font-black uppercase tracking-wide text-[#0f4f49]">
+                                <span className="text-xs font-medium text-slate-500">
                                   {roomNBRSummary.lighting} luz
                                 </span>
-                                <span className="rounded-md bg-[#F0FAF7] px-1 py-1.5 text-[9px] font-black uppercase tracking-wide text-[#0f4f49]">
+                                <span className="text-xs font-medium text-slate-500">
                                   {roomNBRSummary.tugs} TUG
                                 </span>
-                                <span className="rounded-md bg-[#F0FAF7] px-1 py-1.5 text-[9px] font-black uppercase tracking-wide text-[#0f4f49]">
+                                <span className="text-xs font-medium text-slate-500">
                                   {formatPtNumber(roomNBRSummary.lightingPowerVa + roomNBRSummary.tugPowerVa, 0)} VA
                                 </span>
                               </div>
@@ -7776,7 +7776,7 @@ export default function PlantaIA() {
           data-preview-allow="true"
           data-html2canvas-ignore="true"
           onClick={() => setRightPanelOpen(true)}
-          className={`absolute right-4 top-[76px] z-30 flex h-11 items-center gap-2 rounded-md border border-[#BCEEE5] bg-white px-3 text-xs font-black text-[#0f4f49] shadow-[0_10px_30px_rgba(15,23,42,0.14)] transition hover:border-[#00d8b8] hover:bg-[#F2FFFC] max-lg:top-[92px] ${
+          className={`absolute right-4 top-[76px] z-30 flex h-11 items-center gap-2 rounded-md border border-[#BCEEE5] bg-white px-3 text-xs font-black text-[#0f4f49] shadow-sm transition hover:border-[#00d8b8] hover:bg-[#F2FFFC] max-lg:top-[92px] ${
             rightPanelOpen ? "pointer-events-none translate-x-3 opacity-0" : "translate-x-0 opacity-100"
           }`}
         >
@@ -7790,7 +7790,7 @@ export default function PlantaIA() {
         {/* Right sidebar — telemetry / circuits / compliance / BOM */}
         <div
           data-html2canvas-ignore="true"
-          className={`absolute bottom-0 right-0 top-[68px] z-40 flex w-[360px] max-w-[calc(100%-16px)] flex-col border-l border-t border-[#CDEFE8] bg-[#F8FBFD] shadow-[-18px_0_45px_rgba(15,23,42,0.16)] transition-transform duration-200 ease-out max-lg:top-[84px] max-lg:w-[min(92vw,380px)] ${
+          className={`absolute bottom-0 right-0 top-[68px] z-40 flex w-[360px] max-w-[calc(100%-16px)] flex-col border-l border-t border-[#CDEFE8] bg-[#F8FBFD] shadow-sm transition-transform duration-200 ease-out max-lg:top-[84px] max-lg:w-[min(92vw,380px)] ${
             rightPanelOpen ? "translate-x-0" : "pointer-events-none translate-x-[calc(100%+20px)]"
           }`}
         >
@@ -7879,7 +7879,7 @@ export default function PlantaIA() {
                 ) : (
                   <div className="space-y-2">
                     {generatedCircuits.map((c, i) => (
-                      <div key={i} className="bg-white rounded-md p-2.5 border border-[#C9E0EF] shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                      <div key={i} className="bg-white rounded-md p-2.5 border border-[#C9E0EF] shadow-sm">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-black text-[#0F172A] truncate">{c.name}</p>
@@ -7916,7 +7916,7 @@ export default function PlantaIA() {
             {activeRightTab === "nbr" && (
               <div className="space-y-4">
                 {/* NBR 5410 score circular badge */}
-                <div className="rounded-md border border-[#C9E0EF] bg-white p-3.5 text-center shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                <div className="rounded-md border border-[#C9E0EF] bg-white p-3.5 text-center shadow-sm">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Score NBR 5410</span>
                     <span className={`text-xs font-black ${
@@ -7946,7 +7946,7 @@ export default function PlantaIA() {
                   </div>
 	                </div>
 
-                <div className="space-y-2 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                <div className="space-y-2 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Dimensionamento mínimo por ambiente</p>
@@ -7970,13 +7970,13 @@ export default function PlantaIA() {
                   ) : (
                     <>
                       <div className="grid grid-cols-3 gap-1.5 text-center">
-                        <span className="rounded-md bg-[#F8FBFD] px-1.5 py-2 text-[9px] font-black uppercase tracking-wide text-[#0f4f49]">
+                        <span className="text-xs font-medium text-slate-500">
                           {roomNBRSummary.rooms} cômodos
                         </span>
-                        <span className="rounded-md bg-[#F8FBFD] px-1.5 py-2 text-[9px] font-black uppercase tracking-wide text-[#0f4f49]">
+                        <span className="text-xs font-medium text-slate-500">
                           {formatPtNumber(roomNBRSummary.lightingPowerVa, 0)} VA luz
                         </span>
-                        <span className="rounded-md bg-[#F8FBFD] px-1.5 py-2 text-[9px] font-black uppercase tracking-wide text-[#0f4f49]">
+                        <span className="text-xs font-medium text-slate-500">
                           {formatPtNumber(roomNBRSummary.tugPowerVa, 0)} VA TUG
                         </span>
                       </div>
@@ -8027,7 +8027,7 @@ export default function PlantaIA() {
                 </div>
 
 	                {/* Phase Balancing */}
-	                <div className="rounded-md border border-[#C9E0EF] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)] space-y-2.5">
+	                <div className="rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Equilíbrio de Fases</span>
                     <span className={`text-[10px] font-black ${telemetry.phases.color}`}>
@@ -8112,7 +8112,7 @@ export default function PlantaIA() {
             {activeRightTab === "bom" && (
               <div className="space-y-4">
                 {/* Estimated Pricing Card */}
-                <div className="rounded-md border border-[#C9E0EF] bg-gradient-to-br from-[#00d8b8] to-[#004270] p-4 text-white shadow-[0_4px_12px_rgba(0,100,166,0.15)]">
+                <div className="rounded-md border border-[#C9E0EF] bg-[#00d8b8] p-4 text-white shadow-sm">
                   <div className="flex items-center justify-between mb-1 opacity-90">
                     <span className="text-[9px] font-black uppercase tracking-[0.2em]">Custo Est. Materiais</span>
                     <Coins className="h-4 w-4" />
@@ -8127,7 +8127,7 @@ export default function PlantaIA() {
                 </div>
 
                 {scannerReport && (
-                  <div className="rounded-md border border-[#C9E0EF] bg-white p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                  <div className="rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <ScanLine className="h-4 w-4 text-[#00d8b8]" />
@@ -8264,7 +8264,7 @@ export default function PlantaIA() {
         </div>
 
         <Dialog open={Boolean(pointHeightModalId)} onOpenChange={(open) => { if (!open) setPointHeightModalId(""); }}>
-          <DialogContent className="max-w-xs border border-[#CDEFE8] bg-white p-5 shadow-2xl">
+          <DialogContent className="max-w-xs border border-[#CDEFE8] bg-white p-5 shadow-sm">
             <DialogHeader>
               <DialogTitle className="text-sm font-black uppercase text-[#0f4f49]">Altura do Ponto</DialogTitle>
             </DialogHeader>
@@ -8292,7 +8292,7 @@ export default function PlantaIA() {
         </Dialog>
 
         <Dialog open={Boolean(routeGaugeModalId)} onOpenChange={(open) => { if (!open) setRouteGaugeModalId(""); }}>
-          <DialogContent className="max-w-xs border border-[#CDEFE8] bg-white p-5 shadow-2xl">
+          <DialogContent className="max-w-xs border border-[#CDEFE8] bg-white p-5 shadow-sm">
             <DialogHeader>
               <DialogTitle className="text-sm font-black uppercase text-[#0f4f49]">Infraestrutura</DialogTitle>
             </DialogHeader>
@@ -8581,7 +8581,7 @@ export default function PlantaIA() {
             data-html2canvas-ignore="true"
             className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/20 px-4 backdrop-blur-[1px]"
           >
-            <div className="w-full max-w-[420px] rounded-md border border-[#CDEFE8] bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.22)]">
+            <div className="w-full max-w-[420px] rounded-md border border-[#CDEFE8] bg-white p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#00d8b8]">Método de infraestrutura</p>

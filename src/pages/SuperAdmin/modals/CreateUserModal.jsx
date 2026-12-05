@@ -100,7 +100,7 @@ export default function CreateUserModal({ open, onOpenChange, onUserCreated }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-2xl">
+      <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0] bg-white p-6 shadow-sm">
         {successData ? (
           // Tela de Sucesso com Credenciais Seguras
           <div className="py-6 text-center space-y-4">

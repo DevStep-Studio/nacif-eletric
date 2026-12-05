@@ -169,7 +169,7 @@ export default function OnboardingModal({ user, open, onComplete, initialStep = 
       <DialogContent
         closeOnClick={handleDismiss}
         closeClassName="right-3.5 top-3.5 h-8 w-8 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200/80 transition-all shadow-sm"
-        className="max-w-xl max-h-[90vh] overflow-y-auto rounded-[16px] border-[#E4E7EC] bg-white p-0 shadow-2xl sm:max-w-xl"
+        className="max-w-xl max-h-[90vh] overflow-y-auto rounded-[16px] border-[#E4E7EC] bg-white p-0 shadow-sm sm:max-w-xl"
       >
         {/* Barra de Progresso Superior do Onboarding */}
         <div className="h-1.5 w-full bg-[#EAECF0]">

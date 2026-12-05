@@ -104,7 +104,7 @@ class AppErrorBoundary extends React.Component {
         console.error("Erro secundário na tela de erro:", boundaryErr);
         return (
           <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-6 font-sans">
-            <div className="max-w-md w-full bg-white p-6 rounded-2xl shadow-xl border border-slate-200 text-center space-y-4">
+            <div className="max-w-md w-full bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center space-y-4">
               <h2 className="text-xl font-bold text-slate-900">Algo não saiu como esperado</h2>
               <p className="text-xs text-slate-600">Ocorreu um erro inesperado ao processar a interface.</p>
               <div className="flex gap-2 justify-center pt-2">

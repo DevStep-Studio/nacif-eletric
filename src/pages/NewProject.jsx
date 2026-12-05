@@ -132,7 +132,7 @@ export default function NewProject() {
                 onClick={() => setForm({ ...form, project_type: item.value })}
                 className={`group relative flex items-start justify-between rounded-2xl p-4 text-left transition-all duration-200 cursor-pointer ${
                   active
-                    ? "border-2 border-[#00D98A] bg-[#DDFCF0]/30 shadow-[0_4px_14px_rgba(0,217,138,0.12)]"
+                    ? "border-2 border-[#00D98A] bg-[#DDFCF0]/30 shadow-sm"
                     : "border border-[#E5EBF1] bg-white hover:border-[#CBD5E1] hover:bg-[#F6F9FC] shadow-xs"
                 }`}
               >
@@ -151,11 +151,11 @@ export default function NewProject() {
                       <p className={`text-sm font-black transition-colors ${active ? "text-slate-900" : "text-slate-700 group-hover:text-slate-900"}`}>
                         {item.label}
                       </p>
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-slate-600">
+                      <span className="text-xs font-medium text-slate-500">
                         {item.tag}
                       </span>
                       {isLocked && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-100/90 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-amber-800">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
                           <Lock className="h-2.5 w-2.5" />
                           {item.planBadge}
                         </span>
@@ -185,7 +185,7 @@ export default function NewProject() {
 
       {/* Alerta de Recurso Bloqueado para usuários sem o plano correspondente */}
       {!currentAccess.allowed && (
-        <div className="mx-auto w-full max-w-4xl rounded-2xl border border-amber-200/90 bg-gradient-to-r from-amber-50/90 via-white to-amber-50/50 p-4 text-slate-800 shadow-sm">
+        <div className="mx-auto w-full max-w-4xl rounded-2xl border border-amber-200/90 bg-amber-50 p-4 text-slate-800 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm mt-0.5">
@@ -209,7 +209,7 @@ export default function NewProject() {
             <Button
               asChild
               size="sm"
-              className="shrink-0 h-9 rounded-xl bg-[#00D8B8] hover:bg-[#00c5a7] active:bg-[#00b397] text-slate-950 font-black text-xs shadow-[0_2px_8px_rgba(0,216,184,0.25)]"
+              className="shrink-0 h-9 rounded-xl bg-[#00D8B8] hover:bg-[#00c5a7] active:bg-[#00b397] text-slate-950 font-black text-xs shadow-sm"
             >
               <Link to="/subscription" className="flex items-center gap-1.5">
                 <span>Assinar Plano</span>

@@ -627,7 +627,7 @@ export default function StepDadosProjeto({ state, onChange, onNextStep }) {
                 }`}
               >
                 {method.badge && (
-                  <span className="absolute right-3 top-3 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-emerald-800">
+                  <span className="absolute right-3 top-3 text-xs font-medium text-slate-500">
                     {method.badge}
                   </span>
                 )}
@@ -652,7 +652,7 @@ export default function StepDadosProjeto({ state, onChange, onNextStep }) {
 
       {/* 3. Subformulário da Modalidade: Conta de Energia */}
       {state.entry_method === "bill" && (
-        <div className="grid gap-4.5 rounded-2xl border border-slate-200/90 bg-white p-4.5 sm:p-5 sm:grid-cols-12 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+        <div className="grid gap-4.5 rounded-2xl border border-slate-200/90 bg-white p-4.5 sm:p-5 sm:grid-cols-12 shadow-sm">
           {/* Coluna Esquerda: Upload e Processamento da Conta (5 colunas) */}
           <div className="flex flex-col justify-between space-y-2.5 sm:col-span-5">
             <input
@@ -843,7 +843,7 @@ export default function StepDadosProjeto({ state, onChange, onNextStep }) {
       )}
 
       {state.entry_method === "power" && (
-        <div className="space-y-3.5 rounded-2xl border border-slate-200/90 bg-white p-4.5 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+        <div className="space-y-3.5 rounded-2xl border border-slate-200/90 bg-white p-4.5 sm:p-5 shadow-sm">
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs font-bold text-slate-700">
@@ -896,7 +896,7 @@ export default function StepDadosProjeto({ state, onChange, onNextStep }) {
       )}
 
       {state.entry_method === "area" && (
-        <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4.5 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+        <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4.5 sm:p-5 shadow-sm">
           {/* Cabeçalho de Pré-seleção do Telhado no Mapa + Busca Rápida de Endereço */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 pb-3.5">
             <div className="space-y-0.5">
@@ -953,7 +953,7 @@ export default function StepDadosProjeto({ state, onChange, onNextStep }) {
               </Button>
 
               {mapSearchResults.length > 1 && (
-                <div className="absolute left-0 right-0 top-full mt-1 z-[600] max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl">
+                <div className="absolute left-0 right-0 top-full mt-1 z-[600] max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
                   {mapSearchResults.map((cand, idx) => (
                     <button
                       key={`${cand.lat}-${cand.lng}-${idx}`}

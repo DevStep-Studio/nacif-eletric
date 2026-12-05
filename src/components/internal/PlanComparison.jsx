@@ -46,7 +46,7 @@ export default function PlanComparison() {
   return (
     <section
       id="tabela-comparativa"
-      className="scroll-mt-8 overflow-hidden rounded-2xl border border-[#E5EBF1] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]"
+      className="scroll-mt-8 overflow-hidden rounded-2xl border border-[#E5EBF1] bg-white shadow-sm"
     >
       <div className="border-b border-[#E5EBF1] px-5 py-4">
         <h2 className="text-base font-extrabold text-[#101828]">Comparação de recursos e limites</h2>
