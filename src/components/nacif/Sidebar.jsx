@@ -219,7 +219,7 @@ export default function Sidebar({
         </div>
 
         {/* Workspace Selector */}
-        <div className={isCompact ? "px-2 pb-2 pt-1" : "px-3 pb-2.5 pt-1"}>
+        <div data-tour="sidebar-workspace" className={isCompact ? "px-2 pb-2 pt-1" : "px-3 pb-2.5 pt-1"}>
           <WorkspaceSwitcher
             collapsed={isCompact}
             currentProject={currentProject}
@@ -238,7 +238,7 @@ export default function Sidebar({
             isCompact ? "px-2 py-1" : "px-3 py-1"
           }`}
         >
-          <div className="space-y-0.5">
+          <div className="space-y-0.5" data-tour="sidebar-geral">
             {!isCompact && (
               <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
                 GERAL
@@ -278,7 +278,7 @@ export default function Sidebar({
             </div>
           </div>
 
-          <div className="space-y-0.5" data-sidebar-section="eletrico">
+          <div className="space-y-0.5" data-sidebar-section="eletrico" data-tour="sidebar-eletrico">
             {!isCompact && (
               <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
                 ELÉTRICO
@@ -318,7 +318,7 @@ export default function Sidebar({
             </div>
           </div>
 
-          <div className="space-y-0.5" data-sidebar-section="solar">
+          <div className="space-y-0.5" data-sidebar-section="solar" data-tour="sidebar-solar">
             {!isCompact && (
               <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
                 SOLAR
@@ -351,7 +351,7 @@ export default function Sidebar({
             </div>
           </div>
 
-          <div className="space-y-0.5" data-sidebar-section="capacitacao">
+          <div className="space-y-0.5" data-sidebar-section="capacitacao" data-tour="sidebar-capacitacao">
             {!isCompact && (
               <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
                 CAPACITAÇÃO
@@ -384,7 +384,7 @@ export default function Sidebar({
             </div>
           </div>
 
-          <div className="space-y-0.5">
+          <div className="space-y-0.5" data-tour="sidebar-ferramentas">
             {!isCompact && (
               <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
                 FERRAMENTAS

@@ -4,6 +4,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { backend } from "@/api/backendClient";
 import { useAuth } from "@/lib/AuthContext";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { useTrialRestrictions } from "@/hooks/useTrialRestrictions";
+import MaskedValue from "@/components/trial/MaskedValue";
 import { getDemoElectricalProject, getDemoSolarProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import {
   FileText,
@@ -201,6 +203,10 @@ export default function BudgetPage() {
   const brandingOwnerId = user?.id || user?.email || null;
   const projectId = searchParams.get("project");
   const { isPreviewMode, requireEditAccess } = useModuleAccess("budget");
+  const { isTrialLimited } = useTrialRestrictions();
+  // Trial: valores monetários mascarados; clicar abre o modal de conversão.
+  const getTrialValueContext = () => ({ projectName: project?.name || budgetName, itemCount: materials.length + services.length });
+  const money = (value) => (isTrialLimited ? <MaskedValue context={getTrialValueContext()} /> : formatCurrencyBR(value));
 
   const [projects, setProjects] = useState([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
@@ -1285,7 +1291,7 @@ export default function BudgetPage() {
                               </span>
                               <span className="mt-0.5 block truncate text-[11px] font-medium text-[#64748B]">
                                 {distinctClient || item.supply_type || "Instalação elétrica"}
-                                {savedTotal > 0 ? ` · ${formatCurrencyBR(savedTotal)}` : ""}
+                                {savedTotal > 0 ? <> · {money(savedTotal)}</> : ""}
                               </span>
                             </span>
                           </button>
@@ -1335,7 +1341,7 @@ export default function BudgetPage() {
                               </span>
                               <span className="mt-0.5 block truncate text-[11px] font-medium text-[#64748B]">
                                 {distinctClient || "Sistema fotovoltaico"}
-                                {savedTotal > 0 ? ` · ${formatCurrencyBR(savedTotal)}` : ""}
+                                {savedTotal > 0 ? <> · {money(savedTotal)}</> : ""}
                               </span>
                             </span>
                           </button>
@@ -1504,7 +1510,7 @@ export default function BudgetPage() {
                     <span>1. Materiais & Componentes</span>
                   </h3>
                   <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-black text-primary">
-                    {materials.length} itens · {formatCurrencyBR(financials.materialTotal)}
+                    {materials.length} itens · {money(financials.materialTotal)}
                   </span>
                 </div>
 
@@ -1679,18 +1685,18 @@ export default function BudgetPage() {
                         </div>
 
                         <div className="flex items-center justify-end">
-                          <Input
+                          {isTrialLimited ? (<MaskedValue context={getTrialValueContext()} className="text-xs font-bold" />) : (<Input
                             type="number"
                             min="0"
                             step="0.01"
                             value={m.price}
                             onChange={(e) => handleMaterialChange(index, "price", e.target.value)}
                             className="h-7 text-xs text-right font-bold"
-                          />
+                          />)}
                         </div>
 
                         <div className="text-right font-black text-slate-800 text-xs">
-                          {formatCurrencyBR(lineSubtotal)}
+                          {money(lineSubtotal)}
                         </div>
 
                         <div className="flex items-center justify-center">
@@ -1727,7 +1733,7 @@ export default function BudgetPage() {
                               </span>
                             </div>
                             <span className="rounded-lg border border-amber-200 bg-white px-2.5 py-0.5 text-[11px] font-black text-amber-800 tabular-nums">
-                              {solarEntries.length} {solarEntries.length === 1 ? "item" : "itens"} · Subtotal Solar: {formatCurrencyBR(financials.solarBaseMaterialTotal)}
+                              {solarEntries.length} {solarEntries.length === 1 ? "item" : "itens"} · Subtotal Solar: {money(financials.solarBaseMaterialTotal)}
                             </span>
                           </div>
                           {renderTableHeader()}
@@ -1752,7 +1758,7 @@ export default function BudgetPage() {
                             </span>
                           </div>
                           <span className="rounded-lg border border-sky-200 bg-white px-2.5 py-0.5 text-[11px] font-black text-sky-800 tabular-nums">
-                            {electricalEntries.length} {electricalEntries.length === 1 ? "item" : "itens"} · Subtotal Elétrico: {formatCurrencyBR(financials.electricalBaseMaterialTotal)}
+                            {electricalEntries.length} {electricalEntries.length === 1 ? "item" : "itens"} · Subtotal Elétrico: {money(financials.electricalBaseMaterialTotal)}
                           </span>
                         </div>
                         {renderTableHeader()}
@@ -1777,12 +1783,12 @@ export default function BudgetPage() {
                       <>
                         <span>
                           Subtotal Solar (Kit FV):{" "}
-                          <span className="font-black text-amber-800">{formatCurrencyBR(financials.solarMaterialTotal)}</span>
+                          <span className="font-black text-amber-800">{money(financials.solarMaterialTotal)}</span>
                         </span>
                         <span className="text-slate-300">·</span>
                         <span>
                           Subtotal Elétrico (Integrador):{" "}
-                          <span className="font-black text-sky-800">{formatCurrencyBR(financials.electricalMaterialTotal)}</span>
+                          <span className="font-black text-sky-800">{money(financials.electricalMaterialTotal)}</span>
                         </span>
                       </>
                     )}
@@ -1790,14 +1796,14 @@ export default function BudgetPage() {
                       <span>
                         Variação ({productAdjustment}%):{" "}
                         <span className={`font-bold ${productAdjustment > 0 ? "text-amber-600" : "text-emerald-600"}`}>
-                          {formatCurrencyBR(financials.productAdjustmentValue)}
+                          {money(financials.productAdjustmentValue)}
                         </span>
                       </span>
                     )}
                   </div>
                   <div>
                     Total Geral de Materiais:{" "}
-                    <span className="text-sm font-black text-slate-900">{formatCurrencyBR(financials.materialTotal)}</span>
+                    <span className="text-sm font-black text-slate-900">{money(financials.materialTotal)}</span>
                   </div>
                 </div>
               </div>
@@ -1810,7 +1816,7 @@ export default function BudgetPage() {
                     <span>2. Serviços & Mão de Obra</span>
                   </h3>
                   <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-black text-primary">
-                    {services.length} serviços · {formatCurrencyBR(financials.servicesTotal)}
+                    {services.length} serviços · {money(financials.servicesTotal)}
                   </span>
                 </div>
 
@@ -1829,7 +1835,7 @@ export default function BudgetPage() {
                       >
                         <PlusCircle className="w-3 h-3 text-primary" />
                         <span>{tmpl.name}</span>
-                        <span className="text-muted-foreground">({formatCurrencyBR(tmpl.price)})</span>
+                        <span className="text-muted-foreground">({money(tmpl.price)})</span>
                       </button>
                     ))}
                   </div>
@@ -1954,18 +1960,18 @@ export default function BudgetPage() {
                           </div>
 
                           <div className="flex items-center justify-end">
-                            <Input
+                            {isTrialLimited ? (<MaskedValue context={getTrialValueContext()} className="text-xs font-bold" />) : (<Input
                               type="number"
                               min="0"
                               step="0.01"
                               value={s.price}
                               onChange={(e) => handleServiceChange(s.id, "price", e.target.value)}
                               className="h-7 text-xs text-right font-bold"
-                            />
+                            />)}
                           </div>
 
                           <div className="text-right font-black text-slate-800 text-xs">
-                            {formatCurrencyBR(lineSubtotal)}
+                            {money(lineSubtotal)}
                           </div>
 
                           <div className="flex items-center justify-center">
@@ -1986,7 +1992,7 @@ export default function BudgetPage() {
 
                 <div className="border-t border-border/50 bg-[#FCFEFF] px-5 py-3 text-xs flex justify-between items-center">
                   <span className="text-muted-foreground font-semibold">Total de Mão de Obra e Serviços:</span>
-                  <span className="text-sm font-black text-slate-900">{formatCurrencyBR(financials.servicesTotal)}</span>
+                  <span className="text-sm font-black text-slate-900">{money(financials.servicesTotal)}</span>
                 </div>
               </div>
 
@@ -2122,7 +2128,7 @@ export default function BudgetPage() {
                       </span>
                     </div>
                     <p className="text-[10px] text-emerald-600 font-bold">
-                      - {formatCurrencyBR(financials.discountAmount)}
+                      - {money(financials.discountAmount)}
                     </p>
                   </div>
 
@@ -2158,7 +2164,7 @@ export default function BudgetPage() {
                       </span>
                     </div>
                     <p className="text-[10px] text-amber-600 font-bold">
-                      + {formatCurrencyBR(financials.surchargeAmount)}
+                      + {money(financials.surchargeAmount)}
                     </p>
                   </div>
                 </div>
@@ -2179,54 +2185,54 @@ export default function BudgetPage() {
                       <>
                         <div className="flex justify-between text-xs">
                           <span className="font-bold text-amber-800">Subtotal Solar (Kit FV):</span>
-                          <span className="font-black text-amber-900">{formatCurrencyBR(financials.solarMaterialTotal)}</span>
+                          <span className="font-black text-amber-900">{money(financials.solarMaterialTotal)}</span>
                         </div>
                         <div className="flex justify-between text-xs">
                           <span className="font-bold text-sky-800">Subtotal Elétrico (Infraestrutura / Integrador):</span>
-                          <span className="font-black text-sky-900">{formatCurrencyBR(financials.electricalMaterialTotal)}</span>
+                          <span className="font-black text-sky-900">{money(financials.electricalMaterialTotal)}</span>
                         </div>
                       </>
                     )}
                     <div className="flex justify-between text-muted-foreground text-xs">
                       <span>Materiais Base:</span>
-                      <span className="font-semibold text-slate-800">{formatCurrencyBR(financials.baseMaterialTotal)}</span>
+                      <span className="font-semibold text-slate-800">{money(financials.baseMaterialTotal)}</span>
                     </div>
                     {productAdjustment !== 0 && (
                       <div className="flex justify-between text-muted-foreground text-xs">
                         <span>Variação de Produtos ({productAdjustment}%):</span>
-                        <span className="font-semibold text-slate-800">{formatCurrencyBR(financials.productAdjustmentValue)}</span>
+                        <span className="font-semibold text-slate-800">{money(financials.productAdjustmentValue)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-xs font-bold">
                       <span>Total Geral de Materiais:</span>
-                      <span className="text-slate-900">{formatCurrencyBR(financials.materialTotal)}</span>
+                      <span className="text-slate-900">{money(financials.materialTotal)}</span>
                     </div>
                     <div className="flex justify-between text-xs font-bold">
                       <span>Serviços & Mão de Obra:</span>
-                      <span className="text-slate-900">{formatCurrencyBR(financials.servicesTotal)}</span>
+                      <span className="text-slate-900">{money(financials.servicesTotal)}</span>
                     </div>
                   </div>
 
                   <div className="space-y-1.5 border-t border-primary/20 pt-2 sm:border-t-0 sm:border-l sm:pl-4 sm:pt-0">
                     <div className="flex justify-between text-xs font-bold text-slate-700">
                       <span>Subtotal Bruto:</span>
-                      <span>{formatCurrencyBR(financials.subtotal)}</span>
+                      <span>{money(financials.subtotal)}</span>
                     </div>
                     {financials.discountAmount > 0 && (
                       <div className="flex justify-between text-xs font-bold text-emerald-600">
                         <span>Desconto ({discountType === "percent" ? `${discountValue}%` : "Fixo"}):</span>
-                        <span>- {formatCurrencyBR(financials.discountAmount)}</span>
+                        <span>- {money(financials.discountAmount)}</span>
                       </div>
                     )}
                     {financials.surchargeAmount > 0 && (
                       <div className="flex justify-between text-xs font-bold text-amber-600">
                         <span>Acréscimos / Taxas ({surchargeType === "percent" ? `${surchargeValue}%` : "Fixo"}):</span>
-                        <span>+ {formatCurrencyBR(financials.surchargeAmount)}</span>
+                        <span>+ {money(financials.surchargeAmount)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-xs text-muted-foreground">
                       <span>Margem BDI ({margin}%):</span>
-                      <span className="font-semibold text-slate-800">{formatCurrencyBR(financials.marginBrl)}</span>
+                      <span className="font-semibold text-slate-800">{money(financials.marginBrl)}</span>
                     </div>
                   </div>
                 </div>
@@ -2237,7 +2243,7 @@ export default function BudgetPage() {
                       Valor Total da Proposta
                     </span>
                     <span className="text-2xl font-black text-primary">
-                      {formatCurrencyBR(financials.total)}
+                      {money(financials.total)}
                     </span>
                   </div>
 

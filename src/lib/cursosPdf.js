@@ -1,3 +1,4 @@
+import { guardTrialExport } from "./trialGate.js";
 import { jsPDF } from "jspdf";
 import { NACIF_LOGO_DARK_BASE64, NACIF_SYMBOL_BASE64 } from "./solarLogoAsset.js";
 
@@ -254,9 +255,11 @@ export function gerarCadernoCompletoDoc(modulos = []) {
 }
 
 export function baixarApostila(modulo, numeroModulo = 1) {
+  if (!guardTrialExport("Apostila em PDF")) return;
   gerarApostilaDoc(modulo, numeroModulo).save(`apostila-${modulo.id}.pdf`);
 }
 
 export function baixarCadernoCompleto(modulos = []) {
+  if (!guardTrialExport("Caderno completo em PDF")) return;
   gerarCadernoCompletoDoc(modulos).save("caderno-completo-capacitacao-nacif-energy.pdf");
 }

@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
+import { guardTrialExport } from "@/lib/trialGate";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { getDemoElectricalProject, isDemoPreviewProjectId } from "@/lib/previewDemoProjects";
 import {
@@ -3198,6 +3199,7 @@ export default function PlantaIA() {
 
   const exportFloorPlanPdf = async () => {
     if (!canvasExportRef.current) return;
+    if (!guardTrialExport("Prancha da planta em PDF", { projectName: project?.name })) return;
     setExporting(true);
     try {
       // 1. Limpa seleções ativas e rascunhos de ferramentas

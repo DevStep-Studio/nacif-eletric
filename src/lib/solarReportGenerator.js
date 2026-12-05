@@ -12,6 +12,7 @@
  */
 
 import { jsPDF } from "jspdf";
+import { guardTrialExport } from "./trialGate.js";
 import { buildDetailedSolarBudget } from "./solarBudgetMath.js";
 import { buildNacifCommercialProposalPdf } from "./solarProposalPdfBuilder.js";
 import { getAzimuthWithCardinal } from "./solarDesignerGeometry.js";
@@ -432,6 +433,7 @@ function drawSimpleTable(doc, startY, headers, rows, colWidths, colAlignments = 
  * Salva com segurança o documento PDF no navegador, garantindo compatibilidade com blob
  */
 export async function downloadPdfBlob(docOrPromise, filename = "relatorio_solar.pdf") {
+  if (!guardTrialExport("Relatório solar em PDF")) return false;
   const doc = await docOrPromise;
   if (!doc) {
     throw new Error("Instância do documento PDF não foi gerada.");
@@ -1781,6 +1783,7 @@ export async function generateExecutiveSolarPdf(project = {}, config = {}, sizin
  * 8. Impressão Direta do Relatório Executivo Integrado (window.print)
  */
 export async function printExecutiveSolarReport(project = {}, config = {}, sizing = {}, exportAuth = {}) {
+  if (!guardTrialExport("Relatório executivo solar", { projectName: project?.name })) return false;
   const { azimuth, dcPowerKw, panelCount, annualKwh, annualSavings, moduleWp, inverterKw, roofArea, usableArea, roofPitch, breaker, investment, payback } = normalizeParams(project, config, sizing);
   const {
     escopo01_kit_solar_cc,

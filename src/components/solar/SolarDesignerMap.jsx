@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { Circle, MapContainer, Marker, Pane, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { Circle, MapContainer, Marker, Pane, Polygon, Polyline, SVGOverlay, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { getObstacleSpriteMarkup, getObstacleSpriteSize, metersToLatLngDelta } from "../../lib/solarObstacleSprites";
 import "leaflet/dist/leaflet.css";
 import {
   Check,
@@ -1058,23 +1059,10 @@ function EditableRoofPolygonLayer({
   );
 }
 
-function getObstacleCadIconSvg(type = "") {
-  switch (String(type || "").toLowerCase()) {
-    case "caixa_dagua":
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v10c0 1.7 3.1 3 7 3s7-1.3 7-3V6"></path><path d="M5 11c0 1.7 3.1 3 7 3s7-1.3 7-3"></path></svg>`;
-    case "chamine":
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="12" height="10" rx="1.5"></rect><path d="M4 10h16"></path><path d="M9 6c0-1.2 1-2 1-3"></path><path d="M14 7c0-1.2 1-2 1-3"></path></svg>`;
-    case "claraboia":
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><line x1="12" y1="4" x2="12" y2="20"></line><line x1="4" y1="12" x2="20" y2="12"></line></svg>`;
-    case "respiro":
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="3"></circle></svg>`;
-    case "antena":
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8"></path><circle cx="12" cy="6" r="2"></circle><path d="M7 11a7 7 0 0 1 10 0"></path><path d="M4 8a11 11 0 0 1 16 0"></path></svg>`;
-    case "arvore":
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6"></path><circle cx="12" cy="9" r="5"></circle><path d="M7.5 11.5a4 4 0 0 0 9 0"></path></svg>`;
-    default:
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>`;
-  }
+// Caixa quadrada (lat/lng) que contém o sprite rotacionado com dimensões reais.
+function getObstacleSpriteBounds(lat, lng, sideM) {
+  const { dLat, dLng } = metersToLatLngDelta(lat, sideM / 2, sideM / 2);
+  return L.latLngBounds([lat - dLat, lng - dLng], [lat + dLat, lng + dLng]);
 }
 
 /**
@@ -1094,17 +1082,31 @@ function DraggableObstacleItem({
   const markerRef = useRef(null);
   const circleRef = useRef(null);
   const innerCircleRef = useRef(null);
+  const spriteRef = useRef(null);
   const isDraggingRef = useRef(false);
   const circleDragCleanupRef = useRef(null);
   const map = useMap();
   const radiusM = Number(obs.radiusM) || 1.0;
   const safeRadius = radiusM + 0.3;
+  const rotationDeg = Number(obs.rotationDeg) || 0;
+  const { widthM: spriteW, heightM: spriteH } = getObstacleSpriteSize(obs);
+  const spriteSide = Math.hypot(spriteW, spriteH);
+  const spriteMarkup = useMemo(() => getObstacleSpriteMarkup(obs.type), [obs.type]);
+  const spriteBounds = useMemo(
+    () => getObstacleSpriteBounds(obs.lat, obs.lng, spriteSide),
+    [obs.lat, obs.lng, spriteSide]
+  );
+  const spriteTransform = `translate(50 50) rotate(${rotationDeg}) scale(${spriteW / spriteSide} ${spriteH / spriteSide}) translate(-50 -50)`;
 
   const syncLayerPositions = useCallback((latLng) => {
     if (markerRef.current) markerRef.current.setLatLng(latLng);
     if (circleRef.current) circleRef.current.setLatLng(latLng);
     if (innerCircleRef.current) innerCircleRef.current.setLatLng(latLng);
-  }, []);
+    if (spriteRef.current) {
+      const ll = L.latLng(latLng);
+      spriteRef.current.setBounds(getObstacleSpriteBounds(ll.lat, ll.lng, spriteSide));
+    }
+  }, [spriteSide]);
 
   useEffect(() => {
     if (isDraggingRef.current) return;
@@ -1133,31 +1135,20 @@ function DraggableObstacleItem({
   // Mantém a mesma instância de divIcon estável enquanto não mudam nome/raio/tipo/seleção,
   // evitando que o react-leaflet chame marker.setIcon() no meio de um drag.
   const obstacleIcon = useMemo(() => {
-    const iconSvg = getObstacleCadIconSvg(obs.type);
     return L.divIcon({
       className: "solar-obstacle-marker-wrapper",
       html: `
-        <div class="relative flex h-[44px] w-[44px] items-center justify-center select-none group" style="cursor: grab;">
-          <div class="relative flex items-center justify-center h-10 w-10 rounded-xl shadow-xl transition-transform group-hover:scale-105 ${
-            isSelected
-              ? "bg-slate-900 border-2 border-[#00d8b8] text-[#00d8b8] ring-4 ring-[#00d8b8]/30"
-              : "bg-slate-900/95 border-2 border-amber-400 text-amber-400 ring-2 ring-amber-400/25"
-          }" style="background-image: repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(255,255,255,0.06) 4px, rgba(255,255,255,0.06) 8px);">
-            ${iconSvg}
-          </div>
-          <div class="pointer-events-none absolute left-1/2 top-[46px] -translate-x-1/2 flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-bold shadow-lg whitespace-nowrap backdrop-blur-sm ${
+        <div class="relative flex h-[44px] w-[44px] items-center justify-center select-none" style="cursor: grab;">
+          <span class="block h-3 w-3 rounded-full border-2 shadow ${
+            isSelected ? "border-white bg-[#00d8b8]" : "border-white/90 bg-amber-400/90"
+          }" style="box-shadow: 0 0 0 1px rgba(15,23,42,.55), 0 1px 3px rgba(0,0,0,.5);"></span>
+          <div class="pointer-events-none absolute left-1/2 top-[40px] -translate-x-1/2 flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-bold shadow-lg whitespace-nowrap ${
             isSelected
               ? "bg-slate-900/95 border-[#00d8b8] text-[#00d8b8]"
-              : "bg-slate-900/90 border-amber-400/70 text-slate-100"
+              : "bg-slate-900/80 border-slate-700 text-slate-100"
           }">
-            <span class="h-1.5 w-1.5 rounded-full shrink-0 ${
-              isSelected ? "bg-[#00d8b8]" : "bg-amber-400"
-            }"></span>
             <span class="truncate max-w-[120px]">${safeName}</span>
-            <span class="opacity-40">·</span>
-            <span class="font-mono text-[9px] px-1 rounded ${
-              isSelected ? "bg-[#00d8b8]/15 text-[#00d8b8]" : "bg-amber-400/15 text-amber-300"
-            }">${radiusM.toFixed(1)}m</span>
+            <span class="font-mono text-[9px] opacity-70">${(radiusM * 2).toFixed(1)}m</span>
           </div>
         </div>
       `,
@@ -1191,6 +1182,7 @@ function DraggableObstacleItem({
         const latLng = e.target.getLatLng();
         if (circleRef.current) circleRef.current.setLatLng(latLng);
         if (innerCircleRef.current) innerCircleRef.current.setLatLng(latLng);
+        if (spriteRef.current) spriteRef.current.setBounds(getObstacleSpriteBounds(latLng.lat, latLng.lng, spriteSide));
       },
       dragend: (e) => {
         isDraggingRef.current = false;
@@ -1200,7 +1192,7 @@ function DraggableObstacleItem({
         onUpdateObstacle?.(obs.id, { lat: latLng.lat, lng: latLng.lng });
       },
     }),
-    [obs.id, isPlacingObstacle, onMapClick, onSelectObstacle, onUpdateObstacle, map]
+    [obs.id, isPlacingObstacle, onMapClick, onSelectObstacle, onUpdateObstacle, map, spriteSide]
   );
 
   const circleInteractionHandlers = useMemo(
@@ -1295,12 +1287,22 @@ function DraggableObstacleItem({
         eventHandlers={circleInteractionHandlers}
         pathOptions={{
           color: isSelected ? "#00d8b8" : "#f97316",
-          fillColor: isSelected ? "#0f172a" : "#1e293b",
-          fillOpacity: isSelected ? 0.42 : 0.34,
-          weight: isSelected ? 2.5 : 2,
+          fillColor: "#000000",
+          fillOpacity: 0.01,
+          opacity: isSelected ? 0.9 : 0,
+          weight: isSelected ? 1.5 : 0,
           className: !isDrawing && !isPlacingObstacle ? "cursor-grab" : "",
         }}
       />
+      {/* Sprite realista de topo, em escala real (metros) e com rotação */}
+      <SVGOverlay
+        ref={spriteRef}
+        bounds={spriteBounds}
+        interactive={false}
+        attributes={{ viewBox: "0 0 100 100", preserveAspectRatio: "none", class: "solar-obstacle-sprite" }}
+      >
+        <g transform={spriteTransform} dangerouslySetInnerHTML={{ __html: spriteMarkup }} />
+      </SVGOverlay>
       <Marker
         ref={markerRef}
         position={[obs.lat, obs.lng]}

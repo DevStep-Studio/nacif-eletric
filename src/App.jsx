@@ -42,6 +42,7 @@ const CursosPdf = React.lazy(() => import('./pages/CursosPdf'));
 import { BrandingBoot } from './lib/appPreferences';
 import { isAdminUser, isSuperAdmin } from './lib/professionalAccess';
 import ModuleAccessGate from './components/subscription/ModuleAccessGate';
+import TrialConversionModal from './components/trial/TrialConversionModal';
 
 // Error & System Pages
 import ServerErrorPage from './pages/system/ServerError';
@@ -247,6 +248,7 @@ function App() {
           <AppErrorBoundary>
             <DeviceGate>
               <AuthenticatedApp />
+              <TrialConversionModal />
               <CookieConsentBanner />
             </DeviceGate>
           </AppErrorBoundary>

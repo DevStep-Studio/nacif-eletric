@@ -1,3 +1,5 @@
+import { useTrialRestrictions } from "@/hooks/useTrialRestrictions";
+import MaskedValue from "@/components/trial/MaskedValue";
 import { authorizePlanExport, stampPdfWithPlanWatermark } from "@/lib/planEnforcement";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -101,6 +103,8 @@ export default function SolarReportsDialog({
   onOpenBudget,
 }) {
   const { toast } = useToast();
+  const { isTrialLimited } = useTrialRestrictions();
+  const brlOrMask = (v) => (isTrialLimited ? <MaskedValue context={{ projectName: project?.name }} /> : Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
   const [downloadingId, setDownloadingId] = useState(null);
 
   const budgetSummary = useMemo(
@@ -221,21 +225,21 @@ export default function SolarReportsDialog({
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Equipamentos (Kit CC)</span>
               <span className="font-black text-slate-900">
-                {budgetSummary.equipmentTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                {brlOrMask(budgetSummary.equipmentTotal)}
               </span>
             </div>
             <div className="h-6 w-px bg-slate-200" />
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Margem Aplicada</span>
               <span className="font-black text-[#009b84]">
-                {budgetSummary.marginPercent}% (+{budgetSummary.marginBrl.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })})
+                {budgetSummary.marginPercent}% (+{brlOrMask(budgetSummary.marginBrl)})
               </span>
             </div>
             <div className="h-6 w-px bg-slate-200" />
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Proposta Turnkey</span>
               <span className="font-black text-slate-950">
-                {budgetSummary.finalTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                {brlOrMask(budgetSummary.finalTotal)}
               </span>
             </div>
           </div>

@@ -12,6 +12,21 @@ import {
 } from "./solarLogoAsset.js";
 import { PDF_THEME, drawPdfSectionTitle, drawVectorBarChart } from "./unifilarPdfDrawer.js";
 
+// Ajusta o texto ao espaço da célula: reduz a fonte até 6,5 pt e, se ainda não couber, abrevia com reticências.
+function fitCoverText(doc, value, maxWidthMm, baseSize = 8) {
+  const text = String(value ?? "");
+  let size = baseSize;
+  doc.setFontSize(size);
+  while (size > 6.5 && doc.getTextWidth(text) > maxWidthMm) {
+    size -= 0.25;
+    doc.setFontSize(size);
+  }
+  if (doc.getTextWidth(text) <= maxWidthMm) return text;
+  let cut = text;
+  while (cut.length > 1 && doc.getTextWidth(`${cut}…`) > maxWidthMm) cut = cut.slice(0, -1);
+  return `${cut.trimEnd()}…`;
+}
+
 const brl = (v) =>
   Number(v || 0).toLocaleString("pt-BR", {
     style: "currency",
@@ -233,7 +248,7 @@ export function buildNacifCommercialProposalPdf({ project = {}, config = {}, siz
 
   const coverInfoRows = [
     ["Cliente:", clientName, "Projeto:", projectName],
-    ["Local da Obra:", clientAddress.slice(0, 48), "Potência:", `${fmtNum(budget.dcPowerKw, 2)} kWp · Geração ~${Math.round(financial.year1GenerationKwh / 12)} kWh/mês`],
+    ["Local da Obra:", clientAddress, "Potência:", `${fmtNum(budget.dcPowerKw, 2)} kWp · Geração ~${Math.round(financial.year1GenerationKwh / 12)} kWh/mês`],
     ["Data de Emissão:", todayStr, "Validade:", `${validDate} (${budget.validityDays} dias)`],
     ["Investimento:", brl(budget.finalTotal), "Economia Anual:", `${brl(financial.year1SavingsBrl)}/ano · Payback ${fmtNum(financial.paybackYears, 1)} anos`],
   ];
@@ -247,8 +262,11 @@ export function buildNacifCommercialProposalPdf({ project = {}, config = {}, siz
     doc.text(k2, 110, cy);
     doc.setFont("helvetica", idx === 3 ? "bold" : "normal");
     doc.setTextColor(idx === 3 ? 0 : 15, idx === 3 ? 130 : 23, idx === 3 ? 110 : 42);
-    doc.text(String(v1).slice(0, 38), 44, cy);
-    doc.text(String(v2).slice(0, 40), 134, cy);
+    const baseSize = 8;
+    doc.text(fitCoverText(doc, v1, 62, baseSize), 44, cy);
+    doc.setFontSize(baseSize);
+    doc.text(fitCoverText(doc, v2, 58, baseSize), 134, cy);
+    doc.setFontSize(baseSize);
     if (idx < coverInfoRows.length - 1) {
       doc.setDrawColor(...PDF_THEME.slate100);
       doc.line(18, cy + 3.2, 192, cy + 3.2);
@@ -698,7 +716,7 @@ export function buildNacifCommercialProposalPdf({ project = {}, config = {}, siz
     w: 182,
     h: 64,
     title: "RENDIMENTO NO PRIMEIRO ANO (% a.a.) — COMPARATIVO DE INVESTIMENTOS",
-    subtitle: "Retorno percentual no Ano 1 comparando aplicações tradicionais com a usina fotovoltaica",
+    subtitle: "Retorno no 1º ano: aplicações tradicionais x energia solar",
     labels: ["Poupança", "Renda Fixa (CDI)", "Energia Solar (Ano 1)", "TIR Projeto (25a)"],
     values: [financial.poupancaYieldPct, financial.rendaFixaYieldPct, financial.firstYearReturnPct, financial.irrPct],
     barColor: NA_BLUE,
@@ -1047,7 +1065,7 @@ export function buildNacifCommercialProposalPdf({ project = {}, config = {}, siz
   doc.setFontSize(8);
   doc.setTextColor(226, 232, 240);
   doc.text(`Consultor: ${budget.commercialContact.responsibleName}`, 96, boxY + 18.5);
-  doc.text(`Telefone / WhatsApp: ${budget.commercialContact.phone}`, 96, boxY + 24.5);
+  if (budget.commercialContact.phone) doc.text(`Telefone / WhatsApp: ${budget.commercialContact.phone}`, 96, boxY + 24.5);
   doc.text(`E-mail: ${budget.commercialContact.email}`, 96, boxY + 30.5);
   doc.text(`Endereço: ${budget.commercialContact.address}`, 96, boxY + 36.5);
 

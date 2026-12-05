@@ -1,3 +1,5 @@
+import { useTrialRestrictions } from "@/hooks/useTrialRestrictions";
+import MaskedValue from "@/components/trial/MaskedValue";
 import { authorizePlanExport, stampPdfWithPlanWatermark } from "@/lib/planEnforcement";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -66,6 +68,7 @@ import {
 } from "@/lib/solarReportGenerator";
 import { preloadSolarReportImages } from "@/lib/solarLayoutImageRenderer";
 import brandLogoEnergy from "@/assets/brand-logo-principal.png";
+import { OBSTACLE_CATALOG, getObstacleDefaultRadius, getObstacleSpriteDataUri } from "@/lib/solarObstacleSprites";
 import brandLogoDarkmode from "@/assets/brand-logo-darkmode.png";
 import {
   Activity,
@@ -77,11 +80,9 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Compass,
   Copy,
   DollarSign,
   Download,
-  Flame,
   Grid,
   Info,
   Layers,
@@ -102,7 +103,6 @@ import {
   ShieldAlert,
   Sliders,
   Sparkles,
-  Square,
   Sun,
   Trash2,
   Undo2,
@@ -165,15 +165,15 @@ const defaultSolarConfig = {
   layout_note: "",
 };
 
-const OBSTACLE_PRESETS = [
-  { type: "caixa_dagua", name: "Caixa d'água", icon: Box, radius: 1.2 },
-  { type: "chamine", name: "Chaminé / Exaustor", icon: Flame, radius: 0.6 },
-  { type: "claraboia", name: "Clarabóia / Domus", icon: Square, radius: 0.8 },
-  { type: "respiro", name: "Tubulação / Respiro", icon: Layers, radius: 0.4 },
-  { type: "antena", name: "Antena / Mastro", icon: Compass, radius: 0.5 },
-  { type: "arvore", name: "Árvore / Sombra", icon: Sun, radius: 1.8 },
-  { type: "custom", name: "Obstáculo Personalizado", icon: ShieldAlert, radius: 1.0 },
-];
+const getLayoutSnapshot = (cfg) =>
+  JSON.stringify({ areas: cfg?.areas || [], obstacles: cfg?.obstacles || [], roof_polygon: cfg?.roof_polygon || null });
+
+const OBSTACLE_PRESETS = OBSTACLE_CATALOG.map((item) => ({
+  type: item.type,
+  name: item.name,
+  radius: getObstacleDefaultRadius(item.type),
+  preview: getObstacleSpriteDataUri(item.type, 20),
+}));
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const asNumber = (value, fallback) => {
@@ -351,6 +351,7 @@ function calculateSolar(config, panelCapacity = null) {
 
 export default function SolarProject() {
   const { toast } = useToast();
+  const { isTrialLimited } = useTrialRestrictions();
   const { user } = useAuth();
   const { isPreviewMode, requireEditAccess, triggerUpgrade } = useModuleAccess("solar");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -363,6 +364,29 @@ export default function SolarProject() {
   const [selectedAreaId, setSelectedAreaId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState("saved"); // "saved" | "saving" | "error"
+  const savedLayoutRef = useRef(null);
+  const saveConfigRef = useRef(null);
+  const currentLayoutSnapshot = getLayoutSnapshot(config);
+  const isLayoutDirty = !loadingProject && savedLayoutRef.current !== null && currentLayoutSnapshot !== savedLayoutRef.current;
+
+  // Autosave do layout (áreas, módulos e obstáculos) para não perder o desenho ao sair da tela.
+  useEffect(() => {
+    if (!isLayoutDirty || saving || isPreviewMode) return undefined;
+    const timer = setTimeout(() => {
+      saveConfigRef.current?.({ silent: true });
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [isLayoutDirty, currentLayoutSnapshot, saving, isPreviewMode]);
+
+  useEffect(() => {
+    if (!isLayoutDirty) return undefined;
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isLayoutDirty]);
   const [viewMode, setViewMode] = useState("map"); // "map" | "3d" | "irradiation"
   const [appMode, setAppMode] = useState("layout"); // "layout" | "electrical"
   const [editorMode, setEditorMode] = useState("select"); // "select" | "draw-polygon" | "draw-rectangle" | "edit" | "rotate" | "measure"
@@ -565,6 +589,7 @@ export default function SolarProject() {
 
         setProject(targetProject);
         setConfig(normalizedConfig);
+        savedLayoutRef.current = getLayoutSnapshot(normalizedConfig);
         if (normalizedConfig.areas?.length > 0) {
           setSelectedAreaId(normalizedConfig.areas[0].id);
         }
@@ -1738,15 +1763,19 @@ export default function SolarProject() {
     }
   };
 
-  const saveConfig = async () => {
-    if (!requireEditAccess("Salvar projeto solar")) return;
+  const saveConfig = async ({ silent = false } = {}) => {
+    if (silent ? isPreviewMode : !requireEditAccess("Salvar projeto solar")) return;
     const activeId = projectId || project?.id;
     if (!activeId || isDemoPreviewProjectId(activeId)) return;
     setSaving(true);
     setSaveStatus("saving");
     try {
-      const normalizedConfig = normalizeSolarConfig(config);
-      
+      const normalizedConfig = {
+        ...normalizeSolarConfig(config),
+        installed_panel_count: totalPanelCount,
+        installed_dc_kw: Number(visualSizing?.dcPowerKw || 0),
+      };
+
       // Sincronizar automaticamente o inversor com os circuitos do projeto e o quadro elétrico DIN
       const solarSync = syncSolarToProjectCircuits({
         ...(project || {}),
@@ -1774,10 +1803,11 @@ export default function SolarProject() {
         },
       };
       await backend.entities.Project.update(activeId, payload);
-      setConfig(normalizedConfig);
+      savedLayoutRef.current = getLayoutSnapshot(normalizedConfig);
+      setConfig((current) => (getLayoutSnapshot(current) === getLayoutSnapshot(config) ? normalizedConfig : current));
       setProject((current) => (current ? { ...current, ...payload } : current));
       setSaveStatus("saved");
-      toast({
+      if (!silent) toast({
         title: "Projeto salvo com sucesso",
         description: `${normalizedConfig.areas.length} áreas solares salvas com ${totalPanelCount} módulos instalados (${visualSizing.dcPowerKw.toFixed(1)} kWp).`,
       });
@@ -1788,6 +1818,8 @@ export default function SolarProject() {
       setSaving(false);
     }
   };
+
+  saveConfigRef.current = saveConfig;
 
   const handleAcceptLayout = () => {
     saveConfig();
@@ -2083,6 +2115,15 @@ export default function SolarProject() {
               <span className="h-8 text-rose-700 border border-rose-200 bg-rose-50 flex items-center gap-1.5 px-2.5 rounded-lg whitespace-nowrap">
                 <AlertTriangle className="h-3 w-3 shrink-0" /> Erro
               </span>
+            ) : isLayoutDirty ? (
+              <button
+                type="button"
+                onClick={() => saveConfig()}
+                title="Salvar agora"
+                className="h-8 text-amber-700 border border-amber-200 bg-amber-50 hover:bg-amber-100 flex items-center gap-1.5 px-2.5 rounded-lg whitespace-nowrap"
+              >
+                <AlertTriangle className="h-3 w-3 shrink-0" /> Não salvo
+              </button>
             ) : (
               <span className="h-8 text-emerald-700 border border-emerald-200 bg-emerald-50 flex items-center gap-1.5 px-2.5 rounded-lg whitespace-nowrap">
                 <Check className="h-3 w-3 stroke-[2.5] shrink-0" /> Salvo
@@ -2391,11 +2432,12 @@ export default function SolarProject() {
                   investment_brl: calculatedBudget.finalTotal,
                 };
                 await backend.entities.Project.update(activeId, payload);
+                savedLayoutRef.current = getLayoutSnapshot(nextConfig);
                 setProject((curr) => (curr ? { ...curr, ...payload } : curr));
                 setSaveStatus("saved");
                 toast({
                   title: "Orçamento solar salvo",
-                  description: `Proposta de ${calculatedBudget.finalTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} (margem ${calculatedBudget.marginPercent}%) vinculada ao projeto.`,
+                  description: isTrialLimited ? "Proposta vinculada ao projeto. Assine para ver os valores e baixar o PDF." : `Proposta de ${calculatedBudget.finalTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} (margem ${calculatedBudget.marginPercent}%) vinculada ao projeto.`,
                 });
               } catch {
                 setSaveStatus("error");
@@ -3107,16 +3149,17 @@ export default function SolarProject() {
                                   <Plus className="h-3 w-3 mr-1" /> Adicionar Obstáculo
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="center" className="w-48 bg-white border-slate-200 text-slate-900 p-1 text-xs shadow-lg rounded-lg">
+                              <DropdownMenuContent align="center" className="w-60 bg-white border-slate-200 text-slate-900 p-1 text-xs shadow-lg rounded-lg">
                                 {OBSTACLE_PRESETS.map((obs) => {
-                                  const Icon = obs.icon;
                                   return (
                                     <DropdownMenuItem
                                       key={obs.type}
                                       onClick={() => setPendingObstaclePreset(obs)}
                                       className="cursor-pointer hover:bg-slate-100 rounded py-1 px-2 flex items-center gap-2"
                                     >
-                                      <Icon className="h-3.5 w-3.5 text-[#009b84]" />
+                                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#6b6f63]">
+                                        <img src={obs.preview} alt="" className="max-h-4 max-w-4" />
+                                      </span>
                                       <span>{obs.name}</span>
                                     </DropdownMenuItem>
                                   );
@@ -3257,7 +3300,7 @@ export default function SolarProject() {
                                   handleUpdateObstacle(selectedObstacle.id, {
                                     type: p.type,
                                     name: p.name,
-                                    radiusM: selectedObstacle.radiusM || p.radius,
+                                    radiusM: p.radius,
                                   })
                                 }
                                 className={`px-2 py-1 rounded text-[11px] font-bold text-left transition flex items-center gap-1 ${
@@ -3266,6 +3309,7 @@ export default function SolarProject() {
                                     : "bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100"
                                 }`}
                               >
+                                <img src={p.preview} alt="" className="max-h-3.5 max-w-3.5 shrink-0" />
                                 <span className="truncate">{p.name}</span>
                               </button>
                             );
@@ -3283,14 +3327,35 @@ export default function SolarProject() {
                         </div>
                         <input
                           type="range"
-                          min="0.2"
+                          min="0.05"
                           max="5.0"
-                          step="0.1"
+                          step="0.05"
                           value={selectedObstacle.radiusM || 1.0}
                           onChange={(e) =>
                             handleUpdateObstacle(selectedObstacle.id, { radiusM: parseFloat(e.target.value) || 1.0 })
                           }
                           className="w-full accent-rose-500 h-1.5 bg-slate-200 rounded-lg cursor-pointer"
+                        />
+                      </div>
+
+                      {/* Rotação do obstáculo (vista de topo) */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <Label className="text-[10px] font-bold text-slate-600">Rotação</Label>
+                          <span className="text-[11px] font-black text-slate-700">
+                            {Math.round(Number(selectedObstacle.rotationDeg) || 0)}°
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min="0"
+                          max="180"
+                          step="5"
+                          value={Number(selectedObstacle.rotationDeg) || 0}
+                          onChange={(e) =>
+                            handleUpdateObstacle(selectedObstacle.id, { rotationDeg: parseFloat(e.target.value) || 0 })
+                          }
+                          className="w-full accent-slate-600 h-1.5 bg-slate-200 rounded-lg cursor-pointer"
                         />
                       </div>
 
@@ -3599,14 +3664,13 @@ export default function SolarProject() {
                   Posicionar no Telhado
                 </DropdownMenuLabel>
                 {OBSTACLE_PRESETS.map((obs) => {
-                  const Icon = obs.icon;
                   return (
                     <DropdownMenuItem
                       key={obs.type}
                       onClick={() => setPendingObstaclePreset(obs)}
                       className="cursor-pointer hover:bg-slate-100 rounded-md py-1.5 px-2 flex items-center gap-2 text-slate-700 hover:text-slate-900"
                     >
-                      <Icon className="h-3.5 w-3.5 text-[#009b84] shrink-0" />
+                      <img src={obs.preview} alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded-sm" />
                       <span>{obs.name}</span>
                     </DropdownMenuItem>
                   );
@@ -3841,7 +3905,7 @@ export default function SolarProject() {
                     <span className="text-sm font-black text-emerald-700">
                       R$ {visualSizing.annualSavingsBrl ? visualSizing.annualSavingsBrl.toLocaleString("pt-BR", { maximumFractionDigits: 0 }) : "0"}
                     </span>
-                    <span className="block text-[9px] text-slate-400">Payback: {visualSizing.paybackYears ? `${visualSizing.paybackYears.toFixed(1)} anos` : "—"}</span>
+                    <span className="block text-[9px] text-slate-400">Payback: {visualSizing.paybackYears ? (isTrialLimited ? <MaskedValue label="•,• anos" /> : `${visualSizing.paybackYears.toFixed(1)} anos`) : "—"}</span>
                   </div>
                 </div>
 

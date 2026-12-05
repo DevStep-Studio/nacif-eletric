@@ -1,3 +1,4 @@
+import { guardTrialExport } from "./trialGate.js";
 import { stampPdfWithPlanWatermark } from "./planEnforcement.js";
 import { jsPDF } from "jspdf";
 import { NACIF_LOGO_DARK_BASE64, NACIF_SYMBOL_BASE64 } from "./solarLogoAsset.js";
@@ -523,6 +524,7 @@ export function buildBudgetPDFDoc({
  * Gera e baixa o Orçamento em PDF
  */
 export function downloadBudgetPDF(options = {}) {
+  if (!guardTrialExport("Orçamento em PDF", { projectName: options?.budgetName || options?.budget?.name || options?.project?.name, itemCount: options?.materials?.length })) return null;
   const { doc, fileName } = buildBudgetPDFDoc(options);
   doc.save(fileName);
   return fileName;
@@ -541,6 +543,7 @@ export function downloadBudgetCSV({
   exportAuth = null,
   exportScope = "all",
 } = {}) {
+  if (!guardTrialExport("Planilha do orçamento", { projectName: budgetName || budget?.name || project?.name, itemCount: materials?.length })) return null;
   const projectName = budgetName || budget.name || budget.project_name || project.name || "Projeto Elétrico";
   const rows = [
     ["Escopo", "Tipo", "Item", "Descrição", "Categoria", "Quantidade", "Unidade", "Preço Unitário (R$)", "Total (R$)"],

@@ -157,7 +157,7 @@ export const buildApp = async () => {
     };
 
     if (isAppError(error)) {
-      return reply.status(error.statusCode).send({ message: error instanceof Error ? error.message : "Requisição inválida." });
+      return reply.status(error.statusCode).send({ ...(error.code ? { code: error.code } : {}), message: error instanceof Error ? error.message : "Requisição inválida." });
     }
 
     // Zod validation errors

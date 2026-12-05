@@ -29,6 +29,8 @@ import {
 import { downloadPdfBlob, generateCommercialProposalReport } from "@/lib/solarReportGenerator";
 import { authorizePlanExport, stampPdfWithPlanWatermark } from "@/lib/planEnforcement";
 import { maskPhone } from "@/lib/brFormatters";
+import { useTrialRestrictions } from "@/hooks/useTrialRestrictions";
+import MaskedValue from "@/components/trial/MaskedValue";
 
 const brl = (v) =>
   Number(v || 0).toLocaleString("pt-BR", {
@@ -48,6 +50,8 @@ function BudgetItemsTable({
   icon: Icon = Package,
   disabled = false,
 }) {
+  const { isTrialLimited } = useTrialRestrictions();
+  const money = (v) => (isTrialLimited ? <MaskedValue /> : brl(v));
   return (
     <div
       className={`overflow-hidden rounded-2xl border border-[#E5EBF1] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-opacity ${
@@ -125,7 +129,7 @@ function BudgetItemsTable({
                   />
                 </td>
                 <td className="py-1.5 px-1">
-                  <Input
+                  {isTrialLimited ? <MaskedValue className="text-xs font-bold" /> : <Input
                     type="number"
                     min="0"
                     step="0.01"
@@ -133,10 +137,10 @@ function BudgetItemsTable({
                     value={item.unitPrice}
                     onChange={(e) => onChangeItem(idx, "unitPrice", Math.max(0, Number(e.target.value) || 0))}
                     className="h-8 rounded-md border-[#E5EBF1] bg-[#F6F9FC] px-2 text-right text-xs font-bold text-[#101828] tabular-nums focus:border-[#00D98A] focus:bg-white"
-                  />
+                  />}
                 </td>
                 <td className="py-1.5 pl-2 pr-3 text-right font-extrabold text-[#101828] tabular-nums whitespace-nowrap">
-                  {brl(item.subtotal)}
+                  {money(item.subtotal)}
                 </td>
                 <td className="py-1.5 pr-2 text-center">
                   <button
@@ -169,6 +173,9 @@ export default function SolarBudgetPanel({
   const navigate = useNavigate();
   const { toast } = useToast();
   const [generatingPdf, setGeneratingPdf] = useState(false);
+  const { isTrialLimited } = useTrialRestrictions();
+  const money = (v) => (isTrialLimited ? <MaskedValue /> : brl(v));
+  const moneyText = (v) => (isTrialLimited ? "R$ ••••" : brl(v));
 
   const budget = useMemo(
     () => buildDetailedSolarBudget({ project, config, sizing }),
@@ -373,7 +380,7 @@ export default function SolarBudgetPanel({
                 Equipamentos (Kit CC)
               </p>
               <p className="mt-0.5 truncate text-xl font-extrabold tracking-tight text-[#101828] tabular-nums leading-tight">
-                {brl(budget.equipmentTotal)}
+                {money(budget.equipmentTotal)}
               </p>
               <p className="mt-0.5 truncate text-[10.5px] font-medium text-[#64748B]">
                 {budget.useKitTotalOverride
@@ -392,10 +399,10 @@ export default function SolarBudgetPanel({
                 Infra CA, Instalação & Engenharia
               </p>
               <p className="mt-0.5 truncate text-xl font-extrabold tracking-tight text-[#101828] tabular-nums leading-tight">
-                {brl(budget.caTotal + budget.servicesTotal)}
+                {money(budget.caTotal + budget.servicesTotal)}
               </p>
               <p className="mt-0.5 truncate text-[10.5px] font-medium text-[#64748B] tabular-nums">
-                CA {brl(budget.caTotal)} + Serviços {brl(budget.servicesTotal)}
+                CA {money(budget.caTotal)} + Serviços {money(budget.servicesTotal)}
               </p>
             </div>
           </div>
@@ -409,10 +416,10 @@ export default function SolarBudgetPanel({
                 Margem Solicitada ({budget.marginPercent}%)
               </p>
               <p className="mt-0.5 truncate text-xl font-extrabold tracking-tight text-[#031923] tabular-nums leading-tight">
-                + {brl(budget.marginBrl)}
+                + {money(budget.marginBrl)}
               </p>
               <p className="mt-0.5 truncate text-[10.5px] font-medium text-[#006F51]/85 tabular-nums">
-                Sobre custo base de {brl(budget.baseCostTotal)}
+                Sobre custo base de {money(budget.baseCostTotal)}
               </p>
             </div>
           </div>
@@ -426,10 +433,10 @@ export default function SolarBudgetPanel({
                 Valor Final da Proposta
               </p>
               <p className="mt-0.5 truncate text-xl font-extrabold tracking-tight text-white tabular-nums leading-tight">
-                {brl(budget.finalTotal)}
+                {money(budget.finalTotal)}
               </p>
               <p className="mt-0.5 truncate text-[10.5px] font-medium text-emerald-100/80 tabular-nums">
-                {brl(budget.pricePerWp)} / Wp · Payback {budget.financial.paybackYears.toFixed(1)} anos
+                {money(budget.pricePerWp)} / Wp · Payback {isTrialLimited ? <MaskedValue label="•,• anos" /> : `${budget.financial.paybackYears.toFixed(1)} anos`}
               </p>
             </div>
           </div>
@@ -505,7 +512,7 @@ export default function SolarBudgetPanel({
 
             <BudgetItemsTable
               title="Equipamentos Fotovoltaicos (Kit CC)"
-              subtitle={`Total: ${brl(budget.equipmentTotal)}`}
+              subtitle={<>Total: {money(budget.equipmentTotal)}</>}
               items={budget.equipmentItems}
               disabled={budget.useKitTotalOverride}
               icon={Package}
@@ -524,7 +531,7 @@ export default function SolarBudgetPanel({
 
             <BudgetItemsTable
               title="Infraestrutura Elétrica CA & Padrão"
-              subtitle={`Total Infra CA: ${brl(budget.caTotal)}`}
+              subtitle={<>Total Infra CA: {money(budget.caTotal)}</>}
               items={budget.caItems}
               icon={DollarSign}
               onChangeItem={(idx, field, val) => updateListItem("caItems", budget.caItems, idx, field, val)}
@@ -542,7 +549,7 @@ export default function SolarBudgetPanel({
 
             <BudgetItemsTable
               title="Instalação, Projeto Executivo & Homologação"
-              subtitle={`Total Serviços: ${brl(budget.servicesTotal)}`}
+              subtitle={<>Total Serviços: {money(budget.servicesTotal)}</>}
               items={budget.serviceItems}
               icon={Wrench}
               onChangeItem={(idx, field, val) => updateListItem("serviceItems", budget.serviceItems, idx, field, val)}
@@ -652,21 +659,21 @@ export default function SolarBudgetPanel({
               <div className="space-y-2 rounded-xl border border-[#E5EBF1] bg-[#F8FAFC] p-3.5 text-xs">
                 <div className="flex justify-between text-[#64748B]">
                   <span>Custo Base (Equipamentos + CA + Serviços)</span>
-                  <span className="font-bold text-[#101828] tabular-nums">{brl(budget.baseCostTotal)}</span>
+                  <span className="font-bold text-[#101828] tabular-nums">{money(budget.baseCostTotal)}</span>
                 </div>
                 <div className="flex justify-between font-semibold text-[#006F51]">
                   <span>Margem Aplicada ({budget.marginPercent}%)</span>
-                  <span className="font-bold tabular-nums">+ {brl(budget.marginBrl)}</span>
+                  <span className="font-bold tabular-nums">+ {money(budget.marginBrl)}</span>
                 </div>
                 {budget.discountBrl > 0 && (
                   <div className="flex justify-between font-semibold text-rose-600">
                     <span>Desconto Concedido</span>
-                    <span className="font-bold tabular-nums">- {brl(budget.discountBrl)}</span>
+                    <span className="font-bold tabular-nums">- {money(budget.discountBrl)}</span>
                   </div>
                 )}
                 <div className="flex justify-between border-t border-[#E5EBF1] pt-2 text-sm font-extrabold text-[#101828]">
                   <span>Total Proposta Turnkey</span>
-                  <span className="tabular-nums">{brl(budget.finalTotal)}</span>
+                  <span className="tabular-nums">{money(budget.finalTotal)}</span>
                 </div>
               </div>
             </div>
@@ -686,7 +693,7 @@ export default function SolarBudgetPanel({
                 <div className="rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-3">
                   <p className="text-[10.5px] font-semibold text-[#64748B]">Payback</p>
                   <p className="mt-0.5 text-sm font-extrabold text-[#101828] tabular-nums">
-                    {budget.financial.paybackYears.toFixed(1)} anos
+                    {isTrialLimited ? <MaskedValue label="•,• anos" /> : `${budget.financial.paybackYears.toFixed(1)} anos`}
                   </p>
                 </div>
                 <div className="rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-3">
@@ -696,13 +703,13 @@ export default function SolarBudgetPanel({
                       budget.financial.npvBrl >= 0 ? "text-[#006F51]" : "text-rose-600"
                     }`}
                   >
-                    {brl(budget.financial.npvBrl)}
+                    {money(budget.financial.npvBrl)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-3">
                   <p className="text-[10.5px] font-semibold text-[#64748B]">TIR Estimada</p>
                   <p className="mt-0.5 text-sm font-extrabold text-[#00A86B] tabular-nums">
-                    {budget.financial.irrPct.toFixed(1)}% a.a.
+                    {isTrialLimited ? <MaskedValue label="••% a.a." /> : `${budget.financial.irrPct.toFixed(1)}% a.a.`}
                   </p>
                 </div>
               </div>
@@ -725,7 +732,7 @@ export default function SolarBudgetPanel({
                     {budget.selectedPaymentOption === "cash" && <Check className="h-3.5 w-3.5 text-[#00A86B]" />}
                     À vista (Pix / TED / Boleto)
                   </span>
-                  <span className="font-bold tabular-nums">{brl(budget.finalTotal)}</span>
+                  <span className="font-bold tabular-nums">{money(budget.finalTotal)}</span>
                 </button>
                 {budget.financial.financingOptions.map((opt) => {
                   const key = `${opt.months}x`;
@@ -743,7 +750,7 @@ export default function SolarBudgetPanel({
                         {active && <Check className="h-3.5 w-3.5 text-[#00A86B]" />}
                         Financiamento {opt.months}x (Sem entrada)
                       </span>
-                      <span className="font-bold tabular-nums">{brl(opt.installmentBrl)}/mês</span>
+                      <span className="font-bold tabular-nums">{money(opt.installmentBrl)}/mês</span>
                     </button>
                   );
                 })}

@@ -266,7 +266,7 @@ export default function Home() {
               asChild
               className="h-9 rounded-xl bg-gradient-to-r from-[#00D98A] to-[#00C87F] px-3.5 text-xs font-extrabold text-white shadow-[0_4px_14px_rgba(0,217,138,0.28)] hover:brightness-105 transition"
             >
-              <Link to="/projects/new">
+              <Link to="/projects/new" data-tour="new-project">
                 <Plus className="mr-1 h-3.5 w-3.5" />
                 Novo Projeto
               </Link>

@@ -1,4 +1,7 @@
 import { backend } from "../api/backendClient.js";
+import { TRIAL_EXPORT_LOCKED_CODE, guardTrialExport, requestTrialUnlock } from "./trialGate.js";
+
+const TRIAL_LOCKED_FORMATS = new Set(["PDF", "PRINT", "CSV", "XLSX", "XLS"]);
 
 const pathModule = () => {
   const path = typeof window !== "undefined" ? window.location?.pathname || "" : "";
@@ -11,11 +14,19 @@ const pathModule = () => {
 
 /** Server authorization is mandatory. Errors and exhausted quotas never allow export. */
 export async function authorizePlanExport(options = {}) {
+  const format = String(options.format || "PDF").toUpperCase();
+  if (TRIAL_LOCKED_FORMATS.has(format) && !guardTrialExport(options.label || "Exportação", { projectName: options.projectName, itemCount: options.itemCount })) {
+    return { allowed: false, reason: TRIAL_EXPORT_LOCKED_CODE, code: TRIAL_EXPORT_LOCKED_CODE };
+  }
   try {
     const result = await backend.subscriptions.consumeExportQuota({ ...options, moduleKey: options.moduleKey || pathModule() });
     if (result?.allowed !== true) throw new Error(result?.reason || "Seu plano não permite esta exportação.");
     return result;
   } catch (error) {
+    if (error?.code === TRIAL_EXPORT_LOCKED_CODE) {
+      requestTrialUnlock({ reason: "export", label: options.label });
+      return { allowed: false, reason: error.message, code: TRIAL_EXPORT_LOCKED_CODE };
+    }
     const reason = error?.message || "Não foi possível autorizar a exportação. Tente novamente.";
     if (typeof window !== "undefined" && typeof window.alert === "function") window.alert(reason);
     return { allowed: false, reason };

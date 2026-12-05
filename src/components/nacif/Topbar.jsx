@@ -67,6 +67,7 @@ export default function Topbar({
         <button
           type="button"
           onClick={onOpenSearch}
+          data-tour="topbar-search"
           className="flex h-9 w-9 items-center justify-center gap-2 rounded-full border border-[#E5EBF1] bg-[#F6F9FC] px-3 text-xs font-medium text-[#64748B] transition-colors hover:border-[#00D98A]/60 hover:bg-white focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-[#00D98A]/55 focus-visible:ring-offset-1 sm:w-64 sm:justify-start md:w-[300px]"
           title="Buscar projetos, normas, ferramentas (Ctrl+K)"
         >
@@ -82,12 +83,25 @@ export default function Topbar({
         <span aria-hidden="true" className="h-5 w-px shrink-0 bg-[#E5EBF1]" />
 
         <div className="flex items-center gap-2">
+          {onOpenButtonGuide && (
+            <button
+              type="button"
+              onClick={onOpenButtonGuide}
+              aria-label="Ver tutorial"
+              title="Ver tutorial"
+              data-tour="topbar-help"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5EBF1] bg-[#F6F9FC] text-[#475467] transition-colors hover:border-[#00D98A]/55 hover:bg-white hover:text-[#006F51] focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-[#00D98A]/55 focus-visible:ring-offset-1"
+            >
+              <Compass className="h-4 w-4 stroke-[1.85]" />
+            </button>
+          )}
           {/* Notificações */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 aria-label="Notificações"
+                data-tour="topbar-notifications"
                 className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5EBF1] bg-[#F6F9FC] text-[#475467] transition-colors hover:border-[#00D98A]/55 hover:bg-white hover:text-[#101828] data-[state=open]:border-[#00D98A]/65 data-[state=open]:bg-[#DDFCF0]/45 data-[state=open]:text-[#006F51] focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-[#00D98A]/55 focus-visible:ring-offset-1"
               >
                 <Bell className="h-4 w-4 stroke-[1.85]" />
@@ -159,6 +173,7 @@ export default function Topbar({
               <button
                 type="button"
                 aria-label="Menu da conta"
+                data-tour="topbar-account"
                 className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#00D98A]/45 bg-[#DDFCF0] text-[11.5px] font-bold tracking-[0.02em] leading-none text-[#006F51] transition-colors hover:border-[#00D98A] hover:bg-[#CCF7E6] data-[state=open]:border-[#006F51] data-[state=open]:bg-[#CCF7E6] focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-[#00D98A]/55 focus-visible:ring-offset-1"
               >
                 {avatarUrl ? (
@@ -203,7 +218,7 @@ export default function Topbar({
                   onClick={onOpenButtonGuide}
                   className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#006F51]"
                 >
-                  <Compass className="h-4 w-4" /> Apresentação dos botões
+                  <Compass className="h-4 w-4" /> Ver tutorial
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />

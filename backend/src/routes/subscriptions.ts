@@ -7,7 +7,10 @@ import { serializeUser } from "../lib/serializers.js";
 import { projectStorageMb } from "../lib/planStorage.js";
 import { env } from "../config/env.js";
 import { COMMERCIAL_PLANS, LEGACY_PLANS } from "../lib/planCatalog.js";
-import { effectivePlanCode, getServerPlan, getCurrentUsagePeriod, isServerAdmin, checkServerModuleAccess, projectModule } from "../lib/planGovernance.js";
+import { effectivePlanCode, getServerPlan, getCurrentUsagePeriod, isServerAdmin, checkServerModuleAccess, projectModule, paidEntitlement, trialEntitlement } from "../lib/planGovernance.js";
+
+const TRIAL_LOCKED_EXPORT_FORMATS = new Set(["PDF", "PRINT", "CSV", "XLSX", "XLS"]);
+const isTrialExportFormatLocked = (format?: string) => TRIAL_LOCKED_EXPORT_FORMATS.has(String(format || "PDF").toUpperCase());
 import { asaasRequest, validateAsaasWebhook } from "../lib/asaas.js";
 import { checkoutSchema, changeSchema, withBillingAccount, startCheckout,
   reconcileSubscription, cancelSubscription, changeSubscription, billingDetails, permissionData as permissions } from "../lib/asaasBilling.js";
@@ -91,8 +94,8 @@ export const registerSubscriptionRoutes = async (app: FastifyInstance) => {
     };
   });
   app.post("/api/subscriptions/consume-export", auth, async (request) => {
-    const { projectId, moduleKey } = z
-      .object({ projectId: z.string().nullable().optional(), moduleKey: z.enum(["plant", "panel", "unifilar", "solar", "budget", "calculator", "nbr_library"]).optional() })
+    const { projectId, moduleKey, format } = z
+      .object({ projectId: z.string().nullable().optional(), format: z.string().max(16).optional(), moduleKey: z.enum(["plant", "panel", "unifilar", "solar", "budget", "calculator", "nbr_library"]).optional() })
       .parse(request.body || {});
     return prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${request.authUser.id} FOR UPDATE`;
@@ -105,6 +108,9 @@ export const registerSubscriptionRoutes = async (app: FastifyInstance) => {
         const access = checkServerModuleAccess(user, key);
         if (!access.allowed) throw new AppError(access.message || "Exportação não incluída no plano.", 403);
       }
+      // Trial de 7 dias: tudo liberado, exceto exportar PDF/planilhas/impressão (conversão para assinatura).
+      if (isTrialExportFormatLocked(format) && !isServerAdmin(user) && !paidEntitlement(user) && trialEntitlement(user))
+        throw new AppError("Exportação de PDFs liberada após a assinatura. No teste gratuito você pode usar todos os recursos.", 403, "TRIAL_EXPORT_LOCKED");
       const p = permissions(user),
         period = getCurrentUsagePeriod(),
         plan = getServerPlan(effectivePlanCode(user));

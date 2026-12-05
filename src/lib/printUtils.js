@@ -4,6 +4,7 @@
  * Garante enquadramento milimétrico, paginação automática e carimbo técnico normatizado.
  */
 import { DEFAULT_LOGO_URL, WEG_BLUE } from "./brandingDefaults.js";
+import { guardTrialExport } from "./trialGate.js";
 
 const printWatermark = (label) => label ? `<div style="position:fixed;bottom:2mm;left:0;width:100%;text-align:center;font:10px sans-serif;color:#777;z-index:9999">${String(label).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>` : "";
 
@@ -234,7 +235,12 @@ function prepareSVG(svgContent) {
 /**
  * Impressão / Plotagem de Pranchas CAD e Diagramas SVG (Individual ou Múltiplas Folhas)
  */
-export function openSVGPrint({ svgContent, svgContents, paperSize = "A4", projectName = "", logoUrl = "", projectInfo = {}, watermark = null }) {
+export function openSVGPrint(options = {}) {
+  if (!guardTrialExport("Prancha para impressão/PDF", { projectName: options?.projectName })) return;
+  return openSVGPrintUnguarded(options);
+}
+
+function openSVGPrintUnguarded({ svgContent, svgContents, paperSize = "A4", projectName = "", logoUrl = "", projectInfo = {}, watermark = null }) {
   const cfg = getSheetConfig(paperSize);
   const rawList = Array.isArray(svgContents) && svgContents.length > 0 ? svgContents : (svgContent ? [svgContent] : []);
   const totalPages = rawList.length || 1;
@@ -547,7 +553,12 @@ ${printWatermark(watermark)}
 /**
  * Impressão HTML ABNT NBR 10068 / NBR 5410 com Enquadramento e Escala Adaptativa
  */
-export function openHTMLPrint({
+export function openHTMLPrint(options = {}) {
+  if (!guardTrialExport("Documento para impressão/PDF", { projectName: options?.projectName })) return;
+  return openHTMLPrintUnguarded(options);
+}
+
+function openHTMLPrintUnguarded({
   htmlContent = "",
   items = [],
   totals = null,

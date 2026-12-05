@@ -6,8 +6,6 @@ import {
   Check,
   Compass,
   Factory,
-  FileSpreadsheet,
-  GitBranch,
   GraduationCap,
   HardHat,
   Home,
@@ -95,44 +93,6 @@ const PROJECT_TYPES = [
   { id: "condo", label: "Condomínios", desc: "Edifícios e loteamentos", icon: Building2 },
 ];
 
-const BUTTON_GUIDE_ITEMS = [
-  {
-    icon: Compass,
-    title: "Planta Elétrica",
-    area: "Elétrico",
-    desc: "Importe ou desenhe plantas baixas, posicione tomadas, iluminação, comandos e eletrodutos.",
-  },
-  {
-    icon: LayoutGrid,
-    title: "Quadro Elétrico",
-    area: "Elétrico",
-    desc: "Monte trilhos DIN com disjuntores, DR, DPS, barramentos pente e fiação ortogonal automática.",
-  },
-  {
-    icon: Sun,
-    title: "Projeto Solar",
-    area: "Solar",
-    desc: "Mapeie telhados por satélite limpo, posicione módulos, arraste obstáculos e calcule geração.",
-  },
-  {
-    icon: GitBranch,
-    title: "Diagrama Unifilar",
-    area: "Elétrico",
-    desc: "Visualize e ajuste automaticamente o diagrama unifilar e trifilar dos circuitos.",
-  },
-  {
-    icon: FileSpreadsheet,
-    title: "Orçamento e Relatórios PDF",
-    area: "Comercial",
-    desc: "Gere propostas com sua logo e cor, lista de materiais (BOM) e memoriais executivos.",
-  },
-  {
-    icon: GraduationCap,
-    title: "Treinamentos e Cursos PDF",
-    area: "Capacitação",
-    desc: "Estude normas ABNT NBR 5410 e NBR 16690 com simulados avaliativos e apostilas.",
-  },
-];
 
 const TOTAL_STEPS = 6;
 
@@ -189,13 +149,13 @@ export default function OnboardingModal({ user, open, onComplete, initialStep = 
       });
 
       window.dispatchEvent(new Event("voltai:user-updated"));
-      onComplete?.();
+      onComplete?.({ finished: true });
       if (initialStep === 1) {
         navigate(targetUrl);
       }
     } catch (err) {
       console.error("Erro ao salvar onboarding:", err);
-      onComplete?.();
+      onComplete?.({ finished: true });
       if (initialStep === 1) {
         navigate("/");
       }
@@ -397,35 +357,20 @@ export default function OnboardingModal({ user, open, onComplete, initialStep = 
             <div className="space-y-5">
               <div>
                 <p className="text-xs font-black uppercase tracking-wider text-[#006F51]">Etapa 4 de 5 · Guia Rápido</p>
-                <h3 className="text-xl font-black text-[#101828] mt-1">Apresentação dos botões e ferramentas</h3>
-                <p className="text-xs font-medium text-[#667085] mt-0.5">Conheça onde fica cada botão no menu lateral para começar sem dúvidas.</p>
+                <h3 className="text-xl font-black text-[#101828] mt-1">Tour guiado pelos botões</h3>
+                <p className="text-xs font-medium text-[#667085] mt-0.5">Mostramos cada botão direto na tela, um de cada vez.</p>
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {BUTTON_GUIDE_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.title}
-                      className="flex items-start gap-3 rounded-xl border border-[#EAECF0] bg-[#F8FAFC] p-3"
-                    >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#DDFCF0] text-[#006F51]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-extrabold text-[#101828]">{item.title}</p>
-                          <span className="rounded bg-white border border-[#E5EBF1] px-1.5 py-0.2 text-[9px] font-bold uppercase text-[#64748B]">
-                            {item.area}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-[11px] font-medium leading-snug text-[#64748B]">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] p-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DDFCF0] text-[#006F51]">
+                    <Compass className="h-4 w-4" />
+                  </span>
+                  <p className="text-xs font-medium leading-relaxed text-[#475467]">
+                    Ao concluir, faremos um tour rápido pela tela real: destacamos cada botão do menu e do topo e explicamos para que serve.
+                    Leva menos de um minuto e você pode pular quando quiser. Para rever depois, use o botão de bússola no topo.
+                  </p>
+                </div>
               </div>
 
               <div className="flex items-center justify-between pt-3 border-t border-[#EAECF0]">

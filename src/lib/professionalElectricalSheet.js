@@ -1,3 +1,4 @@
+import { guardTrialExport } from "./trialGate.js";
 import { jsPDF } from "jspdf";
 import { calcProjectMetrics } from "./electricalEngine.js";
 import { NACIF_LOGO_DARK_BASE64, NACIF_SYMBOL_BASE64 } from "./solarLogoAsset.js";
@@ -778,6 +779,7 @@ export function buildProfessionalElectricalSheetDoc(project, metricsArg) {
 }
 
 export function downloadProfessionalElectricalSheet(project, metricsArg) {
+  if (!guardTrialExport("Prancha executiva em PDF", { projectName: project?.name })) return null;
   const doc = buildProfessionalElectricalSheetDoc(project, metricsArg);
   if (!doc) return;
   doc.save(`projeto_executivo_${safeName(project.name)}_A0.pdf`);

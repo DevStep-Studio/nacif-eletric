@@ -37,7 +37,7 @@ export function buildDefaultSolarEquipmentItems({ project = {}, config = {}, siz
   const s = sizing || {};
   const p = project || {};
 
-  const panelCount = Math.max(1, Math.round(num(s.panelCount ?? c.requested_panel_count, 20)));
+  const panelCount = Math.max(1, Math.round(num(s.panelCount ?? (Number(c.installed_panel_count) > 0 ? c.installed_panel_count : c.requested_panel_count), 20)));
   const moduleWp = Math.max(100, num(c.module_wp, 550));
   const inverterKw = Math.max(1, num(c.inverter_kw, 5));
   const inverterCount = Math.max(1, Math.round(num(c.inverter_quantity, 1)));
@@ -137,9 +137,9 @@ export function buildDefaultSolarCaAndServiceItems({ project = {}, config = {}, 
   const s = sizing || {};
   const p = project || {};
 
-  const panelCount = Math.max(1, Math.round(num(s.panelCount ?? c.requested_panel_count, 20)));
+  const panelCount = Math.max(1, Math.round(num(s.panelCount ?? (Number(c.installed_panel_count) > 0 ? c.installed_panel_count : c.requested_panel_count), 20)));
   const moduleWp = Math.max(100, num(c.module_wp, 550));
-  const dcPowerKw = Math.max(0.5, num(s.dcPowerKw, (panelCount * moduleWp) / 1000));
+  const dcPowerKw = Math.max(0.5, num(s.dcPowerKw ?? (Number(c.installed_dc_kw) > 0 ? c.installed_dc_kw : undefined), (panelCount * moduleWp) / 1000));
   const supplyType = c.ac_supply_type || p.supply_type || "Bifásico";
   const isTri = /tri|3f|3p/i.test(String(supplyType));
   const acCurrent = num(s.acCurrent, (num(c.inverter_kw, 5) * 1000) / (num(c.ac_voltage, 220) * (isTri ? 1.732 * 0.92 : 0.92)));
@@ -396,9 +396,9 @@ export function buildDetailedSolarBudget({ project = {}, config = {}, sizing = {
   const s = sizing || {};
   const saved = c.solar_budget || p.solar_config?.solar_budget || {};
 
-  const panelCount = Math.max(1, Math.round(num(s.panelCount ?? c.requested_panel_count, 20)));
+  const panelCount = Math.max(1, Math.round(num(s.panelCount ?? (Number(c.installed_panel_count) > 0 ? c.installed_panel_count : c.requested_panel_count), 20)));
   const moduleWp = Math.max(100, num(c.module_wp, 550));
-  const dcPowerKw = Math.max(0.5, num(s.dcPowerKw, (panelCount * moduleWp) / 1000));
+  const dcPowerKw = Math.max(0.5, num(s.dcPowerKw ?? (Number(c.installed_dc_kw) > 0 ? c.installed_dc_kw : undefined), (panelCount * moduleWp) / 1000));
 
   const defaultEquip = buildDefaultSolarEquipmentItems({ project: p, config: c, sizing: s });
   const { caItems: defaultCa, serviceItems: defaultServices } = buildDefaultSolarCaAndServiceItems({
@@ -450,7 +450,7 @@ export function buildDetailedSolarBudget({ project = {}, config = {}, sizing = {
   const commercialContact = {
     companyName: saved.commercialContact?.companyName || "NACIF ENERGY",
     responsibleName: saved.commercialContact?.responsibleName || p.technical_responsible?.name || p.technical_responsible_name || "Eng. Responsável NACIF",
-    phone: saved.commercialContact?.phone || p.client_phone || "(21) 99999-0000",
+    phone: saved.commercialContact?.phone || "",
     email: saved.commercialContact?.email || "contato@nacifenergy.com.br",
     address: saved.commercialContact?.address || [p.city, p.state].filter(Boolean).join(" - ") || "Rio de Janeiro - RJ",
     notes: saved.commercialContact?.notes || "Inclui projeto executivo, homologação na distribuidora, instalação completa e garantia.",

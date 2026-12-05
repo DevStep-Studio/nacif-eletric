@@ -31,6 +31,7 @@ type SafeUser = {
   theme?: string;
   preferences?: Record<string, unknown>;
   onboarding_completed?: boolean;
+  guided_tour_completed?: boolean;
   onboarding_profile?: string;
   onboarding_goal?: string;
   onboarding_project_type?: string;
@@ -161,6 +162,7 @@ export const serializeUser = (user: User): SafeUser => {
     theme: permissions.theme || "light",
     preferences: permissions.preferences || {},
     onboarding_completed: Boolean(permissions.onboarding_completed ?? permissions.onboardingCompleted ?? false),
+    guided_tour_completed: Boolean(permissions.guided_tour_completed ?? false),
     onboarding_profile: permissions.onboarding_profile ?? permissions.onboardingProfile ?? "",
     onboarding_goal: permissions.onboarding_goal ?? permissions.onboardingGoal ?? "",
     onboarding_project_type: permissions.onboarding_project_type ?? permissions.onboardingProjectType ?? "",

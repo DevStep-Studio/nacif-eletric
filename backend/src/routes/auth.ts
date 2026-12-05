@@ -75,6 +75,7 @@ const updateMeSchema = z.object({
   new_password: z.string().optional(),
   preferences: z.record(z.string(), z.unknown()).optional(),
   onboarding_completed: z.boolean().optional(),
+  guided_tour_completed: z.boolean().optional(),
   onboarding_profile: z.string().optional(),
   onboarding_goal: z.string().optional(),
   onboarding_project_type: z.string().optional(),
@@ -302,6 +303,7 @@ export const registerAuthRoutes = async (app: FastifyInstance) => {
     if (data.preferences !== undefined) nextPermissions.preferences = data.preferences;
     if (data.theme !== undefined) nextPermissions.theme = data.theme;
     if (data.onboarding_completed !== undefined) nextPermissions.onboarding_completed = data.onboarding_completed;
+    if (data.guided_tour_completed !== undefined) nextPermissions.guided_tour_completed = data.guided_tour_completed;
     if (data.onboarding_profile !== undefined) nextPermissions.onboarding_profile = data.onboarding_profile;
     if (data.onboarding_goal !== undefined) nextPermissions.onboarding_goal = data.onboarding_goal;
     if (data.onboarding_project_type !== undefined) nextPermissions.onboarding_project_type = data.onboarding_project_type;

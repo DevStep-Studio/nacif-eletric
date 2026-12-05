@@ -1,4 +1,6 @@
 import { BarChart3, Clock3, Grid2X2, PiggyBank, Sparkles, Zap } from "lucide-react";
+import { useTrialRestrictions } from "@/hooks/useTrialRestrictions";
+import MaskedValue from "@/components/trial/MaskedValue";
 
 const formatKwp = (value) => `${value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kWp`;
 const formatMwh = (value) => `${(value / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MWh/ano`;
@@ -24,6 +26,7 @@ function MetricCard({ icon: Icon, label, value, pending, pendingReason }) {
 }
 
 export default function ResultsBar({ results, investmentIsEstimated }) {
+  const { isTrialLimited } = useTrialRestrictions();
   const {
     installedKwp,
     panelCount,
@@ -72,7 +75,7 @@ export default function ResultsBar({ results, investmentIsEstimated }) {
         <MetricCard
           icon={Clock3}
           label="Payback simples"
-          value={paybackYears ? formatYears(paybackYears) : ""}
+          value={paybackYears ? (isTrialLimited ? <MaskedValue label="•,• anos" /> : formatYears(paybackYears)) : ""}
           pending={!paybackYears}
           pendingReason="Depende do investimento."
         />

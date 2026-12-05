@@ -8,6 +8,7 @@ import { useBranding, useNotifications } from "@/lib/appPreferences";
 import { backend } from "@/api/backendClient";
 import { normalizeSubscription } from "@/lib/subscriptionPlans";
 import OnboardingModal from "@/components/onboarding/OnboardingModal";
+import GuidedTour from "@/components/onboarding/GuidedTour";
 import PublicFooter from "@/components/system/PublicFooter";
 import SupportWhatsAppWidget from "@/components/SupportWhatsAppWidget";
 import Sidebar from "@/components/nacif/Sidebar";
@@ -156,16 +157,42 @@ export default function Layout() {
     }
   }, [activeUser]);
 
-  const handleCloseOnboarding = () => {
+  const [tourOpen, setTourOpen] = useState(false);
+  const tourStorageKey = `nacif:guided-tour-done:${activeUser?.id || activeUser?.email || "anon"}`;
+  const isTourDone = () => {
+    if (activeUser?.guided_tour_completed === true) return true;
+    try {
+      return window.localStorage.getItem(tourStorageKey) === "true";
+    } catch {
+      return false;
+    }
+  };
+
+  const handleCloseOnboarding = (result) => {
     setOnboardingOpen(false);
     try {
       window.sessionStorage.setItem("onboarding_dismissed", "true");
     } catch { }
+    // Conta iniciante: ao concluir o onboarding, abre o tour guiado (uma vez por usuário).
+    if (result?.finished && !isTourDone()) {
+      window.setTimeout(() => setTourOpen(true), 650);
+    }
+  };
+
+  const handleCloseTour = () => {
+    setTourOpen(false);
+    try {
+      window.localStorage.setItem(tourStorageKey, "true");
+    } catch { }
+    if (activeUser && activeUser.guided_tour_completed !== true) {
+      // Best-effort: persiste no perfil se o backend aceitar o campo.
+      backend.auth.updateMe({ guided_tour_completed: true }).catch(() => {});
+    }
   };
 
   const handleOpenButtonGuide = () => {
-    setOnboardingInitialStep(5);
-    setOnboardingOpen(true);
+    setMobileDrawerOpen(false);
+    setTourOpen(true);
   };
 
   const breadcrumbInfo = useMemo(() => {
@@ -241,6 +268,8 @@ export default function Layout() {
         initialStep={onboardingInitialStep}
         onComplete={handleCloseOnboarding}
       />
+
+      <GuidedTour open={tourOpen} onClose={handleCloseTour} />
 
       <Sidebar
         collapsed={sidebarCollapsed}
