@@ -22,8 +22,8 @@ export const TOUR_STEPS = [
   },
   {
     target: "sidebar-geral",
-    title: "Geral",
-    body: "Dashboard mostra o resumo do seu trabalho. Projetos lista todas as obras e clientes cadastrados.",
+    title: "Fluxo principal",
+    body: "Dashboard, Projetos, Projeto Solar e Orçamento: o caminho do levantamento até a proposta para o cliente.",
   },
   {
     target: "sidebar-eletrico",
@@ -36,14 +36,9 @@ export const TOUR_STEPS = [
     body: "Projeto Solar: marque o telhado no satélite, posicione os módulos e calcule a geração e o inversor.",
   },
   {
-    target: "sidebar-capacitacao",
-    title: "Capacitação",
-    body: "Treinamentos e apostilas em PDF sobre NBR 5410 e NBR 16690, com simulados para fixar o conteúdo.",
-  },
-  {
     target: "sidebar-ferramentas",
-    title: "Ferramentas",
-    body: "Calculadora de dimensionamento, Biblioteca de normas e Orçamento com sua logo e lista de materiais.",
+    title: "Ferramentas e cursos",
+    body: "Calculadora, Biblioteca NBR, Treinamentos e apostilas em PDF. Clique para abrir ou recolher o grupo.",
   },
   {
     target: "new-project",
@@ -68,7 +63,7 @@ export const TOUR_STEPS = [
   {
     target: "topbar-account",
     title: "Sua conta",
-    body: "Dados do perfil, assinatura e saída do sistema ficam neste menu.",
+    body: "Perfil, configurações, assinatura e saída do sistema ficam neste menu.",
   },
 ];
 

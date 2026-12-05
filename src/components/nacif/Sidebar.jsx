@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Bell,
@@ -24,7 +25,7 @@ import {
   ShieldAlert,
   Sparkles,
   Sun,
-  UserCircle,
+  Wrench,
   X,
 } from "lucide-react";
 import {
@@ -101,65 +102,33 @@ export default function Sidebar({
   isUserSuperAdmin = false,
   onLogout,
 }) {
+  const [moreOpen, setMoreOpen] = useState(() => {
+    try {
+      return localStorage.getItem("nacif_sidebar_more") === "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("nacif_sidebar_more", moreOpen ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  }, [moreOpen]);
   const projectSuffix = effectiveProjectId ? `?project=${effectiveProjectId}` : "";
 
-  const generalItems = [
+  // Fluxo de venda primeiro: o que gera proposta fica no topo, sem cabeçalho.
+  const primaryItems = [
     { label: "Dashboard", to: "/", icon: Home, match: "/" },
     { label: "Projetos", to: "/projects", icon: FolderOpen, match: "/projects" },
-  ];
-
-  // Instalações Elétricas (NBR 5410) separadas do módulo Solar e da Capacitação.
-  const electricalItems = [
-    {
-      label: "Planta Elétrica",
-      to: `/planta-ia${projectSuffix}`,
-      icon: Compass,
-      match: "/planta-ia",
-      locked: false,
-    },
-    {
-      label: "Quadro Elétrico",
-      to: `/panel-generator${projectSuffix}`,
-      icon: LayoutGrid,
-      match: "/panel-generator",
-      locked: false,
-    },
-    {
-      label: "Diagrama Unifilar",
-      to: `/unifilar${projectSuffix}`,
-      icon: GitBranch,
-      match: "/unifilar",
-      locked: false,
-    },
-    {
-      label: "Simulações",
-      to: "/simulations",
-      icon: Sparkles,
-      match: "/simulations",
-      aiBadge: true,
-    },
-  ];
-
-  // Energia solar fica separada do restante do sistema elétrico.
-  const solarItems = [
     {
       label: "Projeto Solar",
       to: `/solar-project${projectSuffix}`,
       icon: Sun,
       match: "/solar-project",
-      locked: false,
+      tour: "sidebar-solar",
     },
-  ];
-
-  // Capacitação: treinamentos interativos e apostilas em PDF.
-  const learningItems = [
-    { label: "Treinamentos", to: "/treinamentos", icon: GraduationCap, match: "/treinamentos" },
-    { label: "Cursos em PDF", to: "/cursos", icon: FileText, match: "/cursos" },
-  ];
-
-  const toolsItems = [
-    { label: "Calculadora", to: "/calculator", icon: Calculator, match: "/calculator" },
-    { label: "Biblioteca NBR", to: "/nbr-library", icon: BookOpen, match: "/nbr-library" },
     {
       label: "Orçamento",
       to: `/budget${projectSuffix}`,
@@ -169,24 +138,80 @@ export default function Sidebar({
     },
   ];
 
+  // Instalações Elétricas (NBR 5410).
+  const electricalItems = [
+    { label: "Planta Elétrica", to: `/planta-ia${projectSuffix}`, icon: Compass, match: "/planta-ia" },
+    { label: "Quadro Elétrico", to: `/panel-generator${projectSuffix}`, icon: LayoutGrid, match: "/panel-generator" },
+    { label: "Diagrama Unifilar", to: `/unifilar${projectSuffix}`, icon: GitBranch, match: "/unifilar" },
+    { label: "Simulações", to: "/simulations", icon: Sparkles, match: "/simulations", aiBadge: true },
+  ];
+
+  // Ferramentas de apoio + capacitação: grupo recolhível.
+  const moreItems = [
+    { label: "Calculadora", to: "/calculator", icon: Calculator, match: "/calculator" },
+    { label: "Biblioteca NBR", to: "/nbr-library", icon: BookOpen, match: "/nbr-library" },
+    { label: "Treinamentos", to: "/treinamentos", icon: GraduationCap, match: "/treinamentos" },
+    { label: "Cursos em PDF", to: "/cursos", icon: FileText, match: "/cursos" },
+  ];
+
+  const moreHasActive = moreItems.some((item) => isItemActive(item.match));
+  const moreExpanded = moreOpen || moreHasActive;
+
   const renderSidebarBody = (isMobile = false) => {
     const isCompact = !isMobile && collapsed;
     const avatarUrl = activeUser?.avatar_url || activeUser?.profile_photo_url || activeUser?.photo_url;
 
     const navItemClass = (active) =>
-      `group flex items-center rounded-[10px] border text-[12.5px] font-medium transition-all duration-150 ${
-        isCompact ? "mx-auto h-9 w-9 justify-center p-0" : "h-[31px] w-full justify-between px-2.5"
+      `group flex items-center rounded-lg text-[13px] font-medium transition-colors duration-150 ${
+        isCompact ? "mx-auto h-9 w-9 justify-center p-0" : "h-8 w-full justify-between px-2.5"
       } ${
         active
-          ? "border-[#00D98A]/35 bg-[#073B33] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-          : "border-transparent text-slate-300/90 hover:bg-[#082732] hover:text-white"
+          ? "bg-[#073B33] text-white font-semibold shadow-[inset_2px_0_0_#00D98A]"
+          : "text-slate-300/90 hover:bg-[#082732] hover:text-white"
       }`;
+
+    const sectionLabel = (text) =>
+      !isCompact ? (
+        <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">{text}</p>
+      ) : (
+        <div className="mx-auto mb-1 h-px w-6 bg-white/10" />
+      );
+
+    const renderItem = (item) => {
+      const Icon = item.icon;
+      const active = isItemActive(item.match);
+      return (
+        <Link
+          key={item.match}
+          to={item.to}
+          data-tour={item.tour}
+          title={isCompact ? item.label : undefined}
+          aria-current={active ? "page" : undefined}
+          onClick={isMobile ? onCloseMobile : undefined}
+          className={navItemClass(active)}
+        >
+          <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
+            <Icon
+              className={`h-4 w-4 shrink-0 transition-colors ${
+                active ? "text-[#00D98A]" : "text-slate-400 group-hover:text-[#00D98A]"
+              }`}
+            />
+            {!isCompact && <span className="truncate">{item.label}</span>}
+          </div>
+          {!isCompact && item.aiBadge && (
+            <span className="rounded-md border border-[#00D98A]/40 px-1.5 text-[9px] font-bold uppercase leading-4 text-[#00D98A]">
+              IA
+            </span>
+          )}
+          {!isCompact && item.locked && !item.aiBadge && <Lock className="h-3 w-3 shrink-0 text-slate-500" />}
+        </Link>
+      );
+    };
 
     return (
       <div className="flex h-full flex-col bg-[#02161F] text-white">
-        {/* Topo Logo + Recolher Discreto Integrado na Borda Interna */}
         <div
-          className={`flex h-[49px] shrink-0 items-center ${
+          className={`flex h-[52px] shrink-0 items-center ${
             isCompact ? "justify-center gap-1 px-1.5" : "justify-between px-4"
           }`}
         >
@@ -199,7 +224,7 @@ export default function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Fechar menu"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 hover:bg-[#082732] hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-[#082732] hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
@@ -209,7 +234,7 @@ export default function Sidebar({
               aria-label={collapsed ? "Expandir menu lateral" : "Recolher menu lateral"}
               onClick={onToggleCollapsed}
               title={collapsed ? "Expandir menu (Ctrl+B)" : "Recolher menu (Ctrl+B)"}
-              className={`flex items-center justify-center rounded-lg text-slate-400/75 transition hover:bg-[#082732] hover:text-[#00F0A0] ${
+              className={`flex items-center justify-center rounded-lg text-slate-500 transition hover:bg-[#082732] hover:text-[#00D98A] ${
                 isCompact ? "h-6 w-6" : "h-7 w-7"
               }`}
             >
@@ -218,8 +243,7 @@ export default function Sidebar({
           )}
         </div>
 
-        {/* Workspace Selector */}
-        <div data-tour="sidebar-workspace" className={isCompact ? "px-2 pb-2 pt-1" : "px-3 pb-2.5 pt-1"}>
+        <div data-tour="sidebar-workspace" className={isCompact ? "px-2 pb-2" : "px-3 pb-3"}>
           <WorkspaceSwitcher
             collapsed={isCompact}
             currentProject={currentProject}
@@ -231,197 +255,49 @@ export default function Sidebar({
           />
         </div>
 
-        {/* Navegação Principal */}
         <nav
           data-sidebar-nav="true"
-          className={`flex-1 overflow-y-auto overflow-x-hidden sidebar-scrollbar space-y-3 ${
+          aria-label="Navegação principal"
+          className={`flex-1 overflow-y-auto overflow-x-hidden sidebar-scrollbar space-y-4 ${
             isCompact ? "px-2 py-1" : "px-3 py-1"
           }`}
         >
           <div className="space-y-0.5" data-tour="sidebar-geral">
-            {!isCompact && (
-              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
-                GERAL
-              </p>
-            )}
-            <div className="space-y-0.5">
-              {generalItems.map((item) => {
-                const Icon = item.icon;
-                const active = isItemActive(item.match);
-                return (
-                  <Link
-                    key={item.match}
-                    to={item.to}
-                    title={isCompact ? item.label : undefined}
-                    onClick={isMobile ? onCloseMobile : undefined}
-                    className={navItemClass(active)}
-                  >
-                    <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-                      <Icon
-                        className={`h-4 w-4 shrink-0 transition-colors ${
-                          active ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                        }`}
-                      />
-                      {!isCompact && <span className="truncate">{item.label}</span>}
-                    </div>
-                    {!isCompact && item.aiBadge && (
-                      <span className="rounded-full bg-[#5B4AE8] px-1.5 py-0.2 text-[9px] font-extrabold uppercase text-white leading-tight">
-                        IA
-                      </span>
-                    )}
-                    {!isCompact && item.locked && !item.aiBadge && (
-                      <Lock className="h-3 w-3 shrink-0 text-slate-400" />
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
+            {primaryItems.map(renderItem)}
           </div>
 
           <div className="space-y-0.5" data-sidebar-section="eletrico" data-tour="sidebar-eletrico">
-            {!isCompact && (
-              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
-                ELÉTRICO
-              </p>
-            )}
-            <div className="space-y-0.5">
-              {electricalItems.map((item) => {
-                const Icon = item.icon;
-                const active = isItemActive(item.match);
-                return (
-                  <Link
-                    key={item.match}
-                    to={item.to}
-                    title={isCompact ? item.label : undefined}
-                    onClick={isMobile ? onCloseMobile : undefined}
-                    className={navItemClass(active)}
-                  >
-                    <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-                      <Icon
-                        className={`h-4 w-4 shrink-0 transition-colors ${
-                          active ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                        }`}
-                      />
-                      {!isCompact && <span className="truncate">{item.label}</span>}
-                    </div>
-                    {!isCompact && item.aiBadge && (
-                      <span className="rounded-full bg-[#5B4AE8] px-1.5 py-0.2 text-[9px] font-extrabold uppercase text-white leading-tight">
-                        IA
-                      </span>
-                    )}
-                    {!isCompact && item.locked && !item.aiBadge && (
-                      <Lock className="h-3 w-3 shrink-0 text-slate-400" />
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
+            {sectionLabel("Elétrico")}
+            {electricalItems.map(renderItem)}
           </div>
 
-          <div className="space-y-0.5" data-sidebar-section="solar" data-tour="sidebar-solar">
-            {!isCompact && (
-              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
-                SOLAR
-              </p>
+          <div className="space-y-0.5" data-sidebar-section="mais">
+            <button
+              type="button"
+              data-tour="sidebar-ferramentas"
+              aria-expanded={moreExpanded}
+              onClick={() => setMoreOpen((v) => !v)}
+              title={isCompact ? "Ferramentas e capacitação" : undefined}
+              className={navItemClass(false)}
+            >
+              <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
+                <Wrench className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#00D98A]" />
+                {!isCompact && <span className="truncate">Ferramentas e cursos</span>}
+              </div>
+              {!isCompact && (
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform ${moreExpanded ? "rotate-180" : ""}`}
+                />
+              )}
+            </button>
+            {moreExpanded && (
+              <div
+                data-tour="sidebar-capacitacao"
+                className={`space-y-0.5 ${isCompact ? "" : "ml-[17px] border-l border-white/10 pl-2"}`}
+              >
+                {moreItems.map(renderItem)}
+              </div>
             )}
-            <div className="space-y-0.5">
-              {solarItems.map((item) => {
-                const Icon = item.icon;
-                const active = isItemActive(item.match);
-                return (
-                  <Link
-                    key={item.match}
-                    to={item.to}
-                    title={isCompact ? item.label : undefined}
-                    onClick={isMobile ? onCloseMobile : undefined}
-                    className={navItemClass(active)}
-                  >
-                    <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-                      <Icon
-                        className={`h-4 w-4 shrink-0 transition-colors ${
-                          active ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                        }`}
-                      />
-                      {!isCompact && <span className="truncate">{item.label}</span>}
-                    </div>
-                    {!isCompact && item.locked && <Lock className="h-3 w-3 shrink-0 text-slate-400" />}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-0.5" data-sidebar-section="capacitacao" data-tour="sidebar-capacitacao">
-            {!isCompact && (
-              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
-                CAPACITAÇÃO
-              </p>
-            )}
-            <div className="space-y-0.5">
-              {learningItems.map((item) => {
-                const Icon = item.icon;
-                const active = isItemActive(item.match);
-                return (
-                  <Link
-                    key={item.match}
-                    to={item.to}
-                    title={isCompact ? item.label : undefined}
-                    onClick={isMobile ? onCloseMobile : undefined}
-                    className={navItemClass(active)}
-                  >
-                    <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-                      <Icon
-                        className={`h-4 w-4 shrink-0 transition-colors ${
-                          active ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                        }`}
-                      />
-                      {!isCompact && <span className="truncate">{item.label}</span>}
-                    </div>
-                    {!isCompact && item.locked && <Lock className="h-3 w-3 shrink-0 text-slate-400" />}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-0.5" data-tour="sidebar-ferramentas">
-            {!isCompact && (
-              <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400/80">
-                FERRAMENTAS
-              </p>
-            )}
-            <div className="space-y-0.5">
-              {toolsItems.map((item) => {
-                const Icon = item.icon;
-                const active = isItemActive(item.match);
-                return (
-                  <Link
-                    key={item.match}
-                    to={item.to}
-                    title={isCompact ? item.label : undefined}
-                    onClick={isMobile ? onCloseMobile : undefined}
-                    className={navItemClass(active)}
-                  >
-                    <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-                      <Icon
-                        className={`h-4 w-4 shrink-0 transition-colors ${
-                          active ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                        }`}
-                      />
-                      {!isCompact && <span className="truncate">{item.label}</span>}
-                    </div>
-                    {!isCompact && item.alertCount > 0 && (
-                      <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#EF4444] px-1.5 text-[10px] font-extrabold text-white">
-                        {item.alertCount}
-                      </span>
-                    )}
-                    {!isCompact && !item.alertCount && item.locked && (
-                      <Lock className="h-3 w-3 shrink-0 text-slate-400" />
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
           </div>
 
           {/* Card Plano Profissional */}
@@ -460,59 +336,6 @@ export default function Sidebar({
 
         {/* Seção Conta & Rodapé Compacta */}
         <div className={`border-t border-white/10 space-y-0.5 ${isCompact ? "p-2" : "px-3 py-2"}`}>
-          <Link
-            to="/notifications"
-            onClick={isMobile ? onCloseMobile : undefined}
-            title={isCompact ? "Notificações" : undefined}
-            className={navItemClass(isItemActive("/notifications"))}
-          >
-            <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-              <Bell
-                className={`h-4 w-4 shrink-0 transition-colors ${
-                  isItemActive("/notifications") ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                }`}
-              />
-              {!isCompact && <span className="truncate">Notificações</span>}
-            </div>
-            {!isCompact && unreadNotificationsCount > 0 && (
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#00D98A] px-1.5 text-[10px] font-extrabold text-[#031923]">
-                {unreadNotificationsCount}
-              </span>
-            )}
-          </Link>
-
-          <Link
-            to="/settings"
-            onClick={isMobile ? onCloseMobile : undefined}
-            title={isCompact ? "Configurações" : undefined}
-            className={navItemClass(isItemActive("/settings"))}
-          >
-            <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-              <Settings
-                className={`h-4 w-4 shrink-0 transition-colors ${
-                  isItemActive("/settings") ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                }`}
-              />
-              {!isCompact && <span className="truncate">Configurações</span>}
-            </div>
-          </Link>
-
-          <Link
-            to="/ajuda"
-            onClick={isMobile ? onCloseMobile : undefined}
-            title={isCompact ? "Ajuda e Suporte" : undefined}
-            className={navItemClass(isItemActive("/ajuda"))}
-          >
-            <div className={`flex items-center ${isCompact ? "justify-center" : "gap-2.5 min-w-0"}`}>
-              <HelpCircle
-                className={`h-4 w-4 shrink-0 transition-colors ${
-                  isItemActive("/ajuda") ? "text-[#00F0A0]" : "text-slate-400 group-hover:text-[#00F0A0]"
-                }`}
-              />
-              {!isCompact && <span className="truncate">Ajuda e Suporte</span>}
-            </div>
-          </Link>
-
           {isUserAdmin && (
             <Link
               to="/admin"
@@ -527,8 +350,7 @@ export default function Sidebar({
             </Link>
           )}
 
-          {/* Avatar / Perfil */}
-          <div className="mt-1 pt-1.5 border-t border-white/10">
+          <div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
@@ -578,12 +400,27 @@ export default function Sidebar({
                 )}
                 <DropdownMenuItem asChild>
                   <Link to="/settings" className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold">
-                    <UserCircle className="h-4 w-4" /> Minha conta
+                    <Settings className="h-4 w-4" /> Configurações
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/subscription" className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold">
                     <CreditCard className="h-4 w-4" /> Plano ({subscription?.plan?.name || "Gratuito"})
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/notifications" className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold">
+                    <Bell className="h-4 w-4" /> Notificações
+                    {unreadNotificationsCount > 0 && (
+                      <span className="ml-auto rounded-full bg-[#DDFCF0] px-1.5 text-[10px] font-bold text-[#006F51]">
+                        {unreadNotificationsCount}
+                      </span>
+                    )}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/ajuda" className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold">
+                    <HelpCircle className="h-4 w-4" /> Ajuda e suporte
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />

@@ -349,6 +349,28 @@ function calculateSolar(config, panelCapacity = null) {
   };
 }
 
+function MapToolButton({ label, shortcut, active = false, highlight = false, disabled = false, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      aria-pressed={active}
+      title={shortcut ? `${label} (${shortcut})` : label}
+      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition disabled:opacity-30 disabled:pointer-events-none ${
+        active
+          ? "bg-[#031923] text-[#00D98A]"
+          : highlight
+          ? "bg-[#DDFCF0] text-[#006F51] hover:bg-[#c9f7e4]"
+          : "text-slate-600 hover:bg-[#F6F9FC] hover:text-[#031923]"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function SolarProject() {
   const { toast } = useToast();
   const { isTrialLimited } = useTrialRestrictions();
@@ -392,7 +414,7 @@ export default function SolarProject() {
   const [editorMode, setEditorMode] = useState("select"); // "select" | "draw-polygon" | "draw-rectangle" | "edit" | "rotate" | "measure"
   const [fitRoofRequest, setFitRoofRequest] = useState(0);
   const [viewportRequest, setViewportRequest] = useState(0);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => (typeof window === "undefined" ? true : window.innerWidth >= 768));
   const [positioningOpen, setPositioningOpen] = useState(true);
   const [areasListOpen, setAreasListOpen] = useState(true);
   const [groupParamsOpen, setGroupParamsOpen] = useState(false);
@@ -2030,44 +2052,35 @@ export default function SolarProject() {
 
   return (
     <div className="fixed inset-0 z-[45] flex flex-col overflow-hidden bg-[#F6F9FC] font-sans text-[#101828] antialiased select-none">
-      {/* 1. TOP BAR COMPACTA & PROFISSIONAL (Dark Emerald Nacif Energy) */}
-      <header className={`flex h-12 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#031923] px-3.5 text-white z-30 shadow-xs transition-all ${focusMode ? "hidden" : ""}`}>
-        {/* GRUPO ESQUERDO: IDENTIFICAÇÃO (Voltar, Logo, Nome do Projeto, Estado de Salvamento) */}
-        <div className="flex items-center gap-2 min-w-0 shrink-0">
-          {/* Voltar */}
+      {/* 1. CABEÇALHO: identidade + abas + uma ação principal */}
+      <header className={`flex h-12 shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#031923] px-2 sm:px-3 text-white z-30 ${focusMode ? "hidden" : ""}`}>
+        <div className="flex min-w-0 items-center gap-1">
           <Link
             to="/projects"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#082732] text-slate-200 hover:border-[#00D98A] hover:text-[#00F0A0] transition"
-            title="Voltar aos Projetos"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"
+            title="Voltar aos projetos"
+            aria-label="Voltar aos projetos"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
           </Link>
-
-          {/* Logo Oficial Nacif Energy */}
-          <div className="flex items-center pr-2.5 border-r border-white/15 shrink-0">
-            <img
-              src={brandLogoDarkmode || brandLogoEnergy}
-              alt="NACIF Energy"
-              className="h-6 max-w-[116px] object-contain shrink-0"
-            />
-          </div>
-
+          <img
+            src={brandLogoDarkmode || brandLogoEnergy}
+            alt="NACIF Energy"
+            className="hidden lg:block h-5 max-w-[104px] object-contain shrink-0 mr-1"
+          />
+          <span className="hidden lg:block h-5 w-px bg-white/15 shrink-0" />
           {/* Seletor do Projeto com Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex h-8 items-center gap-1.5 bg-[#082732] hover:bg-[#0B323F] transition px-2.5 rounded-lg border border-white/15 text-left whitespace-nowrap shrink-0"
+                className="flex h-8 min-w-0 items-center gap-1.5 rounded-lg px-2 text-left whitespace-nowrap transition hover:bg-white/10"
                 title="Clique para alternar projeto solar"
               >
-                <span className="text-xs font-bold text-white truncate max-w-[120px] sm:max-w-[160px] xl:max-w-[200px]">
+                <span className="text-[13px] font-semibold text-white truncate max-w-[110px] sm:max-w-[180px] xl:max-w-[240px]">
                   {project?.name || "Projeto Solar"}
                 </span>
                 <ChevronDown className="h-3 w-3 text-slate-400 shrink-0" />
-                <span className="h-3.5 w-px bg-white/15 mx-0.5 hidden sm:inline shrink-0" />
-                <span className="text-[11px] font-bold text-[#00F0A0] whitespace-nowrap hidden sm:inline shrink-0">
-                  {multiAreaLayouts.length} {multiAreaLayouts.length === 1 ? "Área" : "Áreas"} · {visualSizing.panelCount} un
-                </span>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-72 max-h-80 overflow-y-auto bg-white border-slate-200 p-1.5 shadow-lg rounded-xl">
@@ -2105,207 +2118,153 @@ export default function SolarProject() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Estado de Salvamento (Pill Alinhado h-8) */}
-          <div className="flex items-center text-[11px] font-bold whitespace-nowrap shrink-0">
-            {saveStatus === "saving" ? (
-              <span className="h-8 text-amber-700 border border-amber-200 bg-amber-50 flex items-center gap-1.5 px-2.5 rounded-lg whitespace-nowrap">
-                <Loader2 className="h-3 w-3 animate-spin shrink-0" /> Salvando...
-              </span>
+          {/* Estado de salvamento: discreto, clicável quando há alterações */}
+          <button
+            type="button"
+            onClick={() => saveConfig()}
+            disabled={saving || saveStatus === "saving"}
+            title={isLayoutDirty ? "Salvar agora (Ctrl+S)" : "Todas as alterações estão salvas"}
+            className={`hidden sm:flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium whitespace-nowrap transition ${
+              saveStatus === "error"
+                ? "text-rose-300 hover:bg-white/10"
+                : isLayoutDirty || saveStatus === "saving"
+                ? "text-amber-300 hover:bg-white/10"
+                : "text-slate-400 hover:bg-white/10"
+            }`}
+          >
+            {saveStatus === "saving" || saving ? (
+              <><Loader2 className="h-3 w-3 animate-spin" /> Salvando</>
             ) : saveStatus === "error" ? (
-              <span className="h-8 text-rose-700 border border-rose-200 bg-rose-50 flex items-center gap-1.5 px-2.5 rounded-lg whitespace-nowrap">
-                <AlertTriangle className="h-3 w-3 shrink-0" /> Erro
-              </span>
+              <><AlertTriangle className="h-3 w-3" /> Erro ao salvar</>
             ) : isLayoutDirty ? (
-              <button
-                type="button"
-                onClick={() => saveConfig()}
-                title="Salvar agora"
-                className="h-8 text-amber-700 border border-amber-200 bg-amber-50 hover:bg-amber-100 flex items-center gap-1.5 px-2.5 rounded-lg whitespace-nowrap"
-              >
-                <AlertTriangle className="h-3 w-3 shrink-0" /> Não salvo
-              </button>
+              <><span className="h-1.5 w-1.5 rounded-full bg-amber-300" /> Não salvo</>
             ) : (
-              <span className="h-8 text-emerald-700 border border-emerald-200 bg-emerald-50 flex items-center gap-1.5 px-2.5 rounded-lg whitespace-nowrap">
-                <Check className="h-3 w-3 stroke-[2.5] shrink-0" /> Salvo
-              </span>
+              <><Check className="h-3 w-3 text-[#00D98A]" /> Salvo</>
             )}
-          </div>
+          </button>
         </div>
 
-        {/* GRUPO CENTRAL: CONTEXTO (Busca de Endereço, Layout/Elétrica, 2D/3D) */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
-          {/* Busca de Endereço e CEP de Alta Precisão */}
-          <div ref={searchBoxRef} className="relative shrink-0">
-            <form onSubmit={handleSearchAddress} className="relative flex items-center">
-              <MapPin className="absolute left-2.5 h-3.5 w-3.5 text-[#00d8b8] pointer-events-none" />
-              <Input
-                value={searchAddress}
-                onChange={handleSearchInputChange}
-                onFocus={() => {
-                  if (addressSuggestions.length > 0) {
-                    setShowSuggestions(true);
-                  }
-                }}
-                placeholder="Digite o CEP (ex: 26313-240) ou endereço..."
-                className="h-8 w-56 lg:w-72 xl:w-80 rounded-lg border-slate-200 bg-slate-50 pl-8 pr-12 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#00d8b8] focus:bg-white focus:ring-1 focus:ring-[#00d8b8]"
-              />
-              {searchAddress && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchAddress("");
-                    setAddressSuggestions([]);
-                    setShowSuggestions(false);
-                  }}
-                  className="absolute right-7 p-0.5 rounded text-slate-300 hover:text-slate-600 transition"
-                  title="Limpar pesquisa"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-              <button
-                type="submit"
-                disabled={searchingAddress}
-                className="absolute right-2.5 text-slate-400 hover:text-[#009b84] transition"
-                title="Localizar endereço ou CEP no mapa"
-              >
-                {searchingAddress ? <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00d8b8]" /> : <Search className="h-3.5 w-3.5" />}
-              </button>
-            </form>
-
-            {showSuggestions && addressSuggestions.length > 0 && (
-              <div className="absolute left-0 top-full mt-1.5 w-[360px] max-w-[85vw] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-[700] py-1">
-                {addressSuggestions.map((sug, idx) => (
-                  <button
-                    key={`${sug.lat}-${sug.lng}-${idx}`}
-                    type="button"
-                    onClick={() => applySelectedLocation(sug, searchAddress)}
-                    className="flex w-full items-start gap-2.5 px-3 py-2 text-left text-xs hover:bg-[#E6FAF7]/70 transition border-b border-slate-100 last:border-b-0"
-                  >
-                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#009b84]" />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-bold text-slate-900 truncate">
-                        {sug.road
-                          ? `${sug.road}${sug.number ? ", " + sug.number : ""}`
-                          : sug.display_name}
-                      </p>
-                      <p className="text-[11px] text-slate-500 truncate">
-                        {[
-                          sug.neighborhood,
-                          sug.city && sug.state ? `${sug.city} - ${sug.state}` : sug.city || sug.state,
-                          sug.postcode,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") || sug.display_name}
-                      </p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <span className="h-5 w-px bg-slate-200 shrink-0" />
-
-          {/* Navegação Layout / Elétrica / Orçamento */}
-          <div data-preview-allow="true" className="flex h-8 items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs shrink-0 whitespace-nowrap">
+        {/* Abas do fluxo */}
+        <div
+          role="tablist"
+          aria-label="Etapas do projeto solar"
+          data-preview-allow="true"
+          className="hidden md:flex h-8 shrink-0 items-center gap-0.5 rounded-lg bg-white/[0.06] p-0.5"
+        >
             <button
               type="button"
+              role="tab"
+              aria-selected={appMode === "layout"}
               onClick={() => setAppMode("layout")}
-              className={`h-full px-3 rounded-md font-bold whitespace-nowrap flex items-center justify-center transition ${
-                appMode === "layout" ? "bg-white text-slate-950 font-black shadow-xs" : "text-slate-600 hover:text-slate-900"
+              className={`h-full rounded-md px-3 text-xs font-semibold transition ${
+                appMode === "layout" ? "bg-white text-[#031923] shadow-xs" : "text-slate-300 hover:text-white"
               }`}
             >
               Layout
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={appMode === "electrical"}
               onClick={() => setAppMode("electrical")}
-              className={`h-full px-3 rounded-md font-bold whitespace-nowrap flex items-center justify-center transition ${
-                appMode === "electrical" ? "bg-white text-slate-950 font-black shadow-xs" : "text-slate-600 hover:text-slate-900"
+              className={`h-full rounded-md px-3 text-xs font-semibold transition ${
+                appMode === "electrical" ? "bg-white text-[#031923] shadow-xs" : "text-slate-300 hover:text-white"
               }`}
             >
               Elétrica
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={appMode === "budget"}
               onClick={() => setAppMode("budget")}
-              className={`h-full px-3 rounded-md font-bold whitespace-nowrap flex items-center justify-center transition ${
-                appMode === "budget" ? "bg-white text-slate-950 font-black shadow-xs" : "text-slate-600 hover:text-slate-900"
+              className={`h-full rounded-md px-3 text-xs font-semibold transition ${
+                appMode === "budget" ? "bg-white text-[#031923] shadow-xs" : "text-slate-300 hover:text-white"
               }`}
             >
               Orçamento
             </button>
-          </div>
-
-          <span className="h-5 w-px bg-slate-200 shrink-0" />
-
-          {/* Botão Modo Foco */}
-          <button
-            type="button"
-            onClick={() => toggleFocusMode(true)}
-            className="flex h-8 items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 hover:text-slate-900 transition shadow-2xs whitespace-nowrap shrink-0"
-            title="Ativar Modo Foco (F) — Oculta barras para maximizar a área de desenho"
-          >
-            <Maximize2 className="h-3.5 w-3.5 text-[#009b84] shrink-0" />
-            <span className="hidden xl:inline">Modo Foco</span>
-          </button>
         </div>
 
-        {/* GRUPO DIREITO: AÇÕES (Dados do Projeto, Relatórios, Salvar, Menu •••) */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Botão Dados do Projeto */}
+        <div className="flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant="ghost"
             onClick={() => {
               setProjectParamsInitialStep(isProjectDataComplete ? "consumo" : (reportValidation.firstMissingStep || "consumo"));
               setProjectParamsOpen(true);
             }}
-            className={`h-8 px-3 rounded-lg border text-xs font-bold shadow-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              isProjectDataComplete
-                ? "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                : "border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100"
-            }`}
-            title={isProjectDataComplete ? "Parâmetros e Dados do Projeto" : "Preencher dados pendentes para relatórios"}
+            className="relative h-8 rounded-lg px-2.5 text-xs font-medium text-slate-200 hover:bg-white/10 hover:text-white"
+            title={isProjectDataComplete ? "Dados do projeto" : "Dados pendentes para gerar relatórios"}
           >
-            <Sliders className="h-3.5 w-3.5 text-[#009b84] shrink-0" />
-            <span className="hidden sm:inline">Dados do Projeto</span>
-            {!isProjectDataComplete ? (
-              <span className="flex h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
-            ) : (
-              <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            <Sliders className="h-3.5 w-3.5 shrink-0 xl:mr-1.5" />
+            <span className="hidden xl:inline">Dados do projeto</span>
+            {!isProjectDataComplete && (
+              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-amber-400" aria-label="Dados pendentes" />
             )}
           </Button>
 
-          {/* Atalho Orçamento em telas menores */}
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setAppMode((m) => (m === "budget" ? "layout" : "budget"))}
-            className="flex md:hidden h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-xs transition whitespace-nowrap shrink-0"
-          >
-            <DollarSign className="mr-1 h-3.5 w-3.5 text-[#009b84] shrink-0" />
-            <span>{appMode === "budget" ? "Mapa" : "Orçamento"}</span>
-          </Button>
-
-          {/* Dropdown de Relatórios */}
+          {/* Menu de ações secundárias */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
+              <button
                 type="button"
-                size="sm"
-                variant="outline"
-                className="h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-xs transition whitespace-nowrap shrink-0"
+                className="h-8 w-8 shrink-0 flex items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"
+                title="Mais ações"
+                aria-label="Mais ações"
               >
-                <Download className="mr-1.5 h-3.5 w-3.5 text-[#009b84] shrink-0" />
-                <span>Relatórios</span>
-                <ChevronDown className="ml-1 h-3 w-3 text-slate-400 shrink-0" />
-              </Button>
+                <MoreHorizontal className="h-4 w-4 shrink-0" />
+              </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64 bg-white border-slate-200 text-slate-900 p-1.5 shadow-lg rounded-xl">
+            <DropdownMenuContent align="end" className="w-56 bg-white border-[#E5EBF1] text-[#031923] p-1 shadow-lg rounded-xl text-xs">
+              <DropdownMenuItem onClick={() => setAppMode((m) => (m === "budget" ? "layout" : "budget"))} className="md:hidden cursor-pointer rounded-md">
+                <DollarSign className="h-3.5 w-3.5 mr-2 text-[#006F51]" /> {appMode === "budget" ? "Voltar ao mapa" : "Orçamento"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => saveConfig()} className="cursor-pointer rounded-md">
+                <Save className="h-3.5 w-3.5 mr-2 text-[#006F51]" /> Salvar agora
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setReportsOpen(true)} className="cursor-pointer rounded-md">
+                <Layers className="h-3.5 w-3.5 mr-2 text-[#006F51]" /> Central de relatórios
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => toggleFocusMode(true)} className="cursor-pointer rounded-md">
+                <Maximize2 className="h-3.5 w-3.5 mr-2 text-[#006F51]" /> Modo foco
+                <span className="ml-auto text-[10px] text-slate-400">F</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setFitRoofRequest((n) => n + 1)} className="cursor-pointer rounded-md">
+                <MapPin className="h-3.5 w-3.5 mr-2 text-[#006F51]" /> Centralizar no telhado
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-[#E5EBF1]" />
+              <DropdownMenuItem onClick={clearRoof} className="cursor-pointer text-rose-600 rounded-md">
+                <Trash2 className="h-3.5 w-3.5 mr-2" /> Limpar telhado
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Ação principal: proposta (split com demais relatórios) */}
+          <div className="flex h-8 shrink-0 items-stretch overflow-hidden rounded-lg bg-[#00D98A] text-[#031923]">
+            <button
+              type="button"
+              onClick={() => handleDownloadDirect("proposal")}
+              className="flex items-center gap-1.5 px-3 text-xs font-semibold transition hover:bg-[#00C47C] active:bg-[#00B070]"
+              title="Gerar proposta comercial em PDF"
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">Gerar proposta</span>
+              <span className="sm:hidden">Proposta</span>
+            </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="flex w-7 items-center justify-center border-l border-[#031923]/15 transition hover:bg-[#00C47C]"
+                  title="Outros relatórios"
+                  aria-label="Outros relatórios"
+                >
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 bg-white border-slate-200 text-slate-900 p-1.5 shadow-lg rounded-xl">
               <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 px-2 py-1">
                 Documentos Técnicos PDF
               </DropdownMenuLabel>
@@ -2356,41 +2315,9 @@ export default function SolarProject() {
                 <span>Central de Relatórios...</span>
                 <Layers className="h-3.5 w-3.5 text-[#00d8b8]" />
               </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Menu de Ações Adicionais (•••) */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="h-8 w-8 shrink-0 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-xs"
-                title="Ações do mapa e telhado"
-              >
-                <MoreHorizontal className="h-4 w-4 shrink-0" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52 bg-white border-slate-200 text-slate-900 p-1 shadow-lg rounded-xl text-xs">
-              <DropdownMenuItem onClick={() => setFitRoofRequest((n) => n + 1)} className="cursor-pointer hover:bg-slate-100 rounded-md">
-                <Maximize2 className="h-3.5 w-3.5 mr-2 text-[#009b84]" /> Centralizar no Mapa
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={clearRoof} className="cursor-pointer hover:bg-rose-50 text-rose-600 rounded-md">
-                <Trash2 className="h-3.5 w-3.5 mr-2" /> Limpar Telhado
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Botão Salvar (Ação Principal) */}
-          <Button
-            type="button"
-            size="sm"
-            onClick={saveConfig}
-            disabled={saving}
-            className="h-8 rounded-lg bg-[#00d8b8] px-3.5 text-xs font-black text-slate-950 hover:bg-[#00c4a7] shadow-xs whitespace-nowrap shrink-0"
-          >
-            {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin shrink-0" /> : <Save className="mr-1.5 h-3.5 w-3.5 shrink-0" />}
-            Salvar
-          </Button>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </header>
 
@@ -3250,7 +3177,7 @@ export default function SolarProject() {
 
                   {/* CASO: OBSTÁCULO INDIVIDUAL SELECIONADO (100% Customizável e Móvel) */}
                   {selectedEntity?.type === "obstacle" && selectedObstacle && (
-                    <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-3 shadow-xs animate-in fade-in">
+                    <div className="rounded-lg border border-[#E5EBF1] bg-white p-2.5 space-y-2.5">
                       <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
                         <div className="flex items-center gap-1.5">
                           <button
@@ -3261,8 +3188,7 @@ export default function SolarProject() {
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
-                          <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
-                          <span className="text-xs font-black text-slate-900">Editar Obstáculo</span>
+                          <span className="text-xs font-semibold text-[#031923]">Editar obstáculo</span>
                         </div>
                         <button
                           type="button"
@@ -3274,166 +3200,100 @@ export default function SolarProject() {
                         </button>
                       </div>
 
-                      {/* Nome do Obstáculo */}
-                      <div>
-                        <Label className="text-[10px] font-bold text-slate-600">Identificação / Nome</Label>
-                        <Input
-                          type="text"
-                          value={selectedObstacle.name || ""}
-                          onChange={(e) => handleUpdateObstacle(selectedObstacle.id, { name: e.target.value })}
-                          className="mt-0.5 h-7 rounded border-slate-200 bg-white text-xs font-bold text-slate-900"
-                          placeholder="Ex: Caixa d'água 1"
+                      {/* Nome + tipo em uma linha */}
+                      <div className="grid grid-cols-[1fr_auto] gap-1.5 items-end">
+                        <div className="min-w-0">
+                          <Label className="text-[10px] font-semibold text-slate-500">Nome</Label>
+                          <Input
+                            type="text"
+                            value={selectedObstacle.name || ""}
+                            onChange={(e) => handleUpdateObstacle(selectedObstacle.id, { name: e.target.value })}
+                            className="mt-0.5 h-8 rounded-md border-[#E5EBF1] bg-white text-xs font-semibold text-[#031923]"
+                            placeholder="Ex: Caixa d'água 1"
+                          />
+                        </div>
+                        <img
+                          src={(OBSTACLE_PRESETS.find((p) => p.type === selectedObstacle.type) || OBSTACLE_PRESETS[0])?.preview}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-8 w-8 rounded-md border border-[#E5EBF1] bg-[#F6F9FC] p-0.5"
                         />
                       </div>
-
-                      {/* Atalhos Rápidos de Tipos de Obstáculos */}
                       <div>
-                        <Label className="text-[10px] font-bold text-slate-600 mb-1 block">Tipo de Obstáculo</Label>
-                        <div className="grid grid-cols-2 gap-1">
-                          {OBSTACLE_PRESETS.map((p) => {
-                            const isMatch = selectedObstacle.type === p.type || selectedObstacle.name === p.name;
-                            return (
-                              <button
-                                key={p.type}
-                                type="button"
-                                onClick={() =>
-                                  handleUpdateObstacle(selectedObstacle.id, {
-                                    type: p.type,
-                                    name: p.name,
-                                    radiusM: p.radius,
-                                  })
-                                }
-                                className={`px-2 py-1 rounded text-[11px] font-bold text-left transition flex items-center gap-1 ${
-                                  isMatch
-                                    ? "bg-rose-50 border border-rose-300 text-rose-700 font-black"
-                                    : "bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100"
-                                }`}
-                              >
-                                <img src={p.preview} alt="" className="max-h-3.5 max-w-3.5 shrink-0" />
-                                <span className="truncate">{p.name}</span>
-                              </button>
-                            );
-                          })}
+                        <Label className="text-[10px] font-semibold text-slate-500">Tipo</Label>
+                        <select
+                          value={OBSTACLE_PRESETS.some((p) => p.type === selectedObstacle.type) ? selectedObstacle.type : ""}
+                          onChange={(e) => {
+                            const preset = OBSTACLE_PRESETS.find((p) => p.type === e.target.value);
+                            if (preset) handleUpdateObstacle(selectedObstacle.id, { type: preset.type, name: preset.name, radiusM: preset.radius });
+                          }}
+                          className="mt-0.5 h-8 w-full rounded-md border border-[#E5EBF1] bg-white px-2 text-xs font-medium text-[#031923] focus:border-[#00D98A] focus:outline-none focus:ring-1 focus:ring-[#00D98A]"
+                        >
+                          <option value="" disabled>Selecione…</option>
+                          {OBSTACLE_PRESETS.map((p) => (
+                            <option key={p.type} value={p.type}>{p.name}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Raio e rotação */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <Label className="text-[10px] font-semibold text-slate-500">Afastamento</Label>
+                            <span className="text-[11px] font-semibold tabular-nums text-[#031923]">{(selectedObstacle.radiusM || 1.0).toFixed(1)} m</span>
+                          </div>
+                          <input
+                            type="range" min="0.05" max="5.0" step="0.05"
+                            aria-label="Raio de afastamento"
+                            value={selectedObstacle.radiusM || 1.0}
+                            onChange={(e) => handleUpdateObstacle(selectedObstacle.id, { radiusM: parseFloat(e.target.value) || 1.0 })}
+                            className="mt-1 w-full accent-[#00D98A] h-1.5 cursor-pointer"
+                          />
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <Label className="text-[10px] font-semibold text-slate-500">Rotação</Label>
+                            <span className="text-[11px] font-semibold tabular-nums text-[#031923]">{Math.round(Number(selectedObstacle.rotationDeg) || 0)}°</span>
+                          </div>
+                          <input
+                            type="range" min="0" max="180" step="5"
+                            aria-label="Rotação"
+                            value={Number(selectedObstacle.rotationDeg) || 0}
+                            onChange={(e) => handleUpdateObstacle(selectedObstacle.id, { rotationDeg: parseFloat(e.target.value) || 0 })}
+                            className="mt-1 w-full accent-[#006F51] h-1.5 cursor-pointer"
+                          />
                         </div>
                       </div>
 
-                      {/* Raio de Afastamento (m) */}
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <Label className="text-[10px] font-bold text-slate-600">Raio de Afastamento</Label>
-                          <span className="text-[11px] font-black text-rose-600">
-                            {(selectedObstacle.radiusM || 1.0).toFixed(1)} m
-                          </span>
+                      {/* Ajuste fino: cruz compacta + passo */}
+                      <div className="flex items-center gap-3 rounded-md bg-[#F6F9FC] p-2">
+                        <div className="grid grid-cols-3 gap-0.5" role="group" aria-label="Mover obstáculo">
+                          <span /><button type="button" onClick={() => handleNudgeObstacle(selectedObstacle.id, "up", obstacleNudgeStep)} title="Mover para o norte" aria-label="Mover para o norte" className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5EBF1] bg-white text-slate-600 transition hover:border-[#00D98A] hover:text-[#006F51] active:scale-95"><ChevronUp className="h-3.5 w-3.5" /></button><span />
+                          <button type="button" onClick={() => handleNudgeObstacle(selectedObstacle.id, "left", obstacleNudgeStep)} title="Mover para o oeste" aria-label="Mover para o oeste" className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5EBF1] bg-white text-slate-600 transition hover:border-[#00D98A] hover:text-[#006F51] active:scale-95"><ChevronLeft className="h-3.5 w-3.5" /></button>
+                          <span className="flex h-7 w-7 items-center justify-center"><Move className="h-3 w-3 text-slate-400" /></span>
+                          <button type="button" onClick={() => handleNudgeObstacle(selectedObstacle.id, "right", obstacleNudgeStep)} title="Mover para o leste" aria-label="Mover para o leste" className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5EBF1] bg-white text-slate-600 transition hover:border-[#00D98A] hover:text-[#006F51] active:scale-95"><ChevronRight className="h-3.5 w-3.5" /></button>
+                          <span /><button type="button" onClick={() => handleNudgeObstacle(selectedObstacle.id, "down", obstacleNudgeStep)} title="Mover para o sul" aria-label="Mover para o sul" className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5EBF1] bg-white text-slate-600 transition hover:border-[#00D98A] hover:text-[#006F51] active:scale-95"><ChevronDown className="h-3.5 w-3.5" /></button><span />
                         </div>
-                        <input
-                          type="range"
-                          min="0.05"
-                          max="5.0"
-                          step="0.05"
-                          value={selectedObstacle.radiusM || 1.0}
-                          onChange={(e) =>
-                            handleUpdateObstacle(selectedObstacle.id, { radiusM: parseFloat(e.target.value) || 1.0 })
-                          }
-                          className="w-full accent-rose-500 h-1.5 bg-slate-200 rounded-lg cursor-pointer"
-                        />
-                      </div>
-
-                      {/* Rotação do obstáculo (vista de topo) */}
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <Label className="text-[10px] font-bold text-slate-600">Rotação</Label>
-                          <span className="text-[11px] font-black text-slate-700">
-                            {Math.round(Number(selectedObstacle.rotationDeg) || 0)}°
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min="0"
-                          max="180"
-                          step="5"
-                          value={Number(selectedObstacle.rotationDeg) || 0}
-                          onChange={(e) =>
-                            handleUpdateObstacle(selectedObstacle.id, { rotationDeg: parseFloat(e.target.value) || 0 })
-                          }
-                          className="w-full accent-slate-600 h-1.5 bg-slate-200 rounded-lg cursor-pointer"
-                        />
-                      </div>
-
-                      {/* Movimentação de Precisão (Nudge Controls) */}
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1">
-                            <Move className="h-3 w-3 text-slate-500" /> Mover com Precisão
-                          </span>
-                          <div className="flex items-center gap-1">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-[10px] font-semibold text-slate-500">Passo</p>
+                          <div className="flex gap-0.5 rounded-md bg-white p-0.5 border border-[#E5EBF1]">
                             {[0.2, 0.5, 1.0].map((step) => (
                               <button
                                 key={step}
                                 type="button"
                                 onClick={() => setObstacleNudgeStep(step)}
-                                className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition ${
-                                  obstacleNudgeStep === step
-                                    ? "bg-slate-900 text-white"
-                                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                                aria-pressed={obstacleNudgeStep === step}
+                                className={`flex-1 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums transition ${
+                                  obstacleNudgeStep === step ? "bg-[#031923] text-white" : "text-slate-600 hover:bg-[#F6F9FC]"
                                 }`}
                               >
                                 {step}m
                               </button>
                             ))}
                           </div>
+                          <p className="text-[10px] leading-tight text-slate-400">Ou arraste no mapa.</p>
                         </div>
-
-                        {/* Botões Direcionais */}
-                        <div className="flex flex-col items-center gap-1 pt-1">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleNudgeObstacle(selectedObstacle.id, "up", obstacleNudgeStep)}
-                            className="h-6 w-16 text-[10px] font-bold bg-white hover:bg-slate-100 p-0"
-                            title="Mover para o Norte"
-                          >
-                            ▲ Norte
-                          </Button>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleNudgeObstacle(selectedObstacle.id, "left", obstacleNudgeStep)}
-                              className="h-6 w-16 text-[10px] font-bold bg-white hover:bg-slate-100 p-0"
-                              title="Mover para o Oeste"
-                            >
-                              ◀ Oeste
-                            </Button>
-                            <span className="h-5 w-5 rounded-full bg-rose-100 border border-rose-300 flex items-center justify-center text-[9px] font-black text-rose-700">
-                              ⦿
-                            </span>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleNudgeObstacle(selectedObstacle.id, "right", obstacleNudgeStep)}
-                              className="h-6 w-16 text-[10px] font-bold bg-white hover:bg-slate-100 p-0"
-                              title="Mover para o Leste"
-                            >
-                              Leste ▶
-                            </Button>
-                          </div>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleNudgeObstacle(selectedObstacle.id, "down", obstacleNudgeStep)}
-                            className="h-6 w-16 text-[10px] font-bold bg-white hover:bg-slate-100 p-0"
-                            title="Mover para o Sul"
-                          >
-                            ▼ Sul
-                          </Button>
-                        </div>
-                        <p className="text-[10px] text-slate-500 text-center">
-                          Ou arraste diretamente a etiqueta no mapa.
-                        </p>
                       </div>
 
                       {/* Ações: Duplicar e Remover */}
@@ -3592,159 +3452,162 @@ export default function SolarProject() {
 
         {/* Canvas Central (Mapa 2D / 3D) */}
         <main className="relative flex-1 bg-slate-100 overflow-hidden">
-          {/* TOOLBAR FLUTUANTE CENTRAL SOBRE O MAPA (CAD LIGHT THEME) */}
-          <div className="absolute top-3.5 left-1/2 -translate-x-1/2 z-[500] w-max max-w-[calc(100%-1.5rem)] overflow-x-auto flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 backdrop-blur-md p-1 text-slate-800 shadow-md whitespace-nowrap">
-            {/* GRUPO EDIÇÃO */}
-            <button
-              type="button"
-              onClick={() => setEditorMode("select")}
-              className={`flex h-8 shrink-0 items-center gap-1.5 px-3 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-                editorMode === "select"
-                  ? "bg-[#00d8b8] text-slate-950 font-black shadow-xs"
-                  : "hover:bg-slate-100 text-slate-600 hover:text-slate-900"
-              }`}
-              title="Selecionar e Navegar (V)"
+          {/* BUSCA DE ENDEREÇO SOBRE O MAPA */}
+          <div className="absolute top-3 left-3 z-[520] w-[min(300px,calc(100%-1.5rem))] sm:w-[260px] xl:w-[300px] max-sm:top-14">
+          {/* Busca de Endereço e CEP de Alta Precisão */}
+          <div ref={searchBoxRef} className="relative w-full">
+            <form onSubmit={handleSearchAddress} className="relative flex items-center">
+              <MapPin className="absolute left-2.5 h-3.5 w-3.5 text-[#006F51] pointer-events-none" />
+              <Input
+                value={searchAddress}
+                onChange={handleSearchInputChange}
+                onFocus={() => {
+                  if (addressSuggestions.length > 0) {
+                    setShowSuggestions(true);
+                  }
+                }}
+                placeholder="Buscar endereço ou CEP"
+                aria-label="Buscar endereço ou CEP no mapa"
+                className="h-9 w-full rounded-lg border-[#E5EBF1] bg-white pl-8 pr-12 text-xs font-medium text-[#031923] shadow-sm placeholder:text-slate-400 focus:border-[#00D98A] focus:ring-1 focus:ring-[#00D98A]"
+              />
+              {searchAddress && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchAddress("");
+                    setAddressSuggestions([]);
+                    setShowSuggestions(false);
+                  }}
+                  className="absolute right-7 p-0.5 rounded text-slate-300 hover:text-slate-600 transition"
+                  title="Limpar pesquisa"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={searchingAddress}
+                className="absolute right-2.5 text-slate-400 hover:text-[#009b84] transition"
+                title="Localizar endereço ou CEP no mapa"
+              >
+                {searchingAddress ? <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00d8b8]" /> : <Search className="h-3.5 w-3.5" />}
+              </button>
+            </form>
+
+            {showSuggestions && addressSuggestions.length > 0 && (
+              <div className="absolute left-0 top-full mt-1.5 w-[360px] max-w-[85vw] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-[700] py-1">
+                {addressSuggestions.map((sug, idx) => (
+                  <button
+                    key={`${sug.lat}-${sug.lng}-${idx}`}
+                    type="button"
+                    onClick={() => applySelectedLocation(sug, searchAddress)}
+                    className="flex w-full items-start gap-2.5 px-3 py-2 text-left text-xs hover:bg-[#E6FAF7]/70 transition border-b border-slate-100 last:border-b-0"
+                  >
+                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#009b84]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-slate-900 truncate">
+                        {sug.road
+                          ? `${sug.road}${sug.number ? ", " + sug.number : ""}`
+                          : sug.display_name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {[
+                          sug.neighborhood,
+                          sug.city && sug.state ? `${sug.city} - ${sug.state}` : sug.city || sug.state,
+                          sug.postcode,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ") || sug.display_name}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          </div>
+
+          {/* BARRA DE FERRAMENTAS COMPACTA (ícones + dica) */}
+          <div
+            role="toolbar"
+            aria-label="Ferramentas do mapa"
+            className="absolute top-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-3 sm:translate-x-0 z-[500] flex max-w-[calc(100%-1.5rem)] items-center gap-0.5 overflow-x-auto rounded-xl border border-[#E5EBF1] bg-white p-1 text-[#031923] shadow-[0_4px_16px_rgba(3,25,35,0.10)]"
+          >
+            <MapToolButton label="Selecionar" shortcut="V" active={editorMode === "select"} onClick={() => setEditorMode("select")}>
+              <MousePointer className="h-4 w-4" />
+            </MapToolButton>
+            <MapToolButton
+              label={!hasRoof ? "Demarcar telhado" : "Adicionar área"}
+              shortcut="A"
+              active={editorMode === "draw-polygon"}
+              highlight={!hasRoof}
+              onClick={() => (editorMode === "draw-polygon" ? setEditorMode("select") : handleStartDrawNewArea())}
             >
-              <MousePointer className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">Selecionar</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (editorMode === "draw-polygon") {
-                  setEditorMode("select");
-                } else {
-                  handleStartDrawNewArea();
-                }
-              }}
-              className={`flex h-8 shrink-0 items-center gap-1.5 px-3 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-                editorMode === "draw-polygon"
-                  ? "bg-[#00d8b8] text-slate-950 font-black shadow-xs"
-                  : !hasRoof
-                  ? "bg-[#E6FAF7] text-[#009b84] border border-[#00d8b8]/40 hover:bg-[#d5f7f2]"
-                  : "hover:bg-slate-100 text-slate-600 hover:text-slate-900"
-              }`}
-              title={!hasRoof ? "Demarcar Telhado (A)" : "Adicionar Área (A)"}
-            >
-              <Pencil className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">{!hasRoof ? "Demarcar Telhado" : "Adicionar Área"}</span>
-            </button>
-
-            <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
-
-            {/* GRUPO SOLAR */}
-            <button
-              type="button"
-              onClick={handleTriggerAutoFv}
-              className="flex h-8 shrink-0 items-center gap-1.5 px-3 rounded-lg text-xs font-bold whitespace-nowrap transition bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-              title="Auto Preencher Módulos (Auto FV)"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-              <span className="hidden sm:inline">Auto FV</span>
-            </button>
-
-            <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
-
-            {/* GRUPO AMBIENTE */}
+              <Pencil className="h-4 w-4" />
+            </MapToolButton>
+            <MapToolButton label="Medir distância" shortcut="R" active={editorMode === "measure"} onClick={() => setEditorMode(editorMode === "measure" ? "select" : "measure")}>
+              <Ruler className="h-4 w-4" />
+            </MapToolButton>
+            <span className="mx-0.5 h-5 w-px shrink-0 bg-[#E5EBF1]" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="flex h-8 shrink-0 items-center gap-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition"
-                  title="Adicionar Obstáculo"
+                  aria-label="Adicionar obstáculo"
+                  title="Adicionar obstáculo"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-[#F6F9FC] hover:text-[#031923]"
                 >
-                  <ShieldAlert className="h-3.5 w-3.5 text-rose-500 shrink-0" />
-                  <span className="hidden sm:inline">Obstáculo</span>
-                  <ChevronDown className="h-3 w-3 text-slate-400 shrink-0" />
+                  <ShieldAlert className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="center" className="w-48 bg-white border-slate-200 text-slate-900 p-1 text-xs shadow-lg rounded-xl">
-                <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 px-2 py-1">
-                  Posicionar no Telhado
+              <DropdownMenuContent align="end" className="w-52 bg-white border-[#E5EBF1] text-[#031923] p-1 text-xs shadow-lg rounded-xl">
+                <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-2 py-1">
+                  Posicionar no telhado
                 </DropdownMenuLabel>
-                {OBSTACLE_PRESETS.map((obs) => {
-                  return (
-                    <DropdownMenuItem
-                      key={obs.type}
-                      onClick={() => setPendingObstaclePreset(obs)}
-                      className="cursor-pointer hover:bg-slate-100 rounded-md py-1.5 px-2 flex items-center gap-2 text-slate-700 hover:text-slate-900"
-                    >
-                      <img src={obs.preview} alt="" aria-hidden="true" className="h-5 w-5 shrink-0 rounded-sm" />
-                      <span>{obs.name}</span>
-                    </DropdownMenuItem>
-                  );
-                })}
+                {OBSTACLE_PRESETS.map((obs) => (
+                  <DropdownMenuItem
+                    key={obs.type}
+                    onClick={() => setPendingObstaclePreset(obs)}
+                    className="cursor-pointer rounded-md py-1.5 px-2 flex items-center gap-2"
+                  >
+                    <img src={obs.preview} alt="" aria-hidden="true" className="h-6 w-6 shrink-0 rounded-sm bg-[#E5EBF1]" />
+                    <span>{obs.name}</span>
+                  </DropdownMenuItem>
+                ))}
               </DropdownMenuContent>
             </DropdownMenu>
-
             <button
               type="button"
               onClick={() => setCustomModuleModalOpen(true)}
-              className="flex h-8 shrink-0 items-center gap-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition hover:bg-slate-100 text-slate-700 hover:text-slate-900"
-              title="Gerenciar e selecionar modelos de módulos fotovoltaicos"
+              className="flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-700 transition hover:bg-[#F6F9FC] hover:text-[#031923]"
+              title={`Módulo: ${currentPreset.model} (${currentPreset.wp} Wp)`}
+              aria-label="Selecionar módulo fotovoltaico"
             >
-              <Layers className="h-3.5 w-3.5 text-[#009b84] shrink-0" />
-              <span className="hidden md:inline">{currentPreset.wp} Wp</span>
-              <span className="hidden xl:inline text-slate-400">·</span>
-              <span className="hidden xl:inline text-slate-500 font-medium max-w-[140px] truncate">{currentPreset.model}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setEditorMode(editorMode === "measure" ? "select" : "measure")}
-              className={`flex h-8 shrink-0 items-center gap-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-                editorMode === "measure" ? "bg-amber-400 text-slate-950 font-black shadow-xs" : "hover:bg-slate-100 text-slate-600 hover:text-slate-900"
-              }`}
-              title="Régua / Medir Distância (R)"
-            >
-              <Ruler className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">Medir</span>
-            </button>
-
-            <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
-
-            {/* GRUPO HISTÓRICO */}
-            <button
-              type="button"
-              onClick={undoRoofChange}
-              disabled={!roofHistoryState.canUndo}
-              className="h-8 w-8 shrink-0 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 disabled:opacity-30 hover:bg-slate-100 transition"
-              title="Desfazer (Ctrl+Z)"
-            >
-              <Undo2 className="h-3.5 w-3.5 shrink-0" />
+              <Layers className="h-4 w-4 text-[#006F51]" />
+              <span className="hidden md:inline tabular-nums">{currentPreset.wp} Wp</span>
             </button>
             <button
               type="button"
-              onClick={redoRoofChange}
-              disabled={!roofHistoryState.canRedo}
-              className="h-8 w-8 shrink-0 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 disabled:opacity-30 hover:bg-slate-100 transition"
-              title="Refazer (Ctrl+Y)"
+              onClick={handleTriggerAutoFv}
+              className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[#DDFCF0] px-2.5 text-xs font-semibold text-[#006F51] transition hover:bg-[#c9f7e4]"
+              title="Preencher módulos automaticamente"
             >
-              <Redo2 className="h-3.5 w-3.5 shrink-0" />
+              <Sparkles className="h-4 w-4" />
+              <span className="hidden sm:inline">Auto FV</span>
             </button>
-
-            <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
-
-            {/* GRUPO FOCO */}
-            <button
-              type="button"
-              onClick={() => toggleFocusMode(!focusMode)}
-              className={`flex h-8 shrink-0 items-center gap-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-                focusMode
-                  ? "bg-[#00d8b8] text-slate-950 font-black shadow-xs"
-                  : "hover:bg-slate-100 text-slate-600 hover:text-slate-900"
-              }`}
-              title={focusMode ? "Sair do Modo Foco (F ou Esc)" : "Ativar Modo Foco (F) — Maximizar mapa"}
-            >
-              {focusMode ? <Minimize2 className="h-3.5 w-3.5 shrink-0" /> : <Maximize2 className="h-3.5 w-3.5 shrink-0" />}
-              <span className="hidden lg:inline">{focusMode ? "Sair Foco" : "Foco"}</span>
-            </button>
+            <span className="mx-0.5 h-5 w-px shrink-0 bg-[#E5EBF1]" />
+            <MapToolButton label="Desfazer" shortcut="Ctrl+Z" disabled={!roofHistoryState.canUndo} onClick={undoRoofChange}>
+              <Undo2 className="h-4 w-4" />
+            </MapToolButton>
+            <MapToolButton label="Refazer" shortcut="Ctrl+Y" disabled={!roofHistoryState.canRedo} onClick={redoRoofChange}>
+              <Redo2 className="h-4 w-4" />
+            </MapToolButton>
           </div>
 
           {/* BADGE FLUTUANTE DE MODO FOCO ATIVO */}
           {focusMode && (
-            <div className="absolute top-3.5 right-3.5 z-[500] flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 shadow-sm animate-in fade-in">
+            <div className="absolute top-14 right-3 z-[500] flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-800 shadow-sm animate-in fade-in">
               <span className="flex h-2 w-2 rounded-full bg-[#00d8b8]" />
               <span className="text-[11px] font-bold text-slate-700">Modo Foco Ativo</span>
               <button
@@ -3958,50 +3821,36 @@ export default function SolarProject() {
               </div>
             )}
 
-            {/* FAIXA COMPACTA (BARRA RESUMO FIXA) */}
-            <div className="flex h-9 items-center gap-3 rounded-xl border border-slate-200/90 bg-white/95 backdrop-blur-md px-3.5 text-slate-800 shadow-md whitespace-nowrap overflow-x-auto max-w-full">
-              <div className="flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <Sun className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-500">Módulos:</span>
-                <span className="text-xs font-black text-slate-900">{visualSizing.panelCount} un</span>
-              </div>
-
-              <div className="h-4 w-px bg-slate-200 shrink-0" />
-
-              <div className="flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <Zap className="h-3.5 w-3.5 text-[#009b84] shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-500">Potência:</span>
-                <span className="text-xs font-black text-emerald-600">{visualSizing.dcPowerKw.toFixed(1)} kWp</span>
-              </div>
-
-              <div className="h-4 w-px bg-slate-200 hidden sm:block shrink-0" />
-
-              <div className="hidden sm:flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <Activity className="h-3.5 w-3.5 text-cyan-600 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-500">Geração:</span>
-                <span className="text-xs font-black text-slate-900">{(visualSizing.annualGenerationKwh / 1000).toFixed(1)} MWh/ano</span>
-              </div>
-
-              <div className="h-4 w-px bg-slate-200 hidden lg:block shrink-0" />
-
-              <div className="hidden lg:flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                <DollarSign className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-500">Economia:</span>
-                <span className="text-xs font-black text-emerald-600">
-                  R$ {visualSizing.annualSavingsBrl ? visualSizing.annualSavingsBrl.toLocaleString("pt-BR", { maximumFractionDigits: 0 }) : "0"}/ano
-                </span>
-              </div>
-
-              <div className="h-4 w-px bg-slate-200 shrink-0" />
-
+            {/* FAIXA DE RESUMO */}
+            <div className="flex items-stretch rounded-xl border border-[#E5EBF1] bg-white text-[#031923] shadow-[0_4px_16px_rgba(3,25,35,0.10)] overflow-x-auto max-w-full">
+              {[
+                { label: "Módulos", value: `${visualSizing.panelCount}`, unit: "un", show: "" },
+                { label: "Potência", value: visualSizing.dcPowerKw.toFixed(1), unit: "kWp", show: "", accent: true },
+                { label: "Geração", value: (visualSizing.annualGenerationKwh / 1000).toFixed(1), unit: "MWh/ano", show: "hidden sm:flex" },
+                {
+                  label: "Economia",
+                  value: `R$ ${visualSizing.annualSavingsBrl ? visualSizing.annualSavingsBrl.toLocaleString("pt-BR", { maximumFractionDigits: 0 }) : "0"}`,
+                  unit: "/ano",
+                  show: "hidden lg:flex",
+                },
+              ].map((stat) => (
+                <div key={stat.label} className={`${stat.show || "flex"} flex-col justify-center border-r border-[#E5EBF1] px-3.5 py-1.5 whitespace-nowrap`}>
+                  <span className="text-[10px] font-medium text-slate-500 leading-tight">{stat.label}</span>
+                  <span className="text-[13px] font-semibold tabular-nums leading-tight">
+                    <span className={stat.accent ? "text-[#006F51]" : ""}>{stat.value}</span>
+                    <span className="ml-0.5 text-[10px] font-medium text-slate-400">{stat.unit}</span>
+                  </span>
+                </div>
+              ))}
               <button
                 type="button"
                 onClick={() => setBottomSummaryExpanded(!bottomSummaryExpanded)}
-                className="flex h-6 shrink-0 items-center gap-1 rounded-lg bg-slate-100/80 px-2.5 text-[11px] font-bold text-slate-700 hover:bg-slate-200/80 hover:text-slate-950 whitespace-nowrap transition"
-                title={bottomSummaryExpanded ? "Recolher detalhes" : "Expandir análise técnica"}
+                aria-expanded={bottomSummaryExpanded}
+                className="flex shrink-0 items-center gap-1 px-3 text-[11px] font-semibold text-slate-600 transition hover:bg-[#F6F9FC] hover:text-[#031923] whitespace-nowrap rounded-r-xl"
+                title={bottomSummaryExpanded ? "Recolher detalhes" : "Ver análise técnica"}
               >
                 <span className="hidden sm:inline">{bottomSummaryExpanded ? "Recolher" : "Detalhes"}</span>
-                {bottomSummaryExpanded ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronUp className="h-3 w-3 shrink-0" />}
+                {bottomSummaryExpanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronUp className="h-3.5 w-3.5 shrink-0" />}
               </button>
             </div>
           </div>
