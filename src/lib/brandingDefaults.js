@@ -11,5 +11,5 @@ export const WEG_BLUE_SOFT = "#DDFCF0";
 export const WEG_BLUE_TINT = "#F6F9FC";
 export const WEG_BLUE_BORDER = "#E5EBF1";
 export const NACIF_NEON = "#00F0A0";
-export const NACIF_AI_ACCENT = "#5B4AE8";
+export const NACIF_AI_ACCENT = "#006F51";
 export const WEG_BRANDING_VERSION = "nacif-energy-2026-11-22-v8";

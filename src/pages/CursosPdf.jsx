@@ -91,7 +91,7 @@ const MODULE_META = {
     level: "Intermediário",
     icon: GitBranch,
     iconBox: "bg-[#F4F0FF] text-[#006F51] border-[#E1D8FE]",
-    normBadge: "bg-[#F5F3FF] text-[#5B21B6] border-[#DDD6FE]",
+    normBadge: "bg-[#DDFCF0] text-[#006F51] border-[#DDFCF0]",
     toolLabel: "Abrir Diagrama Unifilar",
     toolPath: "/unifilar",
   },

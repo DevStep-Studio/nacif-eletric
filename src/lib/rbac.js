@@ -37,7 +37,7 @@ export const DEFAULT_ROLES = [
     level: 1,
     desc: "Acesso total irrestrito a todos os módulos, configurações, usuários e auditoria.",
     is_system: true,
-    badge_color: "bg-purple-50 text-purple-700 border-purple-200",
+    badge_color: "bg-[#DDFCF0] text-[#006F51] border-[#DDFCF0]",
     permissions: SYSTEM_MODULES.reduce((acc, mod) => {
       acc[mod.id] = { view: true, create: true, edit: true, delete: true, admin: true };
       return acc;

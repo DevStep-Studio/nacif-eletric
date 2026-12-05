@@ -26,7 +26,7 @@ export const CATEGORY_STYLES = {
   },
   conectores: {
     label: "CONECTORES",
-    badgeClass: "border-[#DDD6FE] bg-[#F5F3FF] text-[#6D28D9]",
+    badgeClass: "border-[#DDFCF0] bg-[#DDFCF0] text-[#006F51]",
     color: "#6D28D9",
   },
   infraestrutura: {

@@ -96,7 +96,7 @@ const MODULE_META = {
     durationMin: 12,
     icon: GitBranch,
     iconBox: "bg-[#F4F0FF] text-[#006F51] border-[#E1D8FE]",
-    normBadge: "bg-[#F5F3FF] text-[#5B21B6] border-[#DDD6FE]",
+    normBadge: "bg-[#DDFCF0] text-[#006F51] border-[#DDFCF0]",
     toolLabel: "Ver no Diagrama Unifilar",
     toolPath: "/unifilar",
   },

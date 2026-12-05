@@ -104,7 +104,7 @@ const INFRA_POINT_TYPES = new Set(["qgbt", "qe", "caixa", "rack-cftv"]);
 const SERIAL_OUTLET_POINT_TYPES = new Set(["tug"]);
 const DIRECT_QD_POINT_TYPES = new Set(["arcond", "chuveiro", "motor", "tue"]);
 const HEADER_ACTION_GROUP_CLASS = "flex min-w-0 flex-wrap items-center gap-1.5 rounded-[12px] border border-[#CDEFE8] bg-[#F8FBFD] px-2 py-1 shadow-sm";
-const HEADER_ACTION_LABEL_CLASS = "mr-1 hidden shrink-0 text-[10px] font-black uppercase tracking-[0.18em] text-[#64748B] xl:inline-flex";
+const HEADER_ACTION_LABEL_CLASS = "mr-1 hidden shrink-0 text-[10px] font-black text-[#64748B] xl:inline-flex";
 const POINT_TOOL_IDS = new Set(TOOL_TYPES.map((tool) => tool.id));
 const TOOL_DEFINITIONS_BY_ID = Object.freeze(Object.fromEntries(TOOL_TYPES.map((tool) => [String(tool.id), tool])));
 const ROUTE_INSTALLATION_OPTIONS = Object.freeze([
@@ -5586,7 +5586,7 @@ export default function PlantaIA() {
 
               {!sidebarSearch && (
                 <div className="flex items-center gap-1 overflow-x-auto pb-0.5 text-[10px] font-extrabold scrollbar-none">
-                  <span className="shrink-0 text-[8px] font-black uppercase tracking-wider text-[#94A3B8] mr-0.5">Atalhos:</span>
+                  <span className="shrink-0 text-[8px] font-black text-[#94A3B8] mr-0.5">Atalhos:</span>
                   {[
                     { id: "room", label: "Cômodo", icon: SquarePlus, onClick: addRoom },
                     { id: "wall", label: "Parede", icon: Minus, onClick: () => selectArchitectureTool(architectureTool === "wall" ? "" : "wall"), active: architectureTool === "wall" },
@@ -5624,10 +5624,10 @@ export default function PlantaIA() {
                   <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#FEE2E2] pb-2">
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#B91C1C]">Cota da parede</p>
+                        <p className="text-[10px] font-black text-[#B91C1C]">Cota da parede</p>
                         <p className="mt-1 text-[10px] font-bold text-[#64748B]">A parede permanece no desenho.</p>
                       </div>
-                      <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir cota</button>
+                      <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C]">Excluir cota</button>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <Button
@@ -5656,10 +5656,10 @@ export default function PlantaIA() {
                   <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#FEE2E2] pb-2">
                       <div className="min-w-0">
-                        <p className="truncate text-[10px] font-black uppercase tracking-[0.22em] text-[#B91C1C]">Cota de posição</p>
+                        <p className="truncate text-[10px] font-black text-[#B91C1C]">Cota de posição</p>
                         <p className="mt-1 truncate text-[10px] font-bold text-[#64748B]">{routePointLabel(selectedDeviceDimensionPoint)}</p>
                       </div>
-                      <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir cota</button>
+                      <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C]">Excluir cota</button>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <Button
@@ -5707,12 +5707,12 @@ export default function PlantaIA() {
                   <div className="space-y-3 rounded-md border border-[#FECACA] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#FEE2E2] pb-2">
                       <div className="min-w-0">
-                        <p className="truncate text-[10px] font-black uppercase tracking-[0.22em] text-[#B91C1C]">
+                        <p className="truncate text-[10px] font-black text-[#B91C1C]">
                           {POINT_TEXT_SELECTION_LABELS[selectedElement?.field] || "Texto selecionado"}
                         </p>
                         <p className="mt-1 truncate text-[10px] font-bold text-[#64748B]">{routePointLabel(selectedPointTextPoint)}</p>
                       </div>
-                      <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir texto</button>
+                      <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C]">Excluir texto</button>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <Button
@@ -5745,11 +5745,11 @@ export default function PlantaIA() {
                   return (
                     <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                       <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
-                        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">Nome do cômodo</p>
-                        <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir</button>
+                        <p className="text-[10px] font-black text-[#00d8b8]">Nome do cômodo</p>
+                        <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C]">Excluir</button>
                       </div>
                       <label className="block space-y-1">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Ambiente</span>
+                        <span className="text-[9px] font-black text-[#64748B]">Ambiente</span>
                         <Input
                           autoFocus
                           value={label.name || ""}
@@ -5760,7 +5760,7 @@ export default function PlantaIA() {
                       </label>
                       <div className="grid grid-cols-2 gap-2">
                         <label className="block space-y-1">
-                          <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Área opcional</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Área opcional</span>
                           <Input
                             value={label.area || ""}
                             onChange={(event) => updateArchitecturalRoomLabel(label.id, { area: event.target.value })}
@@ -5769,7 +5769,7 @@ export default function PlantaIA() {
                           />
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Texto</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Texto</span>
                           <Input
                             type="number"
                             min="10"
@@ -5847,14 +5847,14 @@ export default function PlantaIA() {
                     <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                       <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                         <div>
-                          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">{wall.kind === "curve" ? "Parede curva" : "Parede"} selecionada</p>
+                          <p className="text-[10px] font-black text-[#00d8b8]">{wall.kind === "curve" ? "Parede curva" : "Parede"} selecionada</p>
                           <p className="mt-1 text-[10px] font-bold text-[#64748B]">Comprimento aproximado: {lengthMeters.toFixed(2).replace(".", ",")} m</p>
                         </div>
-                        <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir</button>
+                        <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C]">Excluir</button>
                       </div>
 	                      <div className="grid grid-cols-2 gap-2">
 	                        <label className="block space-y-1">
-	                          <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Comprimento (m)</span>
+	                          <span className="text-[9px] font-black text-[#64748B]">Comprimento (m)</span>
 	                          <Input
 	                            type="number"
 	                            min="0.1"
@@ -5866,7 +5866,7 @@ export default function PlantaIA() {
 	                          />
 	                        </label>
 	                        <label className="block space-y-1">
-	                          <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Espessura (cm)</span>
+	                          <span className="text-[9px] font-black text-[#64748B]">Espessura (cm)</span>
 	                          <Input
 	                            type="number"
 	                            min="8"
@@ -5883,7 +5883,7 @@ export default function PlantaIA() {
 	                      </div>
                       <div className="space-y-2 rounded-md border border-[#E2EEF6] bg-[#F8FBFD] p-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#64748B]">Caixa da cota</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Caixa da cota</span>
                           <div className="flex gap-1">
                             <Button
                               type="button"
@@ -5907,7 +5907,7 @@ export default function PlantaIA() {
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Texto</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Texto</span>
                             <input
                               type="color"
                               value={wall.dimensionLabelColor || "#123D5C"}
@@ -5916,7 +5916,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Borda</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Borda</span>
                             <input
                               type="color"
                               value={wall.dimensionLabelStroke || "#00d8b8"}
@@ -5925,7 +5925,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Fundo</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Fundo</span>
                             <input
                               type="color"
                               value={wall.dimensionLabelFill || "#ffffff"}
@@ -5934,7 +5934,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Fonte</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Fonte</span>
                             <Input
                               type="number"
                               min="7"
@@ -5962,11 +5962,11 @@ export default function PlantaIA() {
                   return (
                     <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                       <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
-                        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">{isWindow ? "Janela" : "Porta"} selecionada</p>
-                        <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir</button>
+                        <p className="text-[10px] font-black text-[#00d8b8]">{isWindow ? "Janela" : "Porta"} selecionada</p>
+                        <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C]">Excluir</button>
                       </div>
                       <label className="block space-y-1">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Largura (m)</span>
+                        <span className="text-[9px] font-black text-[#64748B]">Largura (m)</span>
                         <Input
                           type="number"
                           min="0.5"
@@ -6001,19 +6001,19 @@ export default function PlantaIA() {
                     <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                       <div className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-[#00d8b8]" />
-                        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">Cômodo Selecionado</p>
+                        <p className="text-[10px] font-black text-[#00d8b8]">Cômodo selecionado</p>
                       </div>
                       <button 
                         type="button" 
                         onClick={deleteSelected} 
-                        className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#B91C1C] transition hover:bg-[#FEE2E2]"
+                        className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C] transition hover:bg-[#FEE2E2]"
                       >
                         Excluir
                       </button>
                     </div>
                     
                     <div className="space-y-1">
-                      <label className="text-[9px] font-black uppercase tracking-wider text-[#64748B] block">Nome do Ambiente</label>
+                      <label className="text-[9px] font-black text-[#64748B] block">Nome do ambiente</label>
                       <Input
                         value={rooms.find(r => r.id === selectedElement.id)?.label || ""}
                         onChange={(e) => {
@@ -6029,10 +6029,10 @@ export default function PlantaIA() {
 
                     {/* Dimensões */}
                     <div className="space-y-1 border-t border-[#E2EEF6] pt-2.5">
-                      <label className="text-[9px] font-black uppercase tracking-wider text-[#64748B] block">Dimensões do Cômodo</label>
+                      <label className="text-[9px] font-black text-[#64748B] block">Dimensões do cômodo</label>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
-                          <span className="text-[8px] font-bold text-muted-foreground uppercase">Largura (m)</span>
+                          <span className="text-[8px] font-bold text-muted-foreground">Largura (m)</span>
                           <Input
                             type="number"
                             step="0.1"
@@ -6058,7 +6058,7 @@ export default function PlantaIA() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <span className="text-[8px] font-bold text-muted-foreground uppercase">Comprimento (m)</span>
+                          <span className="text-[8px] font-bold text-muted-foreground">Comprimento (m)</span>
                           <Input
                             type="number"
                             step="0.1"
@@ -6089,7 +6089,7 @@ export default function PlantaIA() {
 
                     {/* Portas */}
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-black uppercase tracking-wider text-[#64748B] block">Portas (Adicionar / Remover)</label>
+                      <label className="text-[9px] font-black text-[#64748B] block">Portas (adicionar / remover)</label>
                       <div className="grid grid-cols-2 gap-1">
                         {[
                           { id: "top", label: "Superior" },
@@ -6126,7 +6126,7 @@ export default function PlantaIA() {
 
                     {/* Janelas */}
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-black uppercase tracking-wider text-[#64748B] block">Janelas (Adicionar / Remover)</label>
+                      <label className="text-[9px] font-black text-[#64748B] block">Janelas (adicionar / remover)</label>
                       <div className="grid grid-cols-2 gap-1">
                         {[
                           { id: "top", label: "Superior" },
@@ -6163,7 +6163,7 @@ export default function PlantaIA() {
 
                     {/* Equipamentos e Iluminação */}
                     <div className="space-y-1.5 border-t border-[#E2EEF6] pt-2.5">
-                      <label className="text-[9px] font-black uppercase tracking-wider text-[#64748B] block">Equipamentos e Iluminação</label>
+                      <label className="text-[9px] font-black text-[#64748B] block">Equipamentos e iluminação</label>
                       <div className="grid grid-cols-2 gap-1">
                         {(() => {
                           const room = rooms.find(r => r.id === selectedElement.id);
@@ -6214,19 +6214,19 @@ export default function PlantaIA() {
                   <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                       <div className="min-w-0">
-                        <p className="truncate text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">
+                        <p className="truncate text-[10px] font-black text-[#00d8b8]">
                           Cabo selecionado
                         </p>
                         <p className="mt-1 truncate text-[10px] font-bold text-[#64748B]">
                           {selectedRoute.name || selectedRoute.label || "Cabo manual"}
                         </p>
                       </div>
-                      <button type="button" onClick={() => removeRoute(selectedRoute.id)} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir</button>
+                      <button type="button" onClick={() => removeRoute(selectedRoute.id)} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C]">Excluir</button>
                     </div>
 
                     <div className="space-y-2">
                       <label className="block space-y-1">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Nome</span>
+                        <span className="text-[9px] font-black text-[#64748B]">Nome</span>
                         <Input
                           value={selectedRoute.name || ""}
                           onChange={(event) => updateRouteProperties(selectedRoute.id, { name: event.target.value, label: event.target.value })}
@@ -6235,7 +6235,7 @@ export default function PlantaIA() {
                       </label>
                       <div className="grid grid-cols-[1fr_72px] gap-2">
                         <label className="block space-y-1">
-                          <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Sistema (Infraestrutura)</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Sistema (Infraestrutura)</span>
                           <Select
                             value={selectedRouteSystem}
                             onValueChange={(value) => {
@@ -6252,7 +6252,7 @@ export default function PlantaIA() {
                           </Select>
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Cor</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Cor</span>
                           <input
                             type="color"
                             value={selectedRoute.color || colorForRouteSystem(selectedRouteSystem)}
@@ -6263,7 +6263,7 @@ export default function PlantaIA() {
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <label className="block space-y-1">
-                          <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Espessura</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Espessura</span>
                           <Input
                             type="number"
                             min="0.8"
@@ -6275,7 +6275,7 @@ export default function PlantaIA() {
                           />
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Camada</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Camada</span>
                           <Input
                             type="number"
                             value={Number(selectedRoute.zIndex) || 0}
@@ -6285,7 +6285,7 @@ export default function PlantaIA() {
                         </label>
                       </div>
                       <label className="block space-y-1">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Modo de trajeto</span>
+                        <span className="text-[9px] font-black text-[#64748B]">Modo de trajeto</span>
                         <Select value={selectedRoute.routingMode || "free"} onValueChange={(value) => updateRouteProperties(selectedRoute.id, { routingMode: value })}>
                           <SelectTrigger className="h-8 rounded-md border-[#CDEFE8] bg-[#F8FBFD] text-[11px] font-extrabold">
                             <SelectValue />
@@ -6300,7 +6300,7 @@ export default function PlantaIA() {
                         </Select>
                       </label>
                       <label className="block space-y-1">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Instalação na planta</span>
+                        <span className="text-[9px] font-black text-[#64748B]">Instalação na planta</span>
                         <Select
                           value={normalizeCableInstallationMode(selectedRoute.mode, "embutido")}
                           onValueChange={(value) => {
@@ -6326,7 +6326,7 @@ export default function PlantaIA() {
                         </Select>
                       </label>
                       <label className="block space-y-1">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Bitola da Infraestrutura</span>
+                        <span className="text-[9px] font-black text-[#64748B]">Bitola da infraestrutura</span>
                         <Select
                           value={selectedRouteConduitDiameter}
                           onValueChange={(value) => {
@@ -6356,7 +6356,7 @@ export default function PlantaIA() {
                       </Button>
                       <div className="space-y-2 rounded-md border border-[#E2EEF6] bg-[#F8FBFD] p-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#64748B]">Etiqueta da infraestrutura</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Etiqueta da infraestrutura</span>
                           <Button
                             type="button"
                             variant="outline"
@@ -6369,7 +6369,7 @@ export default function PlantaIA() {
                         </div>
                         <div className="grid grid-cols-4 gap-2">
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Texto</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Texto</span>
                             <input
                               type="color"
                               value={selectedRoute.labelColor || selectedRoute.color || colorForRouteSystem(selectedRouteSystem)}
@@ -6378,7 +6378,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Fonte</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Fonte</span>
                             <Input
                               type="number"
                               min="6"
@@ -6504,14 +6504,14 @@ export default function PlantaIA() {
                   <div className="space-y-3 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                     <div className="flex items-center justify-between border-b border-[#E2EEF6] pb-2">
                       <div className="min-w-0">
-                        <p className="truncate text-[10px] font-black uppercase tracking-[0.22em] text-[#00d8b8]">
+                        <p className="truncate text-[10px] font-black text-[#00d8b8]">
                           {routePointLabel(selectedPoint)}
                         </p>
                         <p className="mt-1 truncate text-[10px] font-bold text-[#64748B]">
                           {selectedPoint.circuit || "Sem circuito vinculado"}
                         </p>
                       </div>
-                      <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#B91C1C]">Excluir</button>
+                      <button type="button" onClick={deleteSelected} className="rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[9px] font-black text-[#B91C1C]">Excluir</button>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-[10px] font-bold text-[#526173]">
@@ -6541,7 +6541,7 @@ export default function PlantaIA() {
                           : normalizeRouteSystem(selectedPoint.systemType || selectedPoint.system_type || selectedPoint.system);
                         return (
                           <label className="block space-y-1 rounded-md border border-[#E2EEF6] bg-[#F8FBFD] p-2">
-                            <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">{selectedPoint.type === "rack-cftv" ? "Sistema do rack" : "Sistema da caixa"}</span>
+                            <span className="text-[9px] font-black text-[#64748B]">{selectedPoint.type === "rack-cftv" ? "Sistema do rack" : "Sistema da caixa"}</span>
                             <Select
                               value={currentPointSystem}
                               onValueChange={(value) => {
@@ -6608,7 +6608,7 @@ export default function PlantaIA() {
                       </Button>
                       <div className="space-y-2 rounded-md border border-[#E2EEF6] bg-[#F8FBFD] p-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#64748B]">Texto de altura</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Texto de altura</span>
                           <div className="flex shrink-0 items-center gap-1">
                             <Button
                               type="button"
@@ -6632,7 +6632,7 @@ export default function PlantaIA() {
                         </div>
                         <div className="grid grid-cols-4 gap-2">
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Texto</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Texto</span>
                             <input
                               type="color"
                               value={selectedPoint.positionLabelColor || "#b91c1c"}
@@ -6641,7 +6641,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Borda</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Borda</span>
                             <input
                               type="color"
                               value={selectedPoint.positionLabelStroke || "#fecaca"}
@@ -6650,7 +6650,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Fundo</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Fundo</span>
                             <input
                               type="color"
                               value={selectedPoint.positionLabelFill || "#ffffff"}
@@ -6659,7 +6659,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Fonte</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Fonte</span>
                             <Input
                               type="number"
                               min="6"
@@ -6672,7 +6672,7 @@ export default function PlantaIA() {
                           </label>
                         </div>
                         <label className="block space-y-1">
-                          <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Largura da caixa</span>
+                          <span className="text-[8px] font-black text-[#64748B]">Largura da caixa</span>
                           <Input
                             type="number"
                             min="42"
@@ -6690,7 +6690,7 @@ export default function PlantaIA() {
                       {Number(selectedPoint.load_w) > 0 && (
                         <div className="space-y-2 rounded-md border border-[#E2EEF6] bg-[#F8FBFD] p-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#64748B]">Texto de potência</span>
+                            <span className="text-[9px] font-black text-[#64748B]">Texto de potência</span>
                             <div className="flex shrink-0 items-center gap-1">
                               <Button
                                 type="button"
@@ -6714,7 +6714,7 @@ export default function PlantaIA() {
                           </div>
                           <div className="grid grid-cols-3 gap-2">
                             <label className="block space-y-1">
-                              <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Texto</span>
+                              <span className="text-[8px] font-black text-[#64748B]">Texto</span>
                               <input
                                 type="color"
                                 value={selectedPoint.powerLabelColor || "#050505"}
@@ -6723,7 +6723,7 @@ export default function PlantaIA() {
                               />
                             </label>
                             <label className="block space-y-1">
-                              <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Fonte</span>
+                              <span className="text-[8px] font-black text-[#64748B]">Fonte</span>
                               <Input
                                 type="number"
                                 min="6"
@@ -6735,7 +6735,7 @@ export default function PlantaIA() {
                               />
                             </label>
                             <label className="block space-y-1">
-                              <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Largura</span>
+                              <span className="text-[8px] font-black text-[#64748B]">Largura</span>
                               <Input
                                 type="number"
                                 min="42"
@@ -6751,7 +6751,7 @@ export default function PlantaIA() {
                       )}
                       <div className="space-y-2 rounded-md border border-[#E2EEF6] bg-[#F8FBFD] p-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#64748B]">Cotas de posição</span>
+                          <span className="text-[9px] font-black text-[#64748B]">Cotas de posição</span>
                           <Button
                             type="button"
                             variant="outline"
@@ -6767,7 +6767,7 @@ export default function PlantaIA() {
                         </div>
                         <div className="grid grid-cols-4 gap-2">
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Texto</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Texto</span>
                             <input
                               type="color"
                               value={selectedPoint.dimensionLabelColor || "#dc2626"}
@@ -6776,7 +6776,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Borda</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Borda</span>
                             <input
                               type="color"
                               value={selectedPoint.dimensionLabelStroke || "#fca5a5"}
@@ -6785,7 +6785,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Fundo</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Fundo</span>
                             <input
                               type="color"
                               value={selectedPoint.dimensionLabelFill || "#ffffff"}
@@ -6794,7 +6794,7 @@ export default function PlantaIA() {
                             />
                           </label>
                           <label className="block space-y-1">
-                            <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Fonte</span>
+                            <span className="text-[8px] font-black text-[#64748B]">Fonte</span>
                             <Input
                               type="number"
                               min="6"
@@ -6850,7 +6850,7 @@ export default function PlantaIA() {
                 {sidebarSearch.trim() ? (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between pb-1 border-b border-[#E2EEF6]">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-[#64748B]">
+                      <span className="text-[10px] font-black text-[#64748B]">
                         Resultados ({filteredArchitectureTools.length + (filteredElectricalTools?.length || 0)})
                       </span>
                       <button
@@ -6870,7 +6870,7 @@ export default function PlantaIA() {
 
                     {filteredArchitectureTools.length > 0 && (
                       <div className="space-y-1">
-                        <span className="text-[8px] font-black uppercase tracking-wider text-[#00a98e]">Arquitetura</span>
+                        <span className="text-[8px] font-black text-[#00a98e]">Arquitetura</span>
                         <div className="grid grid-cols-2 gap-1.5">
                           {filteredArchitectureTools.map((tool) => (
                             <button
@@ -6885,7 +6885,7 @@ export default function PlantaIA() {
                               <tool.icon className="h-3.5 w-3.5 text-[#00a98e]" />
                               <div>
                                 <span className="block text-[11px] font-black leading-tight text-[#0F172A]">{tool.label}</span>
-                                <span className="block text-[8px] font-bold uppercase tracking-wide text-[#64748B]">{tool.detail}</span>
+                                <span className="block text-[8px] font-bold text-[#64748B]">{tool.detail}</span>
                               </div>
                             </button>
                           ))}
@@ -6895,7 +6895,7 @@ export default function PlantaIA() {
 
                     {filteredElectricalTools && filteredElectricalTools.length > 0 && (
                       <div className="space-y-1 pt-1">
-                        <span className="text-[8px] font-black uppercase tracking-wider text-[#00a98e]">Símbolos Elétricos</span>
+                        <span className="text-[8px] font-black text-[#00a98e]">Símbolos elétricos</span>
                         <div className="grid gap-1">
                           {filteredElectricalTools.map((tool) => {
                             const categoryStyle = CATEGORY_STYLES[tool.category] || {};
@@ -6921,7 +6921,7 @@ export default function PlantaIA() {
                                 </span>
                                 <span className="min-w-0 flex-1">
                                   <span className="block truncate text-[11px] font-black leading-tight text-[#0F172A]">{tool.label}</span>
-                                  <span className="block truncate text-[8px] font-bold uppercase tracking-wide text-[#64748B]">{TOOL_DETAIL[tool.id]}</span>
+                                  <span className="block truncate text-[8px] font-bold text-[#64748B]">{TOOL_DETAIL[tool.id]}</span>
                                 </span>
                                 <Badge
                                   variant="secondary"
@@ -6951,7 +6951,7 @@ export default function PlantaIA() {
                       >
                         <div className="flex items-center gap-2">
                           <ChevronDown className={`h-3.5 w-3.5 text-[#00a98e] transition-transform duration-150 ${collapsedSections.entrega ? "-rotate-90" : ""}`} />
-                          <span className="text-[11px] font-black uppercase tracking-wider text-[#0F172A]">Entrega Completa</span>
+                          <span className="text-[11px] font-black text-[#0F172A]">Entrega completa</span>
                         </div>
                         <Badge variant="outline" className="h-5 rounded-md border-[#CDEFE8] bg-[#E8FCF8] px-1.5 text-[9px] font-black text-[#0f4f49]">
                           Pro
@@ -6989,7 +6989,7 @@ export default function PlantaIA() {
                       >
                         <div className="flex items-center gap-2">
                           <ChevronDown className={`h-3.5 w-3.5 text-[#00a98e] transition-transform duration-150 ${collapsedSections.nbr ? "-rotate-90" : ""}`} />
-                          <span className="text-[11px] font-black uppercase tracking-wider text-[#0F172A]">NBR 5410 por Cômodo</span>
+                          <span className="text-[11px] font-black text-[#0F172A]">NBR 5410 por cômodo</span>
                         </div>
                         <Badge variant="outline" className={`h-5 rounded-md px-1.5 text-[9px] font-black ${
                           roomNBRMissingTotal > 0
@@ -7068,7 +7068,7 @@ export default function PlantaIA() {
                       >
                         <div className="flex items-center gap-2">
                           <ChevronDown className={`h-3.5 w-3.5 text-[#00a98e] transition-transform duration-150 ${collapsedSections.arquitetura ? "-rotate-90" : ""}`} />
-                          <span className="text-[11px] font-black uppercase tracking-wider text-[#0F172A]">Arquitetura</span>
+                          <span className="text-[11px] font-black text-[#0F172A]">Arquitetura</span>
                         </div>
                         <Badge variant="outline" className="h-5 rounded-md border-[#CDEFE8] bg-[#E8FCF8] px-1.5 text-[9px] font-bold text-[#0f4f49]">
                           CAD
@@ -7090,7 +7090,7 @@ export default function PlantaIA() {
                                 <tool.icon className="h-3.5 w-3.5 text-[#00a98e]" />
                                 <div>
                                   <span className="block text-[11px] font-black leading-tight text-[#0F172A]">{tool.label}</span>
-                                  <span className="block text-[8px] font-bold uppercase tracking-wide text-[#64748B]">{tool.detail}</span>
+                                  <span className="block text-[8px] font-bold text-[#64748B]">{tool.detail}</span>
                                 </div>
                               </button>
                             ))}
@@ -7108,7 +7108,7 @@ export default function PlantaIA() {
                       >
                         <div className="flex items-center gap-2">
                           <ChevronDown className={`h-3.5 w-3.5 text-[#00a98e] transition-transform duration-150 ${collapsedSections.infra ? "-rotate-90" : ""}`} />
-                          <span className="text-[11px] font-black uppercase tracking-wider text-[#0F172A]">Infraestrutura & Cabos</span>
+                          <span className="text-[11px] font-black text-[#0F172A]">Infraestrutura & cabos</span>
                         </div>
                         <Badge variant="outline" className="h-5 rounded-md border-[#CDEFE8] bg-[#E8FCF8] px-1.5 text-[9px] font-black text-[#0f4f49]">
                           {routes.length} rota{routes.length === 1 ? "" : "s"}
@@ -7119,7 +7119,7 @@ export default function PlantaIA() {
                           {/* Circuito ativo */}
                           <div className="space-y-1">
                             <div className="flex items-center justify-between">
-                              <span className="text-[9px] font-black uppercase tracking-wider text-[#64748B]">Circuito ativo</span>
+                              <span className="text-[9px] font-black text-[#64748B]">Circuito ativo</span>
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -7151,7 +7151,7 @@ export default function PlantaIA() {
                           {/* Sistema e Eletroduto */}
                           <div className="grid grid-cols-2 gap-1.5">
                             <label className="block space-y-1">
-                              <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Sistema</span>
+                              <span className="text-[8px] font-black text-[#64748B]">Sistema</span>
                               <Select value={routeSystem} onValueChange={setRouteSystem}>
                                 <SelectTrigger className="h-8 rounded-md border-[#CDEFE8] bg-white text-xs font-bold">
                                   <SelectValue />
@@ -7164,7 +7164,7 @@ export default function PlantaIA() {
                             </label>
 
                             <label className="block space-y-1">
-                              <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Eletroduto</span>
+                              <span className="text-[8px] font-black text-[#64748B]">Eletroduto</span>
                               <Select
                                 value={normalizeConduitDiameter(routeConduitDiameter, DEFAULT_CONDUIT_DIAMETER)}
                                 onValueChange={(value) => setRouteConduitDiameter(normalizeConduitDiameter(value, DEFAULT_CONDUIT_DIAMETER))}
@@ -7188,7 +7188,7 @@ export default function PlantaIA() {
                                 key={mode.id}
                                 type="button"
                                 onClick={() => setRouteMode(mode.id)}
-                                className={`h-7 rounded-md border px-1 text-[8px] font-black uppercase tracking-wide transition ${
+                                className={`h-7 rounded-md border px-1 text-[8px] font-black transition ${
                                   routeMode === mode.id
                                     ? "border-[#00d8b8] bg-[#E6FFFA] text-[#00a98e]"
                                     : "border-[#E2EEF6] bg-white text-[#526173] hover:border-[#00d8b8]"
@@ -7313,7 +7313,7 @@ export default function PlantaIA() {
 
                           {cableValidationIssues.length > 0 && (
                             <div className="space-y-1 rounded-md border border-amber-200 bg-amber-50 p-2">
-                              <p className="text-[8px] font-black uppercase tracking-wider text-amber-800">Avisos de ligação</p>
+                              <p className="text-[8px] font-black text-amber-800">Avisos de ligação</p>
                               {cableValidationIssues.slice(0, 4).map((issue, index) => (
                                 <button
                                   key={`${issue.type}-${issue.cableId}-${index}`}
@@ -7352,7 +7352,7 @@ export default function PlantaIA() {
 
                           {routes.length > 0 && (
                             <div className="space-y-1 border-t border-[#E2EEF6] pt-1.5">
-                              <span className="text-[8px] font-black uppercase tracking-wider text-[#64748B]">Cabos Criados ({routes.length})</span>
+                              <span className="text-[8px] font-black text-[#64748B]">Cabos Criados ({routes.length})</span>
                               <div className="max-h-28 space-y-1 overflow-y-auto pr-0.5">
                                 {routes.slice().reverse().map((route) => (
                                   <div
@@ -7402,7 +7402,7 @@ export default function PlantaIA() {
                       >
                         <div className="flex items-center gap-2">
                           <ChevronDown className={`h-3.5 w-3.5 text-[#00a98e] transition-transform duration-150 ${collapsedSections.quadros ? "-rotate-90" : ""}`} />
-                          <span className="text-[11px] font-black uppercase tracking-wider text-[#0F172A]">Quadros do Projeto</span>
+                          <span className="text-[11px] font-black text-[#0F172A]">Quadros do projeto</span>
                         </div>
                         <Badge variant="outline" className="h-5 rounded-md border-[#CDEFE8] bg-[#E8FCF8] px-1.5 text-[9px] font-black text-[#0f4f49]">
                           {panelBoards.length}
@@ -7451,7 +7451,7 @@ export default function PlantaIA() {
                               />
 
                               {selectedPanelBoard && (
-                                <div className="grid grid-cols-2 gap-1 text-[8px] font-black uppercase tracking-wider text-[#526173]">
+                                <div className="grid grid-cols-2 gap-1 text-[8px] font-black text-[#526173]">
                                   <span className="rounded bg-white border border-[#E2EEF6] px-1.5 py-1 text-center">
                                     {selectedPanelBoard.layout?.rails?.length || 0} trilhos
                                   </span>
@@ -7508,7 +7508,7 @@ export default function PlantaIA() {
                       >
                         <div className="flex items-center gap-2">
                           <ChevronDown className={`h-3.5 w-3.5 text-[#00a98e] transition-transform duration-150 ${collapsedSections.simbolos ? "-rotate-90" : ""}`} />
-                          <span className="text-[11px] font-black uppercase tracking-wider text-[#0F172A]">Símbolos Elétricos</span>
+                          <span className="text-[11px] font-black text-[#0F172A]">Símbolos elétricos</span>
                         </div>
                         <Badge variant="outline" className="h-5 rounded-md border-[#CDEFE8] bg-[#E8FCF8] px-1.5 text-[9px] font-black text-[#0f4f49]">
                           NBR 5444
@@ -7523,7 +7523,7 @@ export default function PlantaIA() {
                               <div key={group.id} className="space-y-1.5">
                                 <div className="flex items-center gap-1.5 pb-0.5">
                                   <GroupIcon className="h-3 w-3" style={{ color: groupStyle.color }} />
-                                  <span className="text-[9px] font-black uppercase tracking-wider" style={{ color: groupStyle.text }}>{group.title}</span>
+                                  <span className="text-[9px] font-black" style={{ color: groupStyle.text }}>{group.title}</span>
                                   <div className="h-px flex-1" style={{ backgroundColor: groupStyle.border }} />
                                 </div>
                                 <div className="grid gap-1">
@@ -7553,7 +7553,7 @@ export default function PlantaIA() {
                                         </span>
                                         <span className="min-w-0 flex-1">
                                           <span className="block truncate text-[11px] font-black leading-tight text-[#0F172A]">{tool.label}</span>
-                                          <span className="block truncate text-[8px] font-bold uppercase tracking-wide text-[#64748B]">{TOOL_DETAIL[tool.id]}</span>
+                                          <span className="block truncate text-[8px] font-bold text-[#64748B]">{TOOL_DETAIL[tool.id]}</span>
                                         </span>
                                         <Badge
                                           variant="secondary"
@@ -7578,7 +7578,7 @@ export default function PlantaIA() {
 
                     {/* ── Rodapé: Normas ── */}
                     <div className="rounded-md border border-[#CDEFE8] bg-white p-2 text-center">
-                      <div className="flex items-center justify-center gap-1 text-[9px] font-black uppercase tracking-wider text-[#0f4f49]">
+                      <div className="flex items-center justify-center gap-1 text-[9px] font-black text-[#0f4f49]">
                         <ShieldCheck className="h-3.5 w-3.5 text-[#00a98e]" />
                         <span>NBR 5410 · NBR 5444 · Layers CAD</span>
                       </div>
@@ -7796,7 +7796,7 @@ export default function PlantaIA() {
         >
           <div className="flex items-center justify-between border-b border-[#CDEFE8] bg-white px-3 py-2">
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#00d8b8]">Painel técnico</p>
+              <p className="text-[10px] font-black text-[#00d8b8]">Painel técnico</p>
               <p className="truncate text-[11px] font-bold text-[#64748B]">Circuitos, norma e materiais</p>
             </div>
             <button
@@ -7833,7 +7833,7 @@ export default function PlantaIA() {
             {activeRightTab === "circuits" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Circuitos do Projeto</span>
+                  <span className="text-[10px] font-black text-[#00d8b8]">Circuitos do projeto</span>
                   <Badge variant="outline" className="h-5 rounded-md border-[#CDEFE8] px-1.5 text-[9px] font-black text-[#0f4f49]">
                     {generatedCircuits.length}
                   </Badge>
@@ -7883,7 +7883,7 @@ export default function PlantaIA() {
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-black text-[#0F172A] truncate">{c.name}</p>
-                            <p className="text-[9px] font-bold uppercase tracking-wide text-[#64748B] truncate">{c.type}</p>
+                            <p className="text-[9px] font-bold text-[#64748B] truncate">{c.type}</p>
                           </div>
                           {c.phase && (
                             <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 ${
@@ -7918,13 +7918,13 @@ export default function PlantaIA() {
                 {/* NBR 5410 score circular badge */}
                 <div className="rounded-md border border-[#C9E0EF] bg-white p-3.5 text-center shadow-sm">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Score NBR 5410</span>
+                    <span className="text-[10px] font-black text-[#00d8b8]">Score NBR 5410</span>
                     <span className={`text-xs font-black ${
                       telemetry.audit.score >= 80 ? "text-[#10B981]" :
                       telemetry.audit.score >= 50 ? "text-[#F59E0B]" :
                       "text-[#EF4444]"
                     }`}>
-                      {telemetry.audit.score >= 80 ? "CONFORME" : "REVISÃO RECOMENDADA"}
+                      {telemetry.audit.score >= 80 ? "Conforme" : "Revisão recomendada"}
                     </span>
                   </div>
                   <div className="relative pt-1">
@@ -7949,7 +7949,7 @@ export default function PlantaIA() {
                 <div className="space-y-2 rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Dimensionamento mínimo por ambiente</p>
+                      <p className="text-[10px] font-black text-[#00d8b8]">Dimensionamento mínimo por ambiente</p>
                       <p className="mt-1 text-[10px] font-bold leading-snug text-[#64748B]">
                         Baseado em área e perímetro dos cômodos desenhados na escala da planta.
                       </p>
@@ -7998,7 +7998,7 @@ export default function PlantaIA() {
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
                                 <p className="truncate text-[11px] font-black text-[#0F172A]">{item.roomName}</p>
-                                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-[#64748B]">
+                                <p className="mt-0.5 text-[9px] font-bold text-[#64748B]">
                                   {formatPtNumber(item.metrics.widthM, 1)} x {formatPtNumber(item.metrics.lengthM, 1)} m · {formatPtNumber(item.metrics.areaM2, 2)} m²
                                 </p>
                               </div>
@@ -8015,7 +8015,7 @@ export default function PlantaIA() {
                               <span className="rounded bg-white px-1.5 py-1">TUG: <strong className="text-[#0F172A]">{item.tugPowerVa} VA</strong></span>
                             </div>
                             {(item.missing.lighting || item.missing.tugs || item.missing.switches) > 0 && (
-                              <p className="mt-1.5 text-[9px] font-black uppercase tracking-wide text-amber-700">
+                              <p className="mt-1.5 text-[9px] font-black text-amber-700">
                                 Faltam: {item.missing.lighting} luz, {item.missing.tugs} TUG, {item.missing.switches} interruptor
                               </p>
                             )}
@@ -8029,7 +8029,7 @@ export default function PlantaIA() {
 	                {/* Phase Balancing */}
 	                <div className="rounded-md border border-[#C9E0EF] bg-white p-3 shadow-sm space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Equilíbrio de Fases</span>
+                    <span className="text-[10px] font-black text-[#00d8b8]">Equilíbrio de fases</span>
                     <span className={`text-[10px] font-black ${telemetry.phases.color}`}>
                       {telemetry.phases.status}
                     </span>
@@ -8089,7 +8089,7 @@ export default function PlantaIA() {
 
                 {/* Compliance Checklist */}
                 <div className="space-y-2">
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Auditoria de Requisitos</p>
+                  <p className="text-[10px] font-black text-[#00d8b8]">Auditoria de requisitos</p>
                   <div className="space-y-1.5">
                     {telemetry.audit.checks.map((check) => (
                       <div key={check.id} className="bg-white rounded-md p-2.5 border border-[#C9E0EF] flex gap-2.5 items-start">
@@ -8114,7 +8114,7 @@ export default function PlantaIA() {
                 {/* Estimated Pricing Card */}
                 <div className="rounded-md border border-[#C9E0EF] bg-[#00d8b8] p-4 text-white shadow-sm">
                   <div className="flex items-center justify-between mb-1 opacity-90">
-                    <span className="text-[9px] font-black uppercase tracking-[0.2em]">Custo Est. Materiais</span>
+                    <span className="text-[9px] font-black">Custo est. materiais</span>
                     <Coins className="h-4 w-4" />
                   </div>
                   <p className="text-xl font-black">
@@ -8131,7 +8131,7 @@ export default function PlantaIA() {
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <ScanLine className="h-4 w-4 text-[#00d8b8]" />
-                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Scanner IA</p>
+                        <p className="text-[10px] font-black text-[#00d8b8]">Scanner IA</p>
                       </div>
                       <Badge variant="outline" className="border-[#CDEFE8] text-[9px] font-black text-[#0f4f49]">
                         Construtora
@@ -8163,7 +8163,7 @@ export default function PlantaIA() {
                 {/* Material list */}
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#00d8b8]">Lista de Materiais</p>
+                    <p className="text-[10px] font-black text-[#00d8b8]">Lista de materiais</p>
                     <Badge variant="outline" className="text-[9px] font-bold border-[#CDEFE8] text-[#0f4f49]">
                       {telemetry.bom.items.length} itens
                     </Badge>
@@ -8222,7 +8222,7 @@ export default function PlantaIA() {
           {/* Save to project (Sticky Footer) */}
           <div className="p-3 border-t border-[#CDEFE8] bg-white space-y-2">
             <div className="flex items-center justify-between text-[10px] font-bold text-[#526173]">
-              <span className="uppercase tracking-wide">Projeto Selecionado</span>
+              <span>Projeto selecionado</span>
               <span className="font-black text-[#0F172A] truncate max-w-[150px]" title={selectedProjectName}>{selectedProjectName || "Nenhum"}</span>
             </div>
             
@@ -8266,7 +8266,7 @@ export default function PlantaIA() {
         <Dialog open={Boolean(pointHeightModalId)} onOpenChange={(open) => { if (!open) setPointHeightModalId(""); }}>
           <DialogContent className="max-w-xs border border-[#CDEFE8] bg-white p-5 shadow-sm">
             <DialogHeader>
-              <DialogTitle className="text-sm font-black uppercase text-[#0f4f49]">Altura do Ponto</DialogTitle>
+              <DialogTitle className="text-sm font-black text-[#0f4f49]">Altura do ponto</DialogTitle>
             </DialogHeader>
             <div className="grid gap-2 py-4">
               {["piso", "baixa", "media", "alta", "teto"].map((height) => {
@@ -8294,7 +8294,7 @@ export default function PlantaIA() {
         <Dialog open={Boolean(routeGaugeModalId)} onOpenChange={(open) => { if (!open) setRouteGaugeModalId(""); }}>
           <DialogContent className="max-w-xs border border-[#CDEFE8] bg-white p-5 shadow-sm">
             <DialogHeader>
-              <DialogTitle className="text-sm font-black uppercase text-[#0f4f49]">Infraestrutura</DialogTitle>
+              <DialogTitle className="text-sm font-black text-[#0f4f49]">Infraestrutura</DialogTitle>
             </DialogHeader>
             {(() => {
               const currentRoute = routes.find(r => String(r.id) === routeGaugeModalId);
@@ -8303,7 +8303,7 @@ export default function PlantaIA() {
               return (
                 <div className="grid gap-4 py-4">
                   <div className="space-y-2">
-                    <p className="text-xs font-bold text-[#64748B] uppercase">Sistema</p>
+                    <p className="text-xs font-bold text-[#64748B]">Sistema</p>
                     <div className="grid grid-cols-2 gap-2">
                       <Button
                         variant={currentRouteSystem === "eletrica" ? "default" : "outline"}
@@ -8323,7 +8323,7 @@ export default function PlantaIA() {
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-xs font-bold text-[#64748B] uppercase">Bitola (Eletroduto)</p>
+                    <p className="text-xs font-bold text-[#64748B]">Bitola (Eletroduto)</p>
                     <div className="grid grid-cols-2 gap-2">
                       {CONDUIT_DIAMETER_OPTIONS.map((gauge) => (
                         <Button
@@ -8374,7 +8374,7 @@ export default function PlantaIA() {
             {circuitModalPoint && (
               <div className="space-y-4">
                 <div className="rounded-md border border-[#CDEFE8] bg-[#F8FBFD] p-3">
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#00d8b8]">Ponto selecionado</p>
+                  <p className="text-[10px] font-black text-[#00d8b8]">Ponto selecionado</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-[#526173]">
                     <Badge variant="secondary" className="rounded-md bg-white text-[#0f4f49]">
                       {routePointLabel(circuitModalPoint)}
@@ -8584,7 +8584,7 @@ export default function PlantaIA() {
             <div className="w-full max-w-[420px] rounded-md border border-[#CDEFE8] bg-white p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#00d8b8]">Método de infraestrutura</p>
+                  <p className="text-[10px] font-black text-[#00d8b8]">Método de infraestrutura</p>
                   <h3 className="mt-1 text-base font-black text-[#0F172A]">
                     Como deseja executar a planta?
                   </h3>

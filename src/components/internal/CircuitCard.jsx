@@ -31,10 +31,10 @@ const PHASE_BADGE = {
   A: "border-amber-200 bg-[#FFF3E6] text-amber-800",
   B: "border-blue-200 bg-[#EDF5FF] text-blue-800",
   C: "border-[#BEEAD2] bg-[#E5FBF2] text-[#006B50]",
-  AB: "border-[#DDD6FE] bg-[#F2EDFF] text-[#5B4AE8]",
-  BC: "border-[#DDD6FE] bg-[#F2EDFF] text-[#5B4AE8]",
-  AC: "border-[#DDD6FE] bg-[#F2EDFF] text-[#5B4AE8]",
-  ABC: "border-[#DDD6FE] bg-[#F2EDFF] text-[#5B4AE8]",
+  AB: "border-[#E5EBF1] bg-[#F6F9FC] text-[#006F51]",
+  BC: "border-[#E5EBF1] bg-[#F6F9FC] text-[#006F51]",
+  AC: "border-[#E5EBF1] bg-[#F6F9FC] text-[#006F51]",
+  ABC: "border-[#E5EBF1] bg-[#F6F9FC] text-[#006F51]",
 };
 
 /**
@@ -219,8 +219,8 @@ export default function CircuitCard({
             </span>
           </div>
 
-          <div className="rounded-xl border border-[#E2D9FE] bg-[#F2EDFF] px-3 py-2">
-            <span className="block text-[10px] font-bold uppercase tracking-wide text-[#5B4AE8]">
+          <div className="rounded-xl border border-[#E5EBF1] bg-[#F6F9FC] px-3 py-2">
+            <span className="block text-[10px] font-bold text-[#006F51]">
               Condutor
             </span>
             <span className="mt-0.5 block text-sm font-extrabold text-[#101828] tabular-nums">

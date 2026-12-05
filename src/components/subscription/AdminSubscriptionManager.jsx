@@ -135,7 +135,7 @@ export default function AdminSubscriptionManager() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-[12px] border border-[#E4E7EC] bg-white p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-[0.06em] text-[#667085]">Receita Estimada (MRR)</span>
+            <span className="text-xs font-extrabold text-[#667085]">Receita estimada (MRR)</span>
             <DollarSign className="h-4 w-4 text-[#00d8b8]" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-[#101828]">
@@ -146,7 +146,7 @@ export default function AdminSubscriptionManager() {
 
         <div className="rounded-[12px] border border-[#E4E7EC] bg-white p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-[0.06em] text-[#667085]">Nacif Completo</span>
+            <span className="text-xs font-extrabold text-[#667085]">Nacif Completo</span>
             <Badge className="bg-[#E8FCF8] text-[#0f4f49] hover:bg-[#E8FCF8]">Mais completo</Badge>
           </div>
           <p className="mt-2 text-2xl font-extrabold text-[#101828]">{planCounts.completo}</p>
@@ -155,7 +155,7 @@ export default function AdminSubscriptionManager() {
 
         <div className="rounded-[12px] border border-[#E4E7EC] bg-white p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-[0.06em] text-[#667085]">Elétrico & Solar</span>
+            <span className="text-xs font-extrabold text-[#667085]">Elétrico & Solar</span>
             <CreditCard className="h-4 w-4 text-[#00d8b8]" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-[#101828]">
@@ -168,7 +168,7 @@ export default function AdminSubscriptionManager() {
 
         <div className="rounded-[12px] border border-[#E4E7EC] bg-white p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-[0.06em] text-[#667085]">Estudantes</span>
+            <span className="text-xs font-extrabold text-[#667085]">Estudantes</span>
             <GraduationCap className="h-4 w-4 text-[#00d8b8]" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-[#101828]">
@@ -236,11 +236,11 @@ export default function AdminSubscriptionManager() {
           <Table>
             <TableHeader>
               <TableRow className="bg-[#F9FAFB] hover:bg-[#F9FAFB]">
-                <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Usuário</TableHead>
-                <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Plano Atribuído</TableHead>
-                <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Ciclo</TableHead>
-                <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Elegibilidade Acadêmica</TableHead>
-                <TableHead className="text-xs font-extrabold uppercase text-[#667085] text-right">Ação</TableHead>
+                <TableHead className="text-xs font-extrabold text-[#667085]">Usuário</TableHead>
+                <TableHead className="text-xs font-extrabold text-[#667085]">Plano atribuído</TableHead>
+                <TableHead className="text-xs font-extrabold text-[#667085]">Ciclo</TableHead>
+                <TableHead className="text-xs font-extrabold text-[#667085]">Elegibilidade acadêmica</TableHead>
+                <TableHead className="text-xs font-extrabold text-[#667085] text-right">Ação</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -308,11 +308,11 @@ export default function AdminSubscriptionManager() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-[#F9FAFB] hover:bg-[#F9FAFB]">
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Estudante</TableHead>
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Instituição / Curso</TableHead>
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Comprovante</TableHead>
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Status</TableHead>
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085] text-right">Decisão</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Estudante</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Instituição / curso</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Comprovante</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Status</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085] text-right">Decisão</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -444,11 +444,11 @@ export default function AdminSubscriptionManager() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-white">
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Recurso</TableHead>
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Estudante</TableHead>
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Elétrico</TableHead>
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Solar</TableHead>
-                  <TableHead className="text-xs font-extrabold uppercase text-[#667085]">Completo</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Recurso</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Estudante</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Elétrico</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Solar</TableHead>
+                  <TableHead className="text-xs font-extrabold text-[#667085]">Completo</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

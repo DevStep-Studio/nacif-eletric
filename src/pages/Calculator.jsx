@@ -439,7 +439,7 @@ export default function CalculatorPage() {
             <span>Eletrodutos (40%)</span>
           </TabsTrigger>
           <TabsTrigger value="converter" className="py-2.5 text-xs sm:text-sm flex items-center justify-center gap-1.5">
-            <ArrowRightLeft className="w-4 h-4 text-purple-400" />
+            <ArrowRightLeft className="w-4 h-4 text-[#00D98A]" />
             <span>Grandezas & W/VA</span>
           </TabsTrigger>
           <TabsTrigger value="demand" className="py-2.5 text-xs sm:text-sm flex items-center justify-center gap-1.5">
@@ -722,7 +722,7 @@ export default function CalculatorPage() {
 
                 <div className="p-3.5 rounded-xl bg-card border border-border/50">
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Layers className="w-3.5 h-3.5 text-purple-400" /> Condutores N e PE
+                    <Layers className="w-3.5 h-3.5 text-[#00D98A]" /> Condutores N e PE
                   </p>
                   <p className="text-sm font-semibold text-foreground mt-1">
                     N: {dimResult.neutral.gauge} · PE: {dimResult.protection.gauge}
@@ -1209,7 +1209,7 @@ export default function CalculatorPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 p-6 rounded-2xl bg-card border border-border/50 space-y-4">
               <div className="flex items-center gap-2 border-b border-border/50 pb-3">
-                <ArrowRightLeft className="w-5 h-5 text-purple-400" />
+                <ArrowRightLeft className="w-5 h-5 text-[#00D98A]" />
                 <h3 className="font-semibold text-base">Conversão de Grandezas Elétricas</h3>
               </div>
 
@@ -1318,7 +1318,7 @@ export default function CalculatorPage() {
 
                 <div className="p-4 rounded-xl bg-card border border-border/50">
                   <p className="text-xs text-muted-foreground">Potência Reativa (Q)</p>
-                  <p className="text-2xl font-bold text-purple-400 mt-1">{convResult.kvar} kVAr</p>
+                  <p className="text-2xl font-bold text-[#00D98A] mt-1">{convResult.kvar} kVAr</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{convResult.var} VAr</p>
                 </div>
 

@@ -273,8 +273,8 @@ export default function CreateUserModal({ open, onOpenChange, onUserCreated }) {
               </div>
 
               {role === "super_admin" && (
-                <div className="rounded-xl border border-purple-200 bg-purple-50 p-2.5 text-[11px] text-purple-800 flex items-start gap-2">
-                  <ShieldAlert className="h-4 w-4 shrink-0 text-purple-600 mt-0.5" />
+                <div className="rounded-xl border border-[#DDFCF0] bg-[#DDFCF0] p-2.5 text-[11px] text-[#031923] flex items-start gap-2">
+                  <ShieldAlert className="h-4 w-4 shrink-0 text-[#006F51] mt-0.5" />
                   <span>
                     <strong>Atenção:</strong> O perfil <strong>Super Administrador</strong> concede autoridade máxima no sistema, incluindo gestão de todos os usuários e configurações.
                   </span>

@@ -477,8 +477,8 @@ export default function SuperAdminPage() {
               </div>
 
               <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm space-y-1">
-                <p className="text-[11px] font-bold text-purple-600">Super Admins</p>
-                <p className="text-2xl font-black text-purple-700">{metrics.total_super_admins}</p>
+                <p className="text-[11px] font-bold text-[#006F51]">Super Admins</p>
+                <p className="text-2xl font-black text-[#006F51]">{metrics.total_super_admins}</p>
               </div>
             </div>
 
@@ -684,7 +684,7 @@ export default function SuperAdminPage() {
                                 roleObj?.badge_color || "bg-slate-100 text-slate-700 border-slate-200"
                               }`}
                             >
-                              {isSuper ? <ShieldAlert className="h-3 w-3 text-purple-600" /> : <Shield className="h-3 w-3 text-blue-600" />}
+                              {isSuper ? <ShieldAlert className="h-3 w-3 text-[#006F51]" /> : <Shield className="h-3 w-3 text-blue-600" />}
                               {roleObj?.name || u.role}
                             </span>
                           </td>

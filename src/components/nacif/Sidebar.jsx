@@ -392,7 +392,7 @@ export default function Sidebar({
                   <DropdownMenuItem asChild>
                     <Link
                       to="/super-admin"
-                      className="flex cursor-pointer items-center gap-2 rounded-xl bg-purple-50 px-2.5 py-2 text-xs font-bold text-purple-700"
+                      className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#DDFCF0] px-2.5 py-2 text-xs font-bold text-[#006F51]"
                     >
                       <ShieldAlert className="h-4 w-4" /> Painel Super Admin
                     </Link>

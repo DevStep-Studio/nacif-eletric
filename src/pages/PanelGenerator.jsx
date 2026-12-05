@@ -848,7 +848,15 @@ const cloneLayoutSnapshot = (snapshot = {}) => ({
   rails: JSON.parse(JSON.stringify(snapshot.rails || [])),
   wires: JSON.parse(JSON.stringify(snapshot.wires || [])),
   infrastructure: JSON.parse(JSON.stringify(snapshot.infrastructure || [])),
+  ...(snapshot.projectState ? { projectState: JSON.parse(JSON.stringify(snapshot.projectState)) } : {}),
 });
+
+// Campos do projeto alterados por "adicionar dispositivo" que precisam voltar junto no desfazer/refazer.
+const PROJECT_HISTORY_KEYS = ["circuits", "has_dps", "dps_omitted", "has_dr", "no_general_dr"];
+const pickProjectHistoryState = (proj = {}) => PROJECT_HISTORY_KEYS.reduce((acc, key) => {
+  acc[key] = proj?.[key] === undefined ? null : proj[key];
+  return acc;
+}, {});
 
 const layoutSnapshotsEqual = (a = {}, b = {}) => (
   JSON.stringify(a.rails || []) === JSON.stringify(b.rails || [])
@@ -2481,7 +2489,7 @@ export default function PanelGenerator() {
     if (options.immediate) {
       if (autoSaveDebounceTimerRef.current) clearTimeout(autoSaveDebounceTimerRef.current);
       pendingSavePayloadRef.current = null;
-      await persistPanelBoards(nextBoards, targetBoardId);
+      await persistPanelBoards(nextBoards, targetBoardId, options.projectUpdates ? { projectUpdates: options.projectUpdates } : undefined);
     } else {
       pendingSavePayloadRef.current = { boards: nextBoards, activeId: targetBoardId };
       setSaveStatus("dirty");
@@ -2700,7 +2708,19 @@ export default function PanelGenerator() {
     setWires(restored.wires);
     setInfrastructure(restored.infrastructure);
     clearWireSelection();
-    Promise.resolve(saveLayoutToDb(restored.rails, restored.wires, restored.infrastructure, { history: false }))
+    const saveOptions = { history: false };
+    if (restored.projectState) {
+      const baseProject = latestProjectRef.current || project;
+      const nextProject = { ...baseProject, ...restored.projectState };
+      latestProjectRef.current = nextProject;
+      setProject(nextProject);
+      setMetrics(calcProjectMetrics(nextProject));
+      saveOptions.immediate = true;
+      saveOptions.projectUpdates = restored.projectState;
+      const restoredIds = new Set(restored.rails.flatMap((rail) => (rail.components || []).map((c) => c.id)));
+      if (selectedComponentId && !restoredIds.has(selectedComponentId)) setSelectedComponentId("");
+    }
+    Promise.resolve(saveLayoutToDb(restored.rails, restored.wires, restored.infrastructure, saveOptions))
       .finally(() => {
         restoringLayoutRef.current = false;
       });
@@ -2709,7 +2729,9 @@ export default function PanelGenerator() {
   const undoLayout = () => {
     const previous = layoutHistoryRef.current.pop();
     if (!previous) return false;
-    layoutRedoRef.current = [...layoutRedoRef.current.slice(-49), makeLayoutSnapshot()];
+    const current = makeLayoutSnapshot();
+    if (previous.projectState) current.projectState = pickProjectHistoryState(latestProjectRef.current || project);
+    layoutRedoRef.current = [...layoutRedoRef.current.slice(-49), current];
     restoreLayoutSnapshot(previous);
     return true;
   };
@@ -2717,7 +2739,9 @@ export default function PanelGenerator() {
   const redoLayout = () => {
     const next = layoutRedoRef.current.pop();
     if (!next) return false;
-    pushLayoutHistory(makeLayoutSnapshot());
+    const current = makeLayoutSnapshot();
+    if (next.projectState) current.projectState = pickProjectHistoryState(latestProjectRef.current || project);
+    pushLayoutHistory(current);
     restoreLayoutSnapshot(next);
     return true;
   };
@@ -6725,6 +6749,10 @@ export default function PanelGenerator() {
 
     const nextProject = { ...project, ...projectUpdates };
     const nextMetrics = calcProjectMetrics(nextProject);
+
+    // Histórico: o desfazer remove o dispositivo e o circuito criado de forma consistente.
+    pushLayoutHistory({ ...makeLayoutSnapshot(), projectState: pickProjectHistoryState(latestProjectRef.current || project) });
+    layoutRedoRef.current = [];
 
     setRails(normalizedRails);
     setWires(nextWires);
